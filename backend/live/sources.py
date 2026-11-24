@@ -11,6 +11,7 @@ checked against the Dec 5 2026 recording before Phase 1 ships.
 
 from __future__ import annotations
 
+import json
 import re
 import time
 import unicodedata
@@ -54,7 +55,10 @@ def _get(url: str) -> Fetched:
     if resp.status_code != 200:
         return Fetched(False, resp.status_code, error=f"HTTP {resp.status_code}")
     try:
-        return Fetched(True, 200, doc=resp.json())
+        # JSON from the raw bytes, never resp.json(): that decodes by the
+        # Content-Type charset, and a reply sent as text/plain would be read as
+        # ISO-8859-1, garbling accented names. json.loads detects UTF-8 itself.
+        return Fetched(True, 200, doc=json.loads(resp.content))
     except ValueError as e:
         return Fetched(False, 200, error=f"not JSON: {e}")
 
