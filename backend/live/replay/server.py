@@ -18,6 +18,7 @@ Routes, matching the real sources' paths:
 Run from backend/:
     python -m live.replay.server                       # base replay, 10 minutes
     python -m live.replay.server --scenario draw --minutes 5
+    python -m live.replay.server --scenario sources_disagree --minutes 30 --start-at 18:30
     python -m live.replay.server --list
 """
 
@@ -26,7 +27,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import threading
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,11 +38,12 @@ FMID = 1348   # the event the fixtures hold; the seed stores it on the replay ca
 
 
 class ReplayClock:
-    def __init__(self, start: datetime, end: datetime, wall_minutes: float, skip_minutes: float = 0):
+    def __init__(self, start: datetime, end: datetime, wall_minutes: float, begin_at: datetime | None = None):
+        """Runs start..end in wall_minutes. begin_at, if given, is the event time the clock starts from."""
         self.start, self.end = start, end
         self.speed = (end - start).total_seconds() / (wall_minutes * 60)
-        self.wall0 = time.monotonic() - skip_minutes * 60 / self.speed
-        self.lock = threading.Lock()
+        offset = (begin_at - start).total_seconds() if begin_at else 0.0
+        self.wall0 = time.monotonic() - offset / self.speed
 
     def now(self) -> datetime:
         elapsed = (time.monotonic() - self.wall0) * self.speed
@@ -92,7 +93,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", default="base", choices=available())
     ap.add_argument("--minutes", type=float, default=10, help="wall-clock length of the whole replay (default 10)")
-    ap.add_argument("--skip", type=float, default=0, help="start this many wall minutes into the replay")
+    ap.add_argument("--start-at", metavar="HH:MM",
+                    help="start the clock at this event time (UTC) instead of the window's opening, e.g. 18:30")
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--list", action="store_true", help="list scenarios and exit")
     args = ap.parse_args()
@@ -107,7 +109,13 @@ def main():
     rebuild = load_nov21(shift_days=(today - rebuild.window_start.date()).days)
     scenario = Scenario.load(args.scenario)
     start, end = rebuild.shifted_window
-    clock = ReplayClock(start, end, args.minutes, args.skip)
+    begin_at = None
+    if args.start_at:
+        hh, mm = (int(x) for x in args.start_at.split(":"))
+        begin_at = start.replace(hour=hh, minute=mm, second=0)
+        if not start <= begin_at < end:
+            ap.error(f"--start-at must fall inside the window {iso(start)[11:16]}-{iso(end)[11:16]} UTC")
+    clock = ReplayClock(start, end, args.minutes, begin_at)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(ScenarioFeeds(rebuild, scenario), clock, scenario))
     print(f"Replaying UFC event {FMID} ({args.scenario}) on 127.0.0.1:{args.port}: "
           f"{iso(start)} to {iso(end)} at {clock.speed:.0f}x, about {args.minutes:g} minutes", flush=True)

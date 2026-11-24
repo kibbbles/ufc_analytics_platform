@@ -29,7 +29,13 @@ from live.sources import orientation
 
 DEFAULT_URL = "postgresql://postgres:replay@127.0.0.1:54329/kabes_replay"
 MIGRATION = Path(__file__).resolve().parents[2] / "db" / "migrations" / "013_live_results.sql"
-EVENT_ID = "RPLY21"
+
+
+def new_event_id() -> str:
+    """A fresh id per seed. The page keeps each viewer's spoiler reveals per event
+    id, so reusing one id would carry the last replay's reveals into the next."""
+    import secrets
+    return "R" + secrets.token_hex(3)[:5].upper()
 
 # The upcoming_* columns the site and the poller read, with production's types.
 # tests/test_live_replay_schema.py checks these against production so the
@@ -98,6 +104,7 @@ def seed(url: str = DEFAULT_URL) -> None:
     rebuild = load_nov21(shift_days=(today - rebuild.window_start.date()).days)
     feed = rebuild.ufc_at(rebuild.shifted_window[0])["LiveEventDetail"]["FightCard"]
     card = json.loads((FIXTURES / "nov21_card.json").read_text(encoding="utf-8"))
+    event_id = new_event_id()
 
     engine = create_engine(url)
     with engine.begin() as conn:
@@ -108,7 +115,7 @@ def seed(url: str = DEFAULT_URL) -> None:
             INSERT INTO upcoming_events (id, event_name, date_proper, location, ufcstats_url, is_numbered,
                                          scraped_at, ufc_event_fmid)
             VALUES (:id, :n, :d, :l, 'replay://nov21', FALSE, now(), :f)
-        """), {"id": EVENT_ID, "n": card["event_name"], "d": today, "l": card["location"],
+        """), {"id": event_id, "n": card["event_name"], "d": today, "l": card["location"],
                "f": card["ufc_event_fmid"]})
 
         fights = list(card["fights"])
@@ -131,7 +138,7 @@ def seed(url: str = DEFAULT_URL) -> None:
                     position, archived, odds_a, odds_b, implied_prob_a, implied_prob_b, section_start_at)
                 VALUES (:id, :e, :a, :b, :aid, :bid, :au, :bu, :wc, FALSE, FALSE, now(), :pos, FALSE,
                         :oa, :ob, :ia, :ib, :start)
-            """), {"id": fid, "e": EVENT_ID, "a": f["fighter_a_name"], "b": f["fighter_b_name"],
+            """), {"id": fid, "e": event_id, "a": f["fighter_a_name"], "b": f["fighter_b_name"],
                    "aid": f.get("fighter_a_id"), "bid": f.get("fighter_b_id"),
                    "au": f"replay://{fid}/a", "bu": f"replay://{fid}/b", "wc": f.get("weight_class"),
                    "pos": b["FightOrder"] - 1, "oa": f.get("odds_a"), "ob": f.get("odds_b"),
@@ -145,7 +152,7 @@ def seed(url: str = DEFAULT_URL) -> None:
                 """), {"id": f"RQ{i:04d}", "f": fid, "v": f.get("model_version"), "a": f["win_prob_a"],
                        "b": f["win_prob_b"], "ko": f.get("pred_method_ko_tko"), "sub": f.get("pred_method_sub"),
                        "dec": f.get("pred_method_dec")})
-    print(f"Seeded {card['event_name']} as today's card ({today}, event id {EVENT_ID}): "
+    print(f"Seeded {card['event_name']} as today's card ({today}, event id {event_id}): "
           f"{len(fights)} bouts, {sum(1 for f in fights if f.get('win_prob_a') is not None)} with predictions")
 
 

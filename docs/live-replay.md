@@ -1,0 +1,221 @@
+# Replaying a fight night locally
+
+The live-results work on branch `live-results-phase1` can be run end to end on one machine, without waiting for a real event.
+A replay rebuilds UFC Fight Night: Prochazka vs. Stirling (Nov 21, 2026) minute by minute, serves it from a fake UFC.com and ESPN, and lets the real poller, API and page react to it.
+A full card replays in about 10 minutes.
+
+Nothing here touches production.
+The replay uses its own PostgreSQL container, and the seed script refuses any database that is not on this machine.
+
+## What is real and what is assumed
+
+The replay is built from the real final UFC.com and ESPN documents for Nov 21 and from the timestamps UFC.com records for each bout (fight open, round starts, fight over, result posted).
+The pre-fight shapes come from the real Dec 5, 2026 feeds before that event.
+
+The in-progress shapes are **provisional**.
+No live document has been seen yet, so the status values used while a fight is on (`Live` on UFC.com, `STATUS_IN_PROGRESS` on ESPN), ESPN's cancelled status, and the assumption that results publish with no lag are all invented.
+Each one is marked `PROVISIONAL` in `backend/live/replay/rebuild.py` and `backend/live/sources.py`.
+The Dec 5 recording replaces them before Phase 1 ships.
+
+## What runs, and why
+
+A replay needs five things, and nothing else:
+
+| # | Process | Why |
+|---|---|---|
+| 1 | PostgreSQL in Docker | Holds the replay card and the live tables, apart from production |
+| 2 | API (`run_dev.py`) | Serves the card and `/live` to the page |
+| 3 | Frontend (`npm run dev`) | The page you watch |
+| 4 | Replay server | The fake UFC.com and ESPN, and the replay clock |
+| 5 | Poller | Reads the fake feeds once a replay minute and writes the live tables |
+
+Each of 2 to 5 gets its own terminal.
+Use a normal browser to watch; nothing else is needed.
+
+## One-time setup
+
+From the repository root:
+
+```bash
+git checkout live-results-phase1
+pip install -r backend/requirements.txt
+cd frontend && npm install
+```
+
+## Run a replay
+
+Do the steps in this order.
+The replay clock starts the moment the replay server starts (step 7), so everything else is ready before it.
+
+### 1. Start Docker Desktop
+
+Open Docker Desktop from the Start menu and wait until it says the engine is running.
+Check from any terminal:
+
+```bash
+docker info --format "{{.ServerVersion}}"
+```
+
+It prints a version number when Docker is ready.
+
+### 2. Start the replay database (terminal 1, repository root)
+
+```bash
+docker compose -f backend/live/replay/docker-compose.yml up -d --wait
+```
+
+It returns when the database is healthy.
+Its data lives in memory and is discarded when it stops.
+
+### 3. Load the card (terminal 1)
+
+```bash
+cd backend
+python -m live.replay.seed
+```
+
+It prints `Seeded UFC Fight Night: Prochazka vs. Stirling as today's card (...)`.
+The card is moved to today's UTC date with the same times of day, so it shows as today's event.
+If UTC midnight passes before you start the replay, run this step again.
+
+### 4. Start the API (terminal 2)
+
+The API and the poller both need the replay settings, which point them at the replay database, the fake feeds and the replay clock.
+
+PowerShell:
+
+```powershell
+cd backend
+$env:DATABASE_URL = "postgresql://postgres:replay@127.0.0.1:54329/kabes_replay"
+$env:LIVE_UFC_FEED_URL = "http://127.0.0.1:8765/api/v3/event/live/{fmid}.json"
+$env:LIVE_ESPN_SCOREBOARD_URL = "http://127.0.0.1:8765/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}"
+$env:LIVE_CLOCK_URL = "http://127.0.0.1:8765/replay/clock"
+$env:LIVE_CACHE_SECONDS = "1"
+python run_dev.py
+```
+
+Git Bash:
+
+```bash
+cd backend
+export DATABASE_URL=postgresql://postgres:replay@127.0.0.1:54329/kabes_replay
+export LIVE_UFC_FEED_URL='http://127.0.0.1:8765/api/v3/event/live/{fmid}.json'
+export LIVE_ESPN_SCOREBOARD_URL='http://127.0.0.1:8765/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}'
+export LIVE_CLOCK_URL=http://127.0.0.1:8765/replay/clock
+export LIVE_CACHE_SECONDS=1
+python run_dev.py
+```
+
+Leave it running.
+Until step 7, its log shows errors for `/live` because the replay clock is not up yet; that is expected.
+
+### 5. Start the frontend (terminal 3)
+
+The real site refreshes the live card every 30 seconds.
+At replay speed that would skip 20 event minutes between refreshes, so the replay refreshes every 2 seconds.
+
+PowerShell:
+
+```powershell
+cd frontend
+$env:VITE_LIVE_POLL_MS = "2000"
+npm run dev
+```
+
+Git Bash:
+
+```bash
+cd frontend
+VITE_LIVE_POLL_MS=2000 npm run dev
+```
+
+### 6. Open the page
+
+Open `http://localhost:3000/upcoming` and expand UFC Fight Night: Prochazka vs. Stirling.
+It shows the ordinary card for now, with no live bar.
+
+To check the phone layout, open the browser's developer tools (F12), turn on the device toolbar (Ctrl+Shift+M), and pick a phone around 390 pixels wide.
+
+### 7. Start the replay server (terminal 4)
+
+```bash
+cd backend
+python -m live.replay.server --minutes 10
+```
+
+The replay clock starts now, at 14:45 UTC on the event's clock, 15 minutes before the prelims.
+See [Scenarios](#scenarios) for the options that replay a particular situation.
+
+### 8. Start the poller (terminal 5), straight after step 7
+
+Open terminal 5 and run the step 4 block for your shell, but replace its last line (`python run_dev.py`) with:
+
+```bash
+python -m live.poller --loop
+```
+
+It prints every poll: what it checked, what changed, and any warning or error.
+It stops by itself once the replay has finished.
+
+### 9. Watch
+
+The live bar appears on the card within a few seconds.
+
+- Section headers show each section's start in your local time, then "Under way" and "Finished".
+- Each bout moves from Upcoming to "In progress · R1", R2 and so on, to Final.
+- Results stay hidden until you press "Show result", "Reveal prelims" or "Reveal all results".
+  Your choices are kept in this browser for this replay only.
+- A revealed result shows the winner, method and round, and whether the model's pick won.
+
+## Scenarios
+
+Each scenario is the Nov 21 card with one situation edited in.
+`--start-at` starts the clock at an event time (UTC) just before that situation, and a longer `--minutes` slows the replay so it lasts long enough to watch.
+The page shows times in your local time zone; `--start-at` and the table use UTC.
+
+| Scenario | Command for step 7 | When (UTC) | What the page must do |
+|---|---|---|---|
+| `base` | `--minutes 10` | whole card | Every real result, in order, nothing early |
+| `late_replacement` | `--scenario late_replacement --minutes 10` | from the start | Matthews vs. Abdullayev reads "Off the card"; Matthews vs. Fakhretdinov appears with no prediction |
+| `cancelled` | `--scenario cancelled --minutes 10` | 15:45 | Gaziev vs. Teixeira turns Cancelled, with no result |
+| `no_contest` | `--scenario no_contest --minutes 10 --start-at 16:45` | 17:04 | Albazi vs. Costa reveals as a no-contest, never a winner |
+| `sources_disagree` | `--scenario sources_disagree --minutes 30 --start-at 18:30` | 18:38 to 18:45 | Cannonier vs. Aliskerov reads "Result pending"; once the sources have disagreed for 5 minutes (from about 18:44) the poller logs an error each poll; Aliskerov's win shows after ESPN corrects |
+| `feed_outage` | `--scenario feed_outage --minutes 30 --start-at 18:55` | 19:02 to 19:13 | Each poll logs the failure; after 3 event minutes without UFC.com the card shows "Live updates paused" and unfinished bouts read "Result pending"; Horiguchi's result appears once the feed is back |
+| `draw` | `--scenario draw --minutes 10 --start-at 19:20` | 19:40 | Hooker vs. Ortega reveals as a draw, never a winner |
+
+`python -m live.replay.server --list` describes every scenario.
+
+### Running the next scenario
+
+The API (terminal 2) and the frontend (terminal 3) keep running between scenarios.
+
+1. Stop the poller (terminal 5) and the replay server (terminal 4) with Ctrl+C.
+2. In terminal 1, load a fresh card: `python -m live.replay.seed`.
+   This clears the previous replay's results, and gives the card a new id so your earlier reveals do not carry over.
+3. Reload the page and expand the card.
+4. Start the replay server with the scenario's command (step 7), then the poller (step 8).
+
+## Automated checks
+
+The same scenarios run in CI without a database or network:
+
+```bash
+cd backend && python -m pytest live/tests -q
+```
+
+To see the rebuilt documents themselves, write every minute to disk:
+
+```bash
+cd backend && python -m live.replay.rebuild ~/nov21-replay-snapshots
+```
+
+## Shut down
+
+1. Stop the poller, the replay server, the frontend and the API with Ctrl+C in each terminal.
+2. Stop the database, which discards its data:
+
+   ```bash
+   docker compose -f backend/live/replay/docker-compose.yml down
+   ```
+
+3. Quit Docker Desktop if you are not using it for anything else; it holds a few gigabytes of memory while it runs.
