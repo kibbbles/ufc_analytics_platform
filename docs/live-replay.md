@@ -50,14 +50,31 @@ The replay clock starts the moment the replay server starts (step 7), so everyth
 
 ### 1. Start Docker Desktop
 
-Open Docker Desktop from the Start menu and wait until it says the engine is running.
-Check from any terminal:
+Docker on this machine is Docker Desktop (4.43) on WSL 2.
+Its engine runs inside a WSL distro named `docker-desktop`, which Docker Desktop starts and stops itself.
+There is no separate engine or service to manage.
+
+Start it from your own PowerShell or Git Bash window, or from the Start menu entry "Docker Desktop":
 
 ```bash
+docker desktop start
+```
+
+It returns once the engine is running.
+The whale icon appears in the system tray; the Docker Desktop window may stay closed, and nothing here needs it.
+
+Check it is ready:
+
+```bash
+docker desktop status
 docker info --format "{{.ServerVersion}}"
 ```
 
-It prints a version number when Docker is ready.
+`status` reports the engine as `running`, and `docker info` prints a version number.
+
+Start it only from a terminal or the Start menu that you are using yourself.
+Started from a background process, such as an agent's shell, it runs with no tray icon and no window you can reach, and the Start menu entry then does nothing because one copy is already running.
+If that has happened, `docker desktop stop` from your own terminal stops it.
 
 ### 2. Start the replay database (terminal 1, repository root)
 
@@ -223,4 +240,15 @@ cd backend && python -m live.replay.rebuild ~/nov21-replay-snapshots
    docker compose -f backend/live/replay/docker-compose.yml down
    ```
 
-3. Quit Docker Desktop if you are not using it for anything else; it holds a few gigabytes of memory while it runs.
+3. Stop Docker Desktop if you are not using it for anything else; it holds a few gigabytes of memory while it runs:
+
+   ```bash
+   docker desktop stop
+   ```
+
+   `docker desktop status` then reports it as stopped, and `wsl -l -v` shows `docker-desktop` as `Stopped`.
+   The tray icon's "Quit Docker Desktop" does the same.
+
+Do not run `wsl --shutdown` while Docker Desktop is running.
+It stops the `docker-desktop` distro underneath it, and Docker Desktop reports "Unexpected WSL error".
+Stop Docker Desktop first; after that, `wsl --shutdown` is safe if you want WSL's memory back.
