@@ -1,0 +1,4647 @@
+{
+ "LiveEventDetail": {
+  "EventId": 1348,
+  "Name": "UFC Fight Night: Prochazka vs. Stirling",
+  "StartTime": "2026-11-21T15:00Z",
+  "TimeZone": "GMT+03:00",
+  "Status": "Final",
+  "LiveEventId": null,
+  "LiveFightId": null,
+  "LiveRoundNumber": null,
+  "LiveRoundElapsedTime": null,
+  "Organization": {
+   "OrganizationId": 1,
+   "Name": "Ultimate Fighting Championship"
+  },
+  "Location": {
+   "City": "Doha",
+   "State": null,
+   "Country": "Qatar",
+   "TriCode": "QAT",
+   "VenueId": 344,
+   "Venue": "ABHA Arena"
+  },
+  "FightCard": [
+   {
+    "FightId": 13197,
+    "FightOrder": 1,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-11-21T18:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 3438,
+      "MMAId": 163107,
+      "Name": {
+       "FirstName": "Jiri",
+       "LastName": "Prochazka",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Hosteradice",
+       "State": null,
+       "Country": "Czech Republic",
+       "TriCode": "CZE"
+      },
+      "FightingOutOf": {
+       "City": "Brno",
+       "State": null,
+       "Country": "Czech Republic",
+       "TriCode": "CZE"
+      },
+      "Record": {
+       "Wins": 32,
+       "Losses": 7,
+       "Draws": 1,
+       "NoContests": 0
+      },
+      "DOB": "1992-10-14",
+      "Age": 34,
+      "Stance": "Orthodox",
+      "Weight": 205.0,
+      "Height": 75.0,
+      "Reach": 80.0,
+      "UFCLink": "http://www.ufc.com/athlete/Jiri-Prochazka",
+      "WeightClasses": [
+       {
+        "WeightClassId": 2,
+        "WeightClassOrder": 1,
+        "Description": "Light Heavyweight",
+        "Abbreviation": "LHW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 205.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4252,
+      "MMAId": 181530,
+      "Name": {
+       "FirstName": "Navajo",
+       "LastName": "Stirling",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Upper Hutt",
+       "State": null,
+       "Country": "New Zealand",
+       "TriCode": "NZL"
+      },
+      "FightingOutOf": {
+       "City": "Auckland",
+       "State": null,
+       "Country": "New Zealand",
+       "TriCode": "NZL"
+      },
+      "Record": {
+       "Wins": 12,
+       "Losses": 0,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1997-11-07",
+      "Age": 29,
+      "Stance": "Orthodox",
+      "Weight": 205.0,
+      "Height": 76.0,
+      "Reach": 79.0,
+      "UFCLink": "http://www.ufc.com/athlete/Navajo-Stirling",
+      "WeightClasses": [
+       {
+        "WeightClassId": 2,
+        "WeightClassOrder": 1,
+        "Description": "Light Heavyweight",
+        "Abbreviation": "LHW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 205.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 2,
+     "EndingTime": "4:58",
+     "EndingStrike": "Punch",
+     "EndingTarget": "Head",
+     "EndingPosition": "At Distance",
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 2,
+     "CatchWeight": null,
+     "Weight": "186-205",
+     "Description": "Light Heavyweight",
+     "Abbreviation": "LHW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 31,
+     "FirstName": "Marc",
+     "LastName": "Goddard"
+    },
+    "RuleSet": {
+     "PossibleRounds": 5,
+     "Description": "5 Rnd (5-5-5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112867,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:24:35Z"
+     },
+     {
+      "ActionId": 112869,
+      "FighterId": 4252,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:25:27Z"
+     },
+     {
+      "ActionId": 112870,
+      "FighterId": 3438,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:28:19Z"
+     },
+     {
+      "ActionId": 112871,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:31:59Z"
+     },
+     {
+      "ActionId": 112872,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:34:48Z"
+     },
+     {
+      "ActionId": 112873,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T20:35:25Z"
+     },
+     {
+      "ActionId": 112874,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T20:40:25Z"
+     },
+     {
+      "ActionId": 112875,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T20:41:40Z"
+     },
+     {
+      "ActionId": 112876,
+      "FighterId": 4252,
+      "Type": "knockdown",
+      "RoundNumber": 2,
+      "RoundTime": "0:01",
+      "Timestamp": "2026-11-21T20:46:39Z"
+     },
+     {
+      "ActionId": 112877,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T20:46:45Z"
+     },
+     {
+      "ActionId": 112878,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:46:45Z"
+     },
+     {
+      "ActionId": 112880,
+      "FighterId": 4252,
+      "Type": "unofficial_winner_kotko",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:49:16Z"
+     },
+     {
+      "ActionId": 112879,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:49:05Z"
+     },
+     {
+      "ActionId": 112881,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:52:56Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13198,
+    "FightOrder": 2,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-11-21T18:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2177,
+      "MMAId": 115328,
+      "Name": {
+       "FirstName": "Aljamain",
+       "LastName": "Sterling",
+       "NickName": "Funk Master"
+      },
+      "Born": {
+       "City": "Long Island",
+       "State": "New York",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Uniondale",
+       "State": "New York",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 26,
+       "Losses": 6,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1989-07-31",
+      "Age": 37,
+      "Stance": "Orthodox",
+      "Weight": 145.0,
+      "Height": 67.0,
+      "Reach": 71.0,
+      "UFCLink": "http://www.ufc.com/athlete/Aljamain-Sterling",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 145.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4066,
+      "MMAId": 174771,
+      "Name": {
+       "FirstName": "Kevin",
+       "LastName": "Vallejos",
+       "NickName": "El Chino"
+      },
+      "Born": {
+       "City": "Mar del Plata",
+       "State": "Buenos Aires",
+       "Country": "Argentina",
+       "TriCode": "ARG"
+      },
+      "FightingOutOf": {
+       "City": "Mar del Plata",
+       "State": "Buenos Aires",
+       "Country": "Argentina",
+       "TriCode": "ARG"
+      },
+      "Record": {
+       "Wins": 19,
+       "Losses": 1,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "2001-12-08",
+      "Age": 24,
+      "Stance": "Switch",
+      "Weight": 145.0,
+      "Height": 67.0,
+      "Reach": 68.0,
+      "UFCLink": "http://www.ufc.com/athlete/Kevin-Vallejos",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 145.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 460,
+       "JudgeFirstName": "David",
+       "JudgeLastName": "Lethaby",
+       "Fighters": [
+        {
+         "FighterId": 2177,
+         "Score": 27
+        },
+        {
+         "FighterId": 4066,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 486,
+       "JudgeFirstName": "Darryl",
+       "JudgeLastName": "Ransom",
+       "Fighters": [
+        {
+         "FighterId": 2177,
+         "Score": 27
+        },
+        {
+         "FighterId": 4066,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 377,
+       "JudgeFirstName": "Anders",
+       "JudgeLastName": "Ohlsson",
+       "Fighters": [
+        {
+         "FighterId": 2177,
+         "Score": 28
+        },
+        {
+         "FighterId": 4066,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 6,
+     "CatchWeight": null,
+     "Weight": "136-145",
+     "Description": "Featherweight",
+     "Abbreviation": "FTW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 133,
+     "FirstName": "Mike",
+     "LastName": "Beltran"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112837,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:48:17Z"
+     },
+     {
+      "ActionId": 112839,
+      "FighterId": 4066,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:50:53Z"
+     },
+     {
+      "ActionId": 112840,
+      "FighterId": 2177,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:53:16Z"
+     },
+     {
+      "ActionId": 112841,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:55:46Z"
+     },
+     {
+      "ActionId": 112842,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:57:37Z"
+     },
+     {
+      "ActionId": 112843,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T19:57:55Z"
+     },
+     {
+      "ActionId": 112844,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "4:22",
+      "Timestamp": "2026-11-21T19:58:33Z"
+     },
+     {
+      "ActionId": 112845,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:51",
+      "Timestamp": "2026-11-21T20:00:04Z"
+     },
+     {
+      "ActionId": 112846,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:36",
+      "Timestamp": "2026-11-21T20:02:19Z"
+     },
+     {
+      "ActionId": 112847,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T20:02:56Z"
+     },
+     {
+      "ActionId": 112848,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T20:04:09Z"
+     },
+     {
+      "ActionId": 112849,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:26",
+      "Timestamp": "2026-11-21T20:05:43Z"
+     },
+     {
+      "ActionId": 112850,
+      "FighterId": 2177,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "3:18",
+      "Timestamp": "2026-11-21T20:05:51Z"
+     },
+     {
+      "ActionId": 112851,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:21",
+      "Timestamp": "2026-11-21T20:07:48Z"
+     },
+     {
+      "ActionId": 112852,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:18",
+      "Timestamp": "2026-11-21T20:07:52Z"
+     },
+     {
+      "ActionId": 112853,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:07",
+      "Timestamp": "2026-11-21T20:08:03Z"
+     },
+     {
+      "ActionId": 112854,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T20:09:09Z"
+     },
+     {
+      "ActionId": 112855,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T20:10:24Z"
+     },
+     {
+      "ActionId": 112856,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "4:11",
+      "Timestamp": "2026-11-21T20:11:14Z"
+     },
+     {
+      "ActionId": 112857,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:19",
+      "Timestamp": "2026-11-21T20:12:05Z"
+     },
+     {
+      "ActionId": 112858,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:07",
+      "Timestamp": "2026-11-21T20:12:17Z"
+     },
+     {
+      "ActionId": 112859,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:54",
+      "Timestamp": "2026-11-21T20:14:31Z"
+     },
+     {
+      "ActionId": 112860,
+      "FighterId": 2177,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:45",
+      "Timestamp": "2026-11-21T20:14:39Z"
+     },
+     {
+      "ActionId": 112861,
+      "FighterId": 4066,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:02",
+      "Timestamp": "2026-11-21T20:15:22Z"
+     },
+     {
+      "ActionId": 112862,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T20:15:24Z"
+     },
+     {
+      "ActionId": 112863,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:15:24Z"
+     },
+     {
+      "ActionId": 112864,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:17:25Z"
+     },
+     {
+      "ActionId": 112865,
+      "FighterId": 4066,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:17:39Z"
+     },
+     {
+      "ActionId": 112866,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T20:20:11Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13199,
+    "FightOrder": 3,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-11-21T18:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2254,
+      "MMAId": 139090,
+      "Name": {
+       "FirstName": "Dan",
+       "LastName": "Hooker",
+       "NickName": "The Hangman"
+      },
+      "Born": {
+       "City": "Auckland",
+       "State": null,
+       "Country": "New Zealand",
+       "TriCode": "NZL"
+      },
+      "FightingOutOf": {
+       "City": "Auckland",
+       "State": null,
+       "Country": "New Zealand",
+       "TriCode": "NZL"
+      },
+      "Record": {
+       "Wins": 25,
+       "Losses": 15,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1990-02-13",
+      "Age": 36,
+      "Stance": "Switch",
+      "Weight": 155.0,
+      "Height": 72.0,
+      "Reach": 75.0,
+      "UFCLink": "http://www.ufc.com/athlete/Dan-Hooker",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 156.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 2238,
+      "MMAId": 134436,
+      "Name": {
+       "FirstName": "Brian",
+       "LastName": "Ortega",
+       "NickName": "T-City"
+      },
+      "Born": {
+       "City": "Los Angeles",
+       "State": "California",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Los Angeles",
+       "State": "California",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 16,
+       "Losses": 6,
+       "Draws": 0,
+       "NoContests": 1
+      },
+      "DOB": "1991-02-21",
+      "Age": 35,
+      "Stance": "Switch",
+      "Weight": 155.0,
+      "Height": 68.0,
+      "Reach": 69.0,
+      "UFCLink": "http://www.ufc.com/athlete/Brian-Ortega",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 155.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 230,
+       "JudgeFirstName": "Ben",
+       "JudgeLastName": "Cartlidge",
+       "Fighters": [
+        {
+         "FighterId": 2254,
+         "Score": 30
+        },
+        {
+         "FighterId": 2238,
+         "Score": 27
+        }
+       ]
+      },
+      {
+       "JudgeId": 483,
+       "JudgeFirstName": "Vito",
+       "JudgeLastName": "Paolillo",
+       "Fighters": [
+        {
+         "FighterId": 2254,
+         "Score": 30
+        },
+        {
+         "FighterId": 2238,
+         "Score": 27
+        }
+       ]
+      },
+      {
+       "JudgeId": 364,
+       "JudgeFirstName": "Clemens",
+       "JudgeLastName": "Werner",
+       "Fighters": [
+        {
+         "FighterId": 2254,
+         "Score": 30
+        },
+        {
+         "FighterId": 2238,
+         "Score": 27
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 5,
+     "CatchWeight": null,
+     "Weight": "146-155",
+     "Description": "Lightweight",
+     "Abbreviation": "LW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 76,
+     "FirstName": "Jason",
+     "LastName": "Herzog"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112807,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:13:36Z"
+     },
+     {
+      "ActionId": 112809,
+      "FighterId": 2238,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:16:01Z"
+     },
+     {
+      "ActionId": 112810,
+      "FighterId": 2254,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:17:32Z"
+     },
+     {
+      "ActionId": 112811,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:19:03Z"
+     },
+     {
+      "ActionId": 112812,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:20:28Z"
+     },
+     {
+      "ActionId": 112813,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T19:20:49Z"
+     },
+     {
+      "ActionId": 112814,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:03",
+      "Timestamp": "2026-11-21T19:23:46Z"
+     },
+     {
+      "ActionId": 112815,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "1:30",
+      "Timestamp": "2026-11-21T19:24:19Z"
+     },
+     {
+      "ActionId": 112816,
+      "FighterId": 2238,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "1:28",
+      "Timestamp": "2026-11-21T19:24:21Z"
+     },
+     {
+      "ActionId": 112817,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T19:25:49Z"
+     },
+     {
+      "ActionId": 112818,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T19:26:59Z"
+     },
+     {
+      "ActionId": 112819,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:56",
+      "Timestamp": "2026-11-21T19:28:03Z"
+     },
+     {
+      "ActionId": 112820,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:16",
+      "Timestamp": "2026-11-21T19:28:44Z"
+     },
+     {
+      "ActionId": 112821,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:02",
+      "Timestamp": "2026-11-21T19:30:57Z"
+     },
+     {
+      "ActionId": 112822,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:33",
+      "Timestamp": "2026-11-21T19:31:26Z"
+     },
+     {
+      "ActionId": 112823,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:03",
+      "Timestamp": "2026-11-21T19:31:56Z"
+     },
+     {
+      "ActionId": 112824,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T19:32:00Z"
+     },
+     {
+      "ActionId": 112825,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T19:33:11Z"
+     },
+     {
+      "ActionId": 112826,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "2:45",
+      "Timestamp": "2026-11-21T19:35:26Z"
+     },
+     {
+      "ActionId": 112827,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:54",
+      "Timestamp": "2026-11-21T19:37:17Z"
+     },
+     {
+      "ActionId": 112828,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:24",
+      "Timestamp": "2026-11-21T19:37:47Z"
+     },
+     {
+      "ActionId": 112829,
+      "FighterId": 2238,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:19",
+      "Timestamp": "2026-11-21T19:37:52Z"
+     },
+     {
+      "ActionId": 112830,
+      "FighterId": 2238,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "0:09",
+      "Timestamp": "2026-11-21T19:38:02Z"
+     },
+     {
+      "ActionId": 112831,
+      "FighterId": 2238,
+      "Type": "submission_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:02",
+      "Timestamp": "2026-11-21T19:38:09Z"
+     },
+     {
+      "ActionId": 112832,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T19:38:12Z"
+     },
+     {
+      "ActionId": 112833,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:38:12Z"
+     },
+     {
+      "ActionId": 112834,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:40:05Z"
+     },
+     {
+      "ActionId": 112835,
+      "FighterId": 2254,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:40:17Z"
+     },
+     {
+      "ActionId": 112836,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:43:05Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13195,
+    "FightOrder": 4,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-11-21T18:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2103,
+      "MMAId": 135121,
+      "Name": {
+       "FirstName": "Kyoji",
+       "LastName": "Horiguchi",
+       "NickName": "Karate Kid"
+      },
+      "Born": {
+       "City": "Takasaki",
+       "State": "Gunma",
+       "Country": "Japan",
+       "TriCode": "JPN"
+      },
+      "FightingOutOf": {
+       "City": "Coconut Creek",
+       "State": "Florida",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 37,
+       "Losses": 6,
+       "Draws": 0,
+       "NoContests": 1
+      },
+      "DOB": "1990-10-12",
+      "Age": 36,
+      "Stance": "Orthodox",
+      "Weight": 125.0,
+      "Height": 64.0,
+      "Reach": 63.0,
+      "UFCLink": "http://www.ufc.com/athlete/Kyoji-Horiguchi",
+      "WeightClasses": [
+       {
+        "WeightClassId": 8,
+        "WeightClassOrder": 1,
+        "Description": "Flyweight",
+        "Abbreviation": "FLW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 126.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4008,
+      "MMAId": 175076,
+      "Name": {
+       "FirstName": "Asu",
+       "LastName": "Almabayev",
+       "NickName": "Zulfikar"
+      },
+      "Born": {
+       "City": "Taraz",
+       "State": "Jambyl",
+       "Country": "Kazakstan",
+       "TriCode": "KAZ"
+      },
+      "FightingOutOf": {
+       "City": null,
+       "State": "Almaty",
+       "Country": "Kazakstan",
+       "TriCode": "KAZ"
+      },
+      "Record": {
+       "Wins": 24,
+       "Losses": 4,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1994-01-25",
+      "Age": 32,
+      "Stance": "Orthodox",
+      "Weight": 125.0,
+      "Height": 64.0,
+      "Reach": 65.0,
+      "UFCLink": "http://www.ufc.com/athlete/Asu-Almabayev",
+      "WeightClasses": [
+       {
+        "WeightClassId": 8,
+        "WeightClassOrder": 1,
+        "Description": "Flyweight",
+        "Abbreviation": "FLW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 125.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 377,
+       "JudgeFirstName": "Anders",
+       "JudgeLastName": "Ohlsson",
+       "Fighters": [
+        {
+         "FighterId": 2103,
+         "Score": 30
+        },
+        {
+         "FighterId": 4008,
+         "Score": 27
+        }
+       ]
+      },
+      {
+       "JudgeId": 486,
+       "JudgeFirstName": "Darryl",
+       "JudgeLastName": "Ransom",
+       "Fighters": [
+        {
+         "FighterId": 2103,
+         "Score": 30
+        },
+        {
+         "FighterId": 4008,
+         "Score": 27
+        }
+       ]
+      },
+      {
+       "JudgeId": 14,
+       "JudgeFirstName": "Sal",
+       "JudgeLastName": "D'amato",
+       "Fighters": [
+        {
+         "FighterId": 2103,
+         "Score": 29
+        },
+        {
+         "FighterId": 4008,
+         "Score": 28
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 8,
+     "CatchWeight": null,
+     "Weight": "116-125",
+     "Description": "Flyweight",
+     "Abbreviation": "FLW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 18,
+     "FirstName": "Kerry",
+     "LastName": "Hatley"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112768,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:42:26Z"
+     },
+     {
+      "ActionId": 112770,
+      "FighterId": 4008,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:43:39Z"
+     },
+     {
+      "ActionId": 112771,
+      "FighterId": 2103,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:45:40Z"
+     },
+     {
+      "ActionId": 112772,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:46:46Z"
+     },
+     {
+      "ActionId": 112773,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:48:27Z"
+     },
+     {
+      "ActionId": 112774,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T18:48:47Z"
+     },
+     {
+      "ActionId": 112775,
+      "FighterId": 2103,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:26",
+      "Timestamp": "2026-11-21T18:51:21Z"
+     },
+     {
+      "ActionId": 112776,
+      "FighterId": 2103,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "2:26",
+      "Timestamp": "2026-11-21T18:51:21Z"
+     },
+     {
+      "ActionId": 112777,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "1:19",
+      "Timestamp": "2026-11-21T18:52:28Z"
+     },
+     {
+      "ActionId": 112778,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "1:17",
+      "Timestamp": "2026-11-21T18:52:30Z"
+     },
+     {
+      "ActionId": 112779,
+      "FighterId": 2103,
+      "Type": "submission_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:52",
+      "Timestamp": "2026-11-21T18:52:55Z"
+     },
+     {
+      "ActionId": 112780,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T18:53:47Z"
+     },
+     {
+      "ActionId": 112781,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T18:54:56Z"
+     },
+     {
+      "ActionId": 112782,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:42",
+      "Timestamp": "2026-11-21T18:55:14Z"
+     },
+     {
+      "ActionId": 112783,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:38",
+      "Timestamp": "2026-11-21T18:55:18Z"
+     },
+     {
+      "ActionId": 112784,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "4:37",
+      "Timestamp": "2026-11-21T18:55:19Z"
+     },
+     {
+      "ActionId": 112785,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:18",
+      "Timestamp": "2026-11-21T18:56:37Z"
+     },
+     {
+      "ActionId": 112786,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "3:16",
+      "Timestamp": "2026-11-21T18:56:39Z"
+     },
+     {
+      "ActionId": 112787,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "2:44",
+      "Timestamp": "2026-11-21T18:57:11Z"
+     },
+     {
+      "ActionId": 112788,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "2:43",
+      "Timestamp": "2026-11-21T18:57:12Z"
+     },
+     {
+      "ActionId": 112789,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T18:59:56Z"
+     },
+     {
+      "ActionId": 112790,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T19:01:04Z"
+     },
+     {
+      "ActionId": 112791,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "4:25",
+      "Timestamp": "2026-11-21T19:01:39Z"
+     },
+     {
+      "ActionId": 112792,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "4:23",
+      "Timestamp": "2026-11-21T19:01:41Z"
+     },
+     {
+      "ActionId": 112795,
+      "FighterId": 2103,
+      "Type": "reversal",
+      "RoundNumber": 3,
+      "RoundTime": "4:06",
+      "Timestamp": "2026-11-21T19:01:58Z"
+     },
+     {
+      "ActionId": 112796,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:56",
+      "Timestamp": "2026-11-21T19:02:08Z"
+     },
+     {
+      "ActionId": 112797,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "3:51",
+      "Timestamp": "2026-11-21T19:02:13Z"
+     },
+     {
+      "ActionId": 112798,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:16",
+      "Timestamp": "2026-11-21T19:02:48Z"
+     },
+     {
+      "ActionId": 112799,
+      "FighterId": 4008,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "3:14",
+      "Timestamp": "2026-11-21T19:02:50Z"
+     },
+     {
+      "ActionId": 112800,
+      "FighterId": 4008,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:07",
+      "Timestamp": "2026-11-21T19:02:57Z"
+     },
+     {
+      "ActionId": 112801,
+      "FighterId": 2103,
+      "Type": "submission_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "2:27",
+      "Timestamp": "2026-11-21T19:03:37Z"
+     },
+     {
+      "ActionId": 112802,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T19:06:05Z"
+     },
+     {
+      "ActionId": 112803,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:06:05Z"
+     },
+     {
+      "ActionId": 112804,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:07:22Z"
+     },
+     {
+      "ActionId": 112805,
+      "FighterId": 2103,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:07:38Z"
+     },
+     {
+      "ActionId": 112806,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T19:09:10Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13192,
+    "FightOrder": 5,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-11-21T18:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2337,
+      "MMAId": 142074,
+      "Name": {
+       "FirstName": "Jared",
+       "LastName": "Cannonier",
+       "NickName": "The Killa Gorilla"
+      },
+      "Born": {
+       "City": "Dallas",
+       "State": "Texas",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Glendale",
+       "State": "Arizona",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 18,
+       "Losses": 11,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1984-03-16",
+      "Age": 42,
+      "Stance": "Switch",
+      "Weight": 185.0,
+      "Height": 71.0,
+      "Reach": 77.5,
+      "UFCLink": "http://www.ufc.com/athlete/Jared-Cannonier",
+      "WeightClasses": [
+       {
+        "WeightClassId": 3,
+        "WeightClassOrder": 1,
+        "Description": "Middleweight",
+        "Abbreviation": "MW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 185.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 3891,
+      "MMAId": 168011,
+      "Name": {
+       "FirstName": "Ikram",
+       "LastName": "Aliskerov",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Makhachkala",
+       "State": "Dagestan",
+       "Country": "Russia",
+       "TriCode": "RUS"
+      },
+      "FightingOutOf": {
+       "City": "Makhachkala",
+       "State": "Dagestan",
+       "Country": "Russia",
+       "TriCode": "RUS"
+      },
+      "Record": {
+       "Wins": 19,
+       "Losses": 2,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1992-12-07",
+      "Age": 33,
+      "Stance": "Southpaw",
+      "Weight": 185.0,
+      "Height": 72.0,
+      "Reach": 76.0,
+      "UFCLink": "http://www.ufc.com/athlete/Ikram-Aliskerov",
+      "WeightClasses": [
+       {
+        "WeightClassId": 3,
+        "WeightClassOrder": 1,
+        "Description": "Middleweight",
+        "Abbreviation": "MW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 185.5,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 230,
+       "JudgeFirstName": "Ben",
+       "JudgeLastName": "Cartlidge",
+       "Fighters": [
+        {
+         "FighterId": 2337,
+         "Score": 27
+        },
+        {
+         "FighterId": 3891,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 483,
+       "JudgeFirstName": "Vito",
+       "JudgeLastName": "Paolillo",
+       "Fighters": [
+        {
+         "FighterId": 2337,
+         "Score": 27
+        },
+        {
+         "FighterId": 3891,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 364,
+       "JudgeFirstName": "Clemens",
+       "JudgeLastName": "Werner",
+       "Fighters": [
+        {
+         "FighterId": 2337,
+         "Score": 27
+        },
+        {
+         "FighterId": 3891,
+         "Score": 30
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 3,
+     "CatchWeight": null,
+     "Weight": "171-185",
+     "Description": "Middleweight",
+     "Abbreviation": "MW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 199,
+     "FirstName": "Lukasz",
+     "LastName": "Bosacki"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112736,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:10:59Z"
+     },
+     {
+      "ActionId": 112738,
+      "FighterId": 3891,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:12:10Z"
+     },
+     {
+      "ActionId": 112739,
+      "FighterId": 2337,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:13:50Z"
+     },
+     {
+      "ActionId": 112740,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:15:42Z"
+     },
+     {
+      "ActionId": 112741,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:17:22Z"
+     },
+     {
+      "ActionId": 112742,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T18:17:37Z"
+     },
+     {
+      "ActionId": 112743,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T18:22:37Z"
+     },
+     {
+      "ActionId": 112744,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T18:23:47Z"
+     },
+     {
+      "ActionId": 112745,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:01",
+      "Timestamp": "2026-11-21T18:24:46Z"
+     },
+     {
+      "ActionId": 112746,
+      "FighterId": 3891,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "4:01",
+      "Timestamp": "2026-11-21T18:24:46Z"
+     },
+     {
+      "ActionId": 112747,
+      "FighterId": null,
+      "Type": "round_pause",
+      "RoundNumber": 2,
+      "RoundTime": "3:09",
+      "Timestamp": "2026-11-21T18:25:38Z"
+     },
+     {
+      "ActionId": 112748,
+      "FighterId": null,
+      "Type": "pause_reason_generic",
+      "RoundNumber": 2,
+      "RoundTime": "3:09",
+      "Timestamp": "2026-11-21T18:25:38Z"
+     },
+     {
+      "ActionId": 112749,
+      "FighterId": null,
+      "Type": "round_unpause",
+      "RoundNumber": 2,
+      "RoundTime": "3:09",
+      "Timestamp": "2026-11-21T18:25:46Z"
+     },
+     {
+      "ActionId": 112750,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "2:28",
+      "Timestamp": "2026-11-21T18:26:33Z"
+     },
+     {
+      "ActionId": 112751,
+      "FighterId": 3891,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "2:27",
+      "Timestamp": "2026-11-21T18:26:34Z"
+     },
+     {
+      "ActionId": 112752,
+      "FighterId": 3891,
+      "Type": "submission_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:53",
+      "Timestamp": "2026-11-21T18:28:08Z"
+     },
+     {
+      "ActionId": 112753,
+      "FighterId": 3891,
+      "Type": "submission_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:29",
+      "Timestamp": "2026-11-21T18:28:32Z"
+     },
+     {
+      "ActionId": 112754,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T18:29:01Z"
+     },
+     {
+      "ActionId": 112755,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T18:30:17Z"
+     },
+     {
+      "ActionId": 112756,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:39",
+      "Timestamp": "2026-11-21T18:31:38Z"
+     },
+     {
+      "ActionId": 112757,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:34",
+      "Timestamp": "2026-11-21T18:31:43Z"
+     },
+     {
+      "ActionId": 112758,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:29",
+      "Timestamp": "2026-11-21T18:31:49Z"
+     },
+     {
+      "ActionId": 112759,
+      "FighterId": 3891,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "3:28",
+      "Timestamp": "2026-11-21T18:31:49Z"
+     },
+     {
+      "ActionId": 112760,
+      "FighterId": 3891,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "1:37",
+      "Timestamp": "2026-11-21T18:33:40Z"
+     },
+     {
+      "ActionId": 112761,
+      "FighterId": 3891,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "1:36",
+      "Timestamp": "2026-11-21T18:33:41Z"
+     },
+     {
+      "ActionId": 112762,
+      "FighterId": 3891,
+      "Type": "submission_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:37",
+      "Timestamp": "2026-11-21T18:34:40Z"
+     },
+     {
+      "ActionId": 112763,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T18:35:18Z"
+     },
+     {
+      "ActionId": 112764,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:35:18Z"
+     },
+     {
+      "ActionId": 112765,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:37:26Z"
+     },
+     {
+      "ActionId": 112766,
+      "FighterId": 3891,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:37:31Z"
+     },
+     {
+      "ActionId": 112767,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:38:10Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13194,
+    "FightOrder": 6,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4238,
+      "MMAId": 183562,
+      "Name": {
+       "FirstName": "Aleksandre",
+       "LastName": "Topuria",
+       "NickName": "El Conquistador"
+      },
+      "Born": {
+       "City": "Halle",
+       "State": "Saxony-Anhalt",
+       "Country": "Germany",
+       "TriCode": "GER"
+      },
+      "FightingOutOf": {
+       "City": "Alicante",
+       "State": "Comunidad Valenciana",
+       "Country": "Spain",
+       "TriCode": "ESP"
+      },
+      "Record": {
+       "Wins": 7,
+       "Losses": 2,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1996-01-28",
+      "Age": 30,
+      "Stance": "Orthodox",
+      "Weight": 135.0,
+      "Height": 67.0,
+      "Reach": 68.0,
+      "UFCLink": "http://www.ufc.com/athlete/Aleksandre-Topuria",
+      "WeightClasses": [
+       {
+        "WeightClassId": 7,
+        "WeightClassOrder": 1,
+        "Description": "Bantamweight",
+        "Abbreviation": "BW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 136.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4483,
+      "MMAId": 170341,
+      "Name": {
+       "FirstName": "Santiago",
+       "LastName": "Luna",
+       "NickName": "BorderBoy"
+      },
+      "Born": {
+       "City": "San Diego",
+       "State": "California",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Tijuana",
+       "State": "Baja California",
+       "Country": "Mexico",
+       "TriCode": "MEX"
+      },
+      "Record": {
+       "Wins": 9,
+       "Losses": 1,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "2004-08-06",
+      "Age": 22,
+      "Stance": "Orthodox",
+      "Weight": 135.0,
+      "Height": 69.0,
+      "Reach": 74.0,
+      "UFCLink": "http://www.ufc.com/athlete/Santiago-Luna",
+      "WeightClasses": [
+       {
+        "WeightClassId": 7,
+        "WeightClassOrder": 1,
+        "Description": "Bantamweight",
+        "Abbreviation": "BW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 136.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Split",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 486,
+       "JudgeFirstName": "Darryl",
+       "JudgeLastName": "Ransom",
+       "Fighters": [
+        {
+         "FighterId": 4238,
+         "Score": 27
+        },
+        {
+         "FighterId": 4483,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 377,
+       "JudgeFirstName": "Anders",
+       "JudgeLastName": "Ohlsson",
+       "Fighters": [
+        {
+         "FighterId": 4238,
+         "Score": 29
+        },
+        {
+         "FighterId": 4483,
+         "Score": 28
+        }
+       ]
+      },
+      {
+       "JudgeId": 460,
+       "JudgeFirstName": "David",
+       "JudgeLastName": "Lethaby",
+       "Fighters": [
+        {
+         "FighterId": 4238,
+         "Score": 28
+        },
+        {
+         "FighterId": 4483,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 7,
+     "CatchWeight": null,
+     "Weight": "126-135",
+     "Description": "Bantamweight",
+     "Abbreviation": "BW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 31,
+     "FirstName": "Marc",
+     "LastName": "Goddard"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112717,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:36:03Z"
+     },
+     {
+      "ActionId": 112719,
+      "FighterId": 4483,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:36:06Z"
+     },
+     {
+      "ActionId": 112720,
+      "FighterId": 4238,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:40:10Z"
+     },
+     {
+      "ActionId": 112721,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:40:13Z"
+     },
+     {
+      "ActionId": 112722,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:41:34Z"
+     },
+     {
+      "ActionId": 112723,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:41:54Z"
+     },
+     {
+      "ActionId": 112724,
+      "FighterId": 4483,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:51",
+      "Timestamp": "2026-11-21T17:44:03Z"
+     },
+     {
+      "ActionId": 112726,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:46:55Z"
+     },
+     {
+      "ActionId": 112727,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:48:09Z"
+     },
+     {
+      "ActionId": 112729,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:53:09Z"
+     },
+     {
+      "ActionId": 112730,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:54:20Z"
+     },
+     {
+      "ActionId": 112731,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:59:21Z"
+     },
+     {
+      "ActionId": 112732,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:59:21Z"
+     },
+     {
+      "ActionId": 112733,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:00:39Z"
+     },
+     {
+      "ActionId": 112734,
+      "FighterId": 4483,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:01:02Z"
+     },
+     {
+      "ActionId": 112735,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T18:01:40Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13200,
+    "FightOrder": 7,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4046,
+      "MMAId": 175965,
+      "Name": {
+       "FirstName": "Shamil",
+       "LastName": "Gaziev",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Khunzakh",
+       "State": "Dagestan",
+       "Country": "Russia",
+       "TriCode": "RUS"
+      },
+      "FightingOutOf": {
+       "City": null,
+       "State": null,
+       "Country": "Bahrain",
+       "TriCode": "BRN"
+      },
+      "Record": {
+       "Wins": 15,
+       "Losses": 4,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1990-02-10",
+      "Age": 36,
+      "Stance": "Orthodox",
+      "Weight": 265.0,
+      "Height": 76.0,
+      "Reach": 78.5,
+      "UFCLink": "http://www.ufc.com/athlete/Shamil-Gaziev",
+      "WeightClasses": [
+       {
+        "WeightClassId": 1,
+        "WeightClassOrder": 1,
+        "Description": "Heavyweight",
+        "Abbreviation": "HW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 262.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4231,
+      "MMAId": 177829,
+      "Name": {
+       "FirstName": "Tallison",
+       "LastName": "Teixeira",
+       "NickName": "Xicao"
+      },
+      "Born": {
+       "City": "Vitoria da Conquista",
+       "State": "Bahia",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "FightingOutOf": {
+       "City": "Sao Paulo",
+       "State": "Sao Paulo",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "Record": {
+       "Wins": 10,
+       "Losses": 2,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1999-12-07",
+      "Age": 26,
+      "Stance": "Orthodox",
+      "Weight": 258.0,
+      "Height": 79.0,
+      "Reach": 83.0,
+      "UFCLink": "http://www.ufc.com/athlete/Tallison-Teixeira",
+      "WeightClasses": [
+       {
+        "WeightClassId": 1,
+        "WeightClassOrder": 1,
+        "Description": "Heavyweight",
+        "Abbreviation": "HW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 253.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 364,
+       "JudgeFirstName": "Clemens",
+       "JudgeLastName": "Werner",
+       "Fighters": [
+        {
+         "FighterId": 4046,
+         "Score": 27
+        },
+        {
+         "FighterId": 4231,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 230,
+       "JudgeFirstName": "Ben",
+       "JudgeLastName": "Cartlidge",
+       "Fighters": [
+        {
+         "FighterId": 4046,
+         "Score": 28
+        },
+        {
+         "FighterId": 4231,
+         "Score": 29
+        }
+       ]
+      },
+      {
+       "JudgeId": 14,
+       "JudgeFirstName": "Sal",
+       "JudgeLastName": "D'amato",
+       "Fighters": [
+        {
+         "FighterId": 4046,
+         "Score": 28
+        },
+        {
+         "FighterId": 4231,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 1,
+     "CatchWeight": null,
+     "Weight": "206-265",
+     "Description": "Heavyweight",
+     "Abbreviation": "HW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 76,
+     "FirstName": "Jason",
+     "LastName": "Herzog"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112694,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:10:24Z"
+     },
+     {
+      "ActionId": 112696,
+      "FighterId": 4231,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:12:32Z"
+     },
+     {
+      "ActionId": 112697,
+      "FighterId": 4046,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:12:38Z"
+     },
+     {
+      "ActionId": 112698,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:14:18Z"
+     },
+     {
+      "ActionId": 112699,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:15:36Z"
+     },
+     {
+      "ActionId": 112700,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:15:57Z"
+     },
+     {
+      "ActionId": 112701,
+      "FighterId": null,
+      "Type": "round_pause",
+      "RoundNumber": 1,
+      "RoundTime": "2:13",
+      "Timestamp": "2026-11-21T17:18:44Z"
+     },
+     {
+      "ActionId": 112702,
+      "FighterId": 4231,
+      "Type": "pause_reason_low_blow",
+      "RoundNumber": 1,
+      "RoundTime": "2:13",
+      "Timestamp": "2026-11-21T17:18:44Z"
+     },
+     {
+      "ActionId": 112703,
+      "FighterId": null,
+      "Type": "round_unpause",
+      "RoundNumber": 1,
+      "RoundTime": "2:13",
+      "Timestamp": "2026-11-21T17:18:56Z"
+     },
+     {
+      "ActionId": 112704,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:21:09Z"
+     },
+     {
+      "ActionId": 112705,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:22:19Z"
+     },
+     {
+      "ActionId": 112706,
+      "FighterId": null,
+      "Type": "round_pause",
+      "RoundNumber": 2,
+      "RoundTime": "1:49",
+      "Timestamp": "2026-11-21T17:25:30Z"
+     },
+     {
+      "ActionId": 112707,
+      "FighterId": 4231,
+      "Type": "pause_reason_low_blow",
+      "RoundNumber": 2,
+      "RoundTime": "1:49",
+      "Timestamp": "2026-11-21T17:25:30Z"
+     },
+     {
+      "ActionId": 112708,
+      "FighterId": null,
+      "Type": "round_unpause",
+      "RoundNumber": 2,
+      "RoundTime": "1:49",
+      "Timestamp": "2026-11-21T17:25:47Z"
+     },
+     {
+      "ActionId": 112709,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:27:38Z"
+     },
+     {
+      "ActionId": 112710,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T17:28:52Z"
+     },
+     {
+      "ActionId": 112711,
+      "FighterId": 4231,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "1:39",
+      "Timestamp": "2026-11-21T17:32:13Z"
+     },
+     {
+      "ActionId": 112712,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T17:33:55Z"
+     },
+     {
+      "ActionId": 112713,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:33:55Z"
+     },
+     {
+      "ActionId": 112714,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:35:03Z"
+     },
+     {
+      "ActionId": 112715,
+      "FighterId": 4231,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:35:18Z"
+     },
+     {
+      "ActionId": 112716,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:35:45Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13196,
+    "FightOrder": 8,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 3478,
+      "MMAId": 156632,
+      "Name": {
+       "FirstName": "Amir",
+       "LastName": "Albazi",
+       "NickName": "The Prince"
+      },
+      "Born": {
+       "City": "Baghdad",
+       "State": "Baghdad",
+       "Country": "Iraq",
+       "TriCode": "IRQ"
+      },
+      "FightingOutOf": {
+       "City": "Baghdad",
+       "State": "Baghdad",
+       "Country": "Iraq",
+       "TriCode": "IRQ"
+      },
+      "Record": {
+       "Wins": 18,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1993-10-27",
+      "Age": 33,
+      "Stance": "Orthodox",
+      "Weight": 125.0,
+      "Height": 65.0,
+      "Reach": 68.0,
+      "UFCLink": "http://www.ufc.com/athlete/Amir-Albazi",
+      "WeightClasses": [
+       {
+        "WeightClassId": 8,
+        "WeightClassOrder": 1,
+        "Description": "Flyweight",
+        "Abbreviation": "FLW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 126.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     },
+     {
+      "FighterId": 3831,
+      "MMAId": 169875,
+      "Name": {
+       "FirstName": "Alessandro",
+       "LastName": "Costa",
+       "NickName": "Nono"
+      },
+      "Born": {
+       "City": "Manaus",
+       "State": "Amazonas",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "FightingOutOf": {
+       "City": "Manaus",
+       "State": "Amazonas",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "Record": {
+       "Wins": 17,
+       "Losses": 6,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1996-01-28",
+      "Age": 30,
+      "Stance": "Orthodox",
+      "Weight": 125.0,
+      "Height": 64.0,
+      "Reach": 67.0,
+      "UFCLink": "http://www.ufc.com/athlete/Alessandro-Costa",
+      "WeightClasses": [
+       {
+        "WeightClassId": 8,
+        "WeightClassOrder": 1,
+        "Description": "Flyweight",
+        "Abbreviation": "FLW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 126.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Submission",
+     "EndingRound": 3,
+     "EndingTime": "4:34",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": "From Back Control",
+     "EndingSubmission": "Rear Naked Choke",
+     "EndingNotes": "One-arm RNC",
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 8,
+     "CatchWeight": null,
+     "Weight": "116-125",
+     "Description": "Flyweight",
+     "Abbreviation": "FLW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 133,
+     "FirstName": "Mike",
+     "LastName": "Beltran"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112646,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:41:23Z"
+     },
+     {
+      "ActionId": 112648,
+      "FighterId": 3831,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:42:18Z"
+     },
+     {
+      "ActionId": 112649,
+      "FighterId": 3478,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:43:40Z"
+     },
+     {
+      "ActionId": 112650,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:45:17Z"
+     },
+     {
+      "ActionId": 112651,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:45:18Z"
+     },
+     {
+      "ActionId": 112652,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:46:57Z"
+     },
+     {
+      "ActionId": 112655,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:10",
+      "Timestamp": "2026-11-21T16:51:47Z"
+     },
+     {
+      "ActionId": 112656,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "0:10",
+      "Timestamp": "2026-11-21T16:51:48Z"
+     },
+     {
+      "ActionId": 112657,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:01",
+      "Timestamp": "2026-11-21T16:51:56Z"
+     },
+     {
+      "ActionId": 112658,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:51:58Z"
+     },
+     {
+      "ActionId": 112659,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:53:08Z"
+     },
+     {
+      "ActionId": 112660,
+      "FighterId": 3831,
+      "Type": "knockdown",
+      "RoundNumber": 2,
+      "RoundTime": "4:29",
+      "Timestamp": "2026-11-21T16:53:39Z"
+     },
+     {
+      "ActionId": 112661,
+      "FighterId": 3831,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:19",
+      "Timestamp": "2026-11-21T16:53:49Z"
+     },
+     {
+      "ActionId": 112662,
+      "FighterId": 3831,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "4:17",
+      "Timestamp": "2026-11-21T16:53:51Z"
+     },
+     {
+      "ActionId": 112663,
+      "FighterId": 3831,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:10",
+      "Timestamp": "2026-11-21T16:53:58Z"
+     },
+     {
+      "ActionId": 112664,
+      "FighterId": 3831,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "4:08",
+      "Timestamp": "2026-11-21T16:54:00Z"
+     },
+     {
+      "ActionId": 112665,
+      "FighterId": 3831,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:03",
+      "Timestamp": "2026-11-21T16:54:05Z"
+     },
+     {
+      "ActionId": 112666,
+      "FighterId": 3831,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "4:02",
+      "Timestamp": "2026-11-21T16:54:06Z"
+     },
+     {
+      "ActionId": 112667,
+      "FighterId": 3831,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:56",
+      "Timestamp": "2026-11-21T16:54:12Z"
+     },
+     {
+      "ActionId": 112668,
+      "FighterId": 3831,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "3:54",
+      "Timestamp": "2026-11-21T16:54:14Z"
+     },
+     {
+      "ActionId": 112669,
+      "FighterId": 3831,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:46",
+      "Timestamp": "2026-11-21T16:54:22Z"
+     },
+     {
+      "ActionId": 112670,
+      "FighterId": 3831,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "3:41",
+      "Timestamp": "2026-11-21T16:54:27Z"
+     },
+     {
+      "ActionId": 112671,
+      "FighterId": 3478,
+      "Type": "reversal",
+      "RoundNumber": 2,
+      "RoundTime": "2:35",
+      "Timestamp": "2026-11-21T16:55:33Z"
+     },
+     {
+      "ActionId": 112672,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "2:17",
+      "Timestamp": "2026-11-21T16:55:51Z"
+     },
+     {
+      "ActionId": 112673,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "2:15",
+      "Timestamp": "2026-11-21T16:55:53Z"
+     },
+     {
+      "ActionId": 112674,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:27",
+      "Timestamp": "2026-11-21T16:56:41Z"
+     },
+     {
+      "ActionId": 112675,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "1:25",
+      "Timestamp": "2026-11-21T16:56:43Z"
+     },
+     {
+      "ActionId": 112676,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:57",
+      "Timestamp": "2026-11-21T16:57:11Z"
+     },
+     {
+      "ActionId": 112677,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:51",
+      "Timestamp": "2026-11-21T16:57:17Z"
+     },
+     {
+      "ActionId": 112678,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "0:50",
+      "Timestamp": "2026-11-21T16:57:18Z"
+     },
+     {
+      "ActionId": 112679,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:58:08Z"
+     },
+     {
+      "ActionId": 112680,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:59:18Z"
+     },
+     {
+      "ActionId": 112681,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "4:03",
+      "Timestamp": "2026-11-21T17:00:15Z"
+     },
+     {
+      "ActionId": 112682,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "4:02",
+      "Timestamp": "2026-11-21T17:00:16Z"
+     },
+     {
+      "ActionId": 112683,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:33",
+      "Timestamp": "2026-11-21T17:00:45Z"
+     },
+     {
+      "ActionId": 112684,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "3:32",
+      "Timestamp": "2026-11-21T17:00:46Z"
+     },
+     {
+      "ActionId": 112685,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "2:48",
+      "Timestamp": "2026-11-21T17:01:30Z"
+     },
+     {
+      "ActionId": 112686,
+      "FighterId": 3478,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "2:42",
+      "Timestamp": "2026-11-21T17:01:36Z"
+     },
+     {
+      "ActionId": 112687,
+      "FighterId": 3478,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "2:40",
+      "Timestamp": "2026-11-21T17:01:39Z"
+     },
+     {
+      "ActionId": 112688,
+      "FighterId": 3478,
+      "Type": "submission_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:31",
+      "Timestamp": "2026-11-21T17:03:47Z"
+     },
+     {
+      "ActionId": 112689,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:25",
+      "Timestamp": "2026-11-21T17:03:53Z"
+     },
+     {
+      "ActionId": 112690,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:03:53Z"
+     },
+     {
+      "ActionId": 112691,
+      "FighterId": 3478,
+      "Type": "unofficial_winner_submission",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:04:40Z"
+     },
+     {
+      "ActionId": 112692,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:06:47Z"
+     },
+     {
+      "ActionId": 112693,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T17:09:13Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13193,
+    "FightOrder": 9,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2258,
+      "MMAId": 139091,
+      "Name": {
+       "FirstName": "Jake",
+       "LastName": "Matthews",
+       "NickName": "The Celtic Kid"
+      },
+      "Born": {
+       "City": "Melbourne",
+       "State": "Victoria",
+       "Country": "Australia",
+       "TriCode": "AUS"
+      },
+      "FightingOutOf": {
+       "City": "Epping",
+       "State": "Victoria",
+       "Country": "Australia",
+       "TriCode": "AUS"
+      },
+      "Record": {
+       "Wins": 23,
+       "Losses": 9,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1994-08-19",
+      "Age": 32,
+      "Stance": "Orthodox",
+      "Weight": 170.0,
+      "Height": 71.0,
+      "Reach": 73.0,
+      "UFCLink": "http://www.ufc.com/athlete/Jake-Matthews",
+      "WeightClasses": [
+       {
+        "WeightClassId": 4,
+        "WeightClassOrder": 1,
+        "Description": "Welterweight",
+        "Abbreviation": "WW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 170.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4552,
+      "MMAId": 192161,
+      "Name": {
+       "FirstName": "Tahir",
+       "LastName": "Abdullayev",
+       "NickName": "Tank"
+      },
+      "Born": {
+       "City": "Masalli",
+       "State": null,
+       "Country": "Azerbaijan",
+       "TriCode": "AZE"
+      },
+      "FightingOutOf": {
+       "City": "Baku",
+       "State": null,
+       "Country": "Azerbaijan",
+       "TriCode": "AZE"
+      },
+      "Record": {
+       "Wins": 21,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1997-02-02",
+      "Age": 29,
+      "Stance": "Orthodox",
+      "Weight": 170.0,
+      "Height": 68.0,
+      "Reach": 73.0,
+      "UFCLink": "http://www.ufc.com/athlete/Tahir-Abdullayev",
+      "WeightClasses": [
+       {
+        "WeightClassId": 4,
+        "WeightClassOrder": 1,
+        "Description": "Welterweight",
+        "Abbreviation": "WW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 172.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 14,
+       "JudgeFirstName": "Sal",
+       "JudgeLastName": "D'amato",
+       "Fighters": [
+        {
+         "FighterId": 2258,
+         "Score": 27
+        },
+        {
+         "FighterId": 4552,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 460,
+       "JudgeFirstName": "David",
+       "JudgeLastName": "Lethaby",
+       "Fighters": [
+        {
+         "FighterId": 2258,
+         "Score": 27
+        },
+        {
+         "FighterId": 4552,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 483,
+       "JudgeFirstName": "Vito",
+       "JudgeLastName": "Paolillo",
+       "Fighters": [
+        {
+         "FighterId": 2258,
+         "Score": 28
+        },
+        {
+         "FighterId": 4552,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 4,
+     "CatchWeight": null,
+     "Weight": "156-170",
+     "Description": "Welterweight",
+     "Abbreviation": "WW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 31,
+     "FirstName": "Marc",
+     "LastName": "Goddard"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112614,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:14:11Z"
+     },
+     {
+      "ActionId": 112616,
+      "FighterId": 4552,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:15:19Z"
+     },
+     {
+      "ActionId": 112617,
+      "FighterId": 2258,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:17:27Z"
+     },
+     {
+      "ActionId": 112618,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:19:00Z"
+     },
+     {
+      "ActionId": 112619,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:20:26Z"
+     },
+     {
+      "ActionId": 112620,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:20:43Z"
+     },
+     {
+      "ActionId": 112621,
+      "FighterId": 2258,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:01",
+      "Timestamp": "2026-11-21T16:23:42Z"
+     },
+     {
+      "ActionId": 112622,
+      "FighterId": 2258,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "2:00",
+      "Timestamp": "2026-11-21T16:23:44Z"
+     },
+     {
+      "ActionId": 112623,
+      "FighterId": 4552,
+      "Type": "reversal",
+      "RoundNumber": 1,
+      "RoundTime": "1:33",
+      "Timestamp": "2026-11-21T16:24:10Z"
+     },
+     {
+      "ActionId": 112624,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:46",
+      "Timestamp": "2026-11-21T16:24:57Z"
+     },
+     {
+      "ActionId": 112625,
+      "FighterId": 4552,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "0:45",
+      "Timestamp": "2026-11-21T16:24:58Z"
+     },
+     {
+      "ActionId": 112626,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:25:43Z"
+     },
+     {
+      "ActionId": 112627,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:27:03Z"
+     },
+     {
+      "ActionId": 112628,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:24",
+      "Timestamp": "2026-11-21T16:27:39Z"
+     },
+     {
+      "ActionId": 112629,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "3:48",
+      "Timestamp": "2026-11-21T16:28:15Z"
+     },
+     {
+      "ActionId": 112630,
+      "FighterId": 4552,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "3:47",
+      "Timestamp": "2026-11-21T16:28:16Z"
+     },
+     {
+      "ActionId": 112631,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:47",
+      "Timestamp": "2026-11-21T16:31:16Z"
+     },
+     {
+      "ActionId": 112632,
+      "FighterId": 4552,
+      "Type": "takedown",
+      "RoundNumber": 2,
+      "RoundTime": "0:45",
+      "Timestamp": "2026-11-21T16:31:18Z"
+     },
+     {
+      "ActionId": 112633,
+      "FighterId": 2258,
+      "Type": "submission_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "0:04",
+      "Timestamp": "2026-11-21T16:31:59Z"
+     },
+     {
+      "ActionId": 112634,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:32:03Z"
+     },
+     {
+      "ActionId": 112635,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:33:26Z"
+     },
+     {
+      "ActionId": 112636,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "4:46",
+      "Timestamp": "2026-11-21T16:33:40Z"
+     },
+     {
+      "ActionId": 112637,
+      "FighterId": 4552,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "4:46",
+      "Timestamp": "2026-11-21T16:33:40Z"
+     },
+     {
+      "ActionId": 112638,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "1:48",
+      "Timestamp": "2026-11-21T16:36:32Z"
+     },
+     {
+      "ActionId": 112639,
+      "FighterId": 4552,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "1:23",
+      "Timestamp": "2026-11-21T16:36:57Z"
+     },
+     {
+      "ActionId": 112640,
+      "FighterId": 4552,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "1:20",
+      "Timestamp": "2026-11-21T16:37:00Z"
+     },
+     {
+      "ActionId": 112641,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:38:20Z"
+     },
+     {
+      "ActionId": 112642,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:38:20Z"
+     },
+     {
+      "ActionId": 112643,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:40:22Z"
+     },
+     {
+      "ActionId": 112644,
+      "FighterId": 4552,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:40:37Z"
+     },
+     {
+      "ActionId": 112645,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:41:14Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13262,
+    "FightOrder": 10,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 3614,
+      "MMAId": 142471,
+      "Name": {
+       "FirstName": "Nikolas",
+       "LastName": "Motta",
+       "NickName": "Iron"
+      },
+      "Born": {
+       "City": "Governador Valadares",
+       "State": "Minas Gerais",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "FightingOutOf": {
+       "City": null,
+       "State": "Phuket",
+       "Country": "Thailand",
+       "TriCode": "THA"
+      },
+      "Record": {
+       "Wins": 15,
+       "Losses": 7,
+       "Draws": 0,
+       "NoContests": 1
+      },
+      "DOB": "1993-02-08",
+      "Age": 33,
+      "Stance": "Orthodox",
+      "Weight": 155.0,
+      "Height": 69.0,
+      "Reach": 70.5,
+      "UFCLink": "http://www.ufc.com/athlete/Nikolas-Motta",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 155.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4350,
+      "MMAId": 185281,
+      "Name": {
+       "FirstName": "Dom",
+       "LastName": "Mar Fan",
+       "NickName": "Street Buddha"
+      },
+      "Born": {
+       "City": "Brisbane",
+       "State": "Queensland",
+       "Country": "Australia",
+       "TriCode": "AUS"
+      },
+      "FightingOutOf": {
+       "City": "Brisbane",
+       "State": "Queensland",
+       "Country": "Australia",
+       "TriCode": "AUS"
+      },
+      "Record": {
+       "Wins": 10,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "2000-03-19",
+      "Age": 26,
+      "Stance": "Orthodox",
+      "Weight": 155.0,
+      "Height": 71.0,
+      "Reach": 75.0,
+      "UFCLink": "http://www.ufc.com/athlete/Dom-Mar-Fan",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 156.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 230,
+       "JudgeFirstName": "Ben",
+       "JudgeLastName": "Cartlidge",
+       "Fighters": [
+        {
+         "FighterId": 3614,
+         "Score": 26
+        },
+        {
+         "FighterId": 4350,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 364,
+       "JudgeFirstName": "Clemens",
+       "JudgeLastName": "Werner",
+       "Fighters": [
+        {
+         "FighterId": 3614,
+         "Score": 26
+        },
+        {
+         "FighterId": 4350,
+         "Score": 30
+        }
+       ]
+      },
+      {
+       "JudgeId": 486,
+       "JudgeFirstName": "Darryl",
+       "JudgeLastName": "Ransom",
+       "Fighters": [
+        {
+         "FighterId": 3614,
+         "Score": 27
+        },
+        {
+         "FighterId": 4350,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 5,
+     "CatchWeight": null,
+     "Weight": "146-155",
+     "Description": "Lightweight",
+     "Abbreviation": "LW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 76,
+     "FirstName": "Jason",
+     "LastName": "Herzog"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112584,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:43:08Z"
+     },
+     {
+      "ActionId": 112586,
+      "FighterId": 4350,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:44:20Z"
+     },
+     {
+      "ActionId": 112587,
+      "FighterId": 3614,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:46:04Z"
+     },
+     {
+      "ActionId": 112588,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:48:33Z"
+     },
+     {
+      "ActionId": 112589,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:49:54Z"
+     },
+     {
+      "ActionId": 112590,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T15:50:12Z"
+     },
+     {
+      "ActionId": 112591,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "4:45",
+      "Timestamp": "2026-11-21T15:50:27Z"
+     },
+     {
+      "ActionId": 112592,
+      "FighterId": 4350,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "4:44",
+      "Timestamp": "2026-11-21T15:50:28Z"
+     },
+     {
+      "ActionId": 112593,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "1:36",
+      "Timestamp": "2026-11-21T15:53:36Z"
+     },
+     {
+      "ActionId": 112594,
+      "FighterId": 4350,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "1:36",
+      "Timestamp": "2026-11-21T15:53:36Z"
+     },
+     {
+      "ActionId": 112595,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T15:55:13Z"
+     },
+     {
+      "ActionId": 112596,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T15:56:30Z"
+     },
+     {
+      "ActionId": 112597,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:42",
+      "Timestamp": "2026-11-21T15:56:49Z"
+     },
+     {
+      "ActionId": 112598,
+      "FighterId": 3614,
+      "Type": "knockdown",
+      "RoundNumber": 2,
+      "RoundTime": "4:13",
+      "Timestamp": "2026-11-21T15:57:17Z"
+     },
+     {
+      "ActionId": 112599,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "4:02",
+      "Timestamp": "2026-11-21T15:57:28Z"
+     },
+     {
+      "ActionId": 112600,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:54",
+      "Timestamp": "2026-11-21T15:59:36Z"
+     },
+     {
+      "ActionId": 112601,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "1:27",
+      "Timestamp": "2026-11-21T16:00:03Z"
+     },
+     {
+      "ActionId": 112602,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:01:30Z"
+     },
+     {
+      "ActionId": 112603,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 3,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T16:02:48Z"
+     },
+     {
+      "ActionId": 112604,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "3:48",
+      "Timestamp": "2026-11-21T16:04:00Z"
+     },
+     {
+      "ActionId": 112605,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:36",
+      "Timestamp": "2026-11-21T16:07:12Z"
+     },
+     {
+      "ActionId": 112606,
+      "FighterId": 4350,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "0:32",
+      "Timestamp": "2026-11-21T16:07:16Z"
+     },
+     {
+      "ActionId": 112607,
+      "FighterId": 4350,
+      "Type": "takedown_attempt",
+      "RoundNumber": 3,
+      "RoundTime": "0:02",
+      "Timestamp": "2026-11-21T16:07:46Z"
+     },
+     {
+      "ActionId": 112608,
+      "FighterId": 4350,
+      "Type": "takedown",
+      "RoundNumber": 3,
+      "RoundTime": "0:01",
+      "Timestamp": "2026-11-21T16:07:47Z"
+     },
+     {
+      "ActionId": 112609,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 3,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T16:07:49Z"
+     },
+     {
+      "ActionId": 112610,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:07:49Z"
+     },
+     {
+      "ActionId": 112611,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:09:40Z"
+     },
+     {
+      "ActionId": 112612,
+      "FighterId": 4350,
+      "Type": "unofficial_winner_decision",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:10:00Z"
+     },
+     {
+      "ActionId": 112613,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T16:11:56Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13263,
+    "FightOrder": 11,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4248,
+      "MMAId": 180709,
+      "Name": {
+       "FirstName": "Diyar",
+       "LastName": "Nurgozhay",
+       "NickName": null
+      },
+      "Born": {
+       "City": null,
+       "State": "Almaty",
+       "Country": "Kazakstan",
+       "TriCode": "KAZ"
+      },
+      "FightingOutOf": {
+       "City": "Astana",
+       "State": null,
+       "Country": "Kazakstan",
+       "TriCode": "KAZ"
+      },
+      "Record": {
+       "Wins": 13,
+       "Losses": 2,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1997-04-22",
+      "Age": 29,
+      "Stance": "Southpaw",
+      "Weight": 205.0,
+      "Height": 74.0,
+      "Reach": 74.0,
+      "UFCLink": "http://www.ufc.com/athlete/Diyar-Nurgozhay",
+      "WeightClasses": [
+       {
+        "WeightClassId": 2,
+        "WeightClassOrder": 1,
+        "Description": "Light Heavyweight",
+        "Abbreviation": "LHW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 205.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     },
+     {
+      "FighterId": 4373,
+      "MMAId": 163389,
+      "Name": {
+       "FirstName": "Alik",
+       "LastName": "Lorenz",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Durant",
+       "State": "Iowa",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Phoenix",
+       "State": "Arizona",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 8,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1997-01-25",
+      "Age": 29,
+      "Stance": "Orthodox",
+      "Weight": 205.0,
+      "Height": 74.0,
+      "Reach": 77.5,
+      "UFCLink": "http://www.ufc.com/athlete/Alik-Lorenz",
+      "WeightClasses": [
+       {
+        "WeightClassId": 2,
+        "WeightClassOrder": 1,
+        "Description": "Light Heavyweight",
+        "Abbreviation": "LHW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 205.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 2,
+     "EndingTime": "0:24",
+     "EndingStrike": "Kick",
+     "EndingTarget": "Head",
+     "EndingPosition": "At Distance",
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 2,
+     "CatchWeight": null,
+     "Weight": "186-205",
+     "Description": "Light Heavyweight",
+     "Abbreviation": "LHW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 133,
+     "FirstName": "Mike",
+     "LastName": "Beltran"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112562,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:21:59Z"
+     },
+     {
+      "ActionId": 112564,
+      "FighterId": 4373,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:23:09Z"
+     },
+     {
+      "ActionId": 112565,
+      "FighterId": 4248,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:24:48Z"
+     },
+     {
+      "ActionId": 112566,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:26:14Z"
+     },
+     {
+      "ActionId": 112567,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:27:32Z"
+     },
+     {
+      "ActionId": 112568,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T15:27:52Z"
+     },
+     {
+      "ActionId": 112569,
+      "FighterId": 4248,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "4:40",
+      "Timestamp": "2026-11-21T15:28:12Z"
+     },
+     {
+      "ActionId": 112570,
+      "FighterId": 4248,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "4:40",
+      "Timestamp": "2026-11-21T15:28:12Z"
+     },
+     {
+      "ActionId": 112571,
+      "FighterId": 4248,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "4:32",
+      "Timestamp": "2026-11-21T15:28:20Z"
+     },
+     {
+      "ActionId": 112572,
+      "FighterId": 4248,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "4:28",
+      "Timestamp": "2026-11-21T15:28:24Z"
+     },
+     {
+      "ActionId": 112573,
+      "FighterId": 4248,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:16",
+      "Timestamp": "2026-11-21T15:30:36Z"
+     },
+     {
+      "ActionId": 112574,
+      "FighterId": 4248,
+      "Type": "takedown",
+      "RoundNumber": 1,
+      "RoundTime": "2:14",
+      "Timestamp": "2026-11-21T15:30:38Z"
+     },
+     {
+      "ActionId": 112575,
+      "FighterId": 4248,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "0:06",
+      "Timestamp": "2026-11-21T15:32:46Z"
+     },
+     {
+      "ActionId": 112576,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "0:00",
+      "Timestamp": "2026-11-21T15:32:53Z"
+     },
+     {
+      "ActionId": 112577,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 2,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T15:34:05Z"
+     },
+     {
+      "ActionId": 112578,
+      "FighterId": 4248,
+      "Type": "knockdown",
+      "RoundNumber": 2,
+      "RoundTime": "4:50",
+      "Timestamp": "2026-11-21T15:34:15Z"
+     },
+     {
+      "ActionId": 112579,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 2,
+      "RoundTime": "4:34",
+      "Timestamp": "2026-11-21T15:34:31Z"
+     },
+     {
+      "ActionId": 112580,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:34:31Z"
+     },
+     {
+      "ActionId": 112582,
+      "FighterId": 4248,
+      "Type": "unofficial_winner_kotko",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:37:34Z"
+     },
+     {
+      "ActionId": 112581,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:37:24Z"
+     },
+     {
+      "ActionId": 112583,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:39:50Z"
+     }
+    ]
+   },
+   {
+    "FightId": 13274,
+    "FightOrder": 12,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-11-21T15:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4679,
+      "MMAId": 194894,
+      "Name": {
+       "FirstName": "Shoaib",
+       "LastName": "Yousaf",
+       "NickName": "The Assassin"
+      },
+      "Born": {
+       "City": "Nelson",
+       "State": "England",
+       "Country": "United Kingdom",
+       "TriCode": "GBR"
+      },
+      "FightingOutOf": {
+       "City": "Nelson",
+       "State": "England",
+       "Country": "United Kingdom",
+       "TriCode": "GBR"
+      },
+      "Record": {
+       "Wins": 14,
+       "Losses": 4,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1995-08-07",
+      "Age": 31,
+      "Stance": "Orthodox",
+      "Weight": 155.0,
+      "Height": 70.0,
+      "Reach": 72.5,
+      "UFCLink": "http://www.ufc.com/athlete/Shoaib-Yousaf",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 156.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4565,
+      "MMAId": 183586,
+      "Name": {
+       "FirstName": "John",
+       "LastName": "Mitchell",
+       "NickName": "The Cork Horse"
+      },
+      "Born": {
+       "City": "Cork",
+       "State": "Munster",
+       "Country": "Ireland",
+       "TriCode": "IRL"
+      },
+      "FightingOutOf": {
+       "City": "Belfast",
+       "State": "Northern Ireland",
+       "Country": "United Kingdom",
+       "TriCode": "GBR"
+      },
+      "Record": {
+       "Wins": 12,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1995-07-21",
+      "Age": 31,
+      "Stance": "Orthodox",
+      "Weight": 155.0,
+      "Height": 71.0,
+      "Reach": 74.5,
+      "UFCLink": "",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 155.5,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 1,
+     "EndingTime": "3:50",
+     "EndingStrike": "Knee",
+     "EndingTarget": "Head",
+     "EndingPosition": "At Distance",
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 5,
+     "CatchWeight": null,
+     "Weight": "146-155",
+     "Description": "Lightweight",
+     "Abbreviation": "LW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 18,
+     "FirstName": "Kerry",
+     "LastName": "Hatley"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 112547,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:05:46Z"
+     },
+     {
+      "ActionId": 112549,
+      "FighterId": 4565,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:06:49Z"
+     },
+     {
+      "ActionId": 112550,
+      "FighterId": 4679,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:08:19Z"
+     },
+     {
+      "ActionId": 112551,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:09:51Z"
+     },
+     {
+      "ActionId": 112552,
+      "FighterId": null,
+      "Type": "staredown",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:11:34Z"
+     },
+     {
+      "ActionId": 112553,
+      "FighterId": null,
+      "Type": "round_start",
+      "RoundNumber": 1,
+      "RoundTime": "5:00",
+      "Timestamp": "2026-11-21T15:11:56Z"
+     },
+     {
+      "ActionId": 112554,
+      "FighterId": 4679,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "2:14",
+      "Timestamp": "2026-11-21T15:14:42Z"
+     },
+     {
+      "ActionId": 112555,
+      "FighterId": 4565,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "1:33",
+      "Timestamp": "2026-11-21T15:15:23Z"
+     },
+     {
+      "ActionId": 112556,
+      "FighterId": 4565,
+      "Type": "knockdown",
+      "RoundNumber": 1,
+      "RoundTime": "1:14",
+      "Timestamp": "2026-11-21T15:15:42Z"
+     },
+     {
+      "ActionId": 112557,
+      "FighterId": null,
+      "Type": "round_end",
+      "RoundNumber": 1,
+      "RoundTime": "1:11",
+      "Timestamp": "2026-11-21T15:15:45Z"
+     },
+     {
+      "ActionId": 112558,
+      "FighterId": null,
+      "Type": "fight_over",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:15:45Z"
+     },
+     {
+      "ActionId": 112560,
+      "FighterId": 4565,
+      "Type": "unofficial_winner_kotko",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:17:15Z"
+     },
+     {
+      "ActionId": 112559,
+      "FighterId": null,
+      "Type": "results",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:17:03Z"
+     },
+     {
+      "ActionId": 112561,
+      "FighterId": null,
+      "Type": "fight_complete",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-11-21T15:19:02Z"
+     }
+    ]
+   }
+  ]
+ }
+}

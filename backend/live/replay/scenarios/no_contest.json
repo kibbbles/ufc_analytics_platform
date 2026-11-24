@@ -1,0 +1,13 @@
+{
+  "name": "no_contest",
+  "description": "Albazi vs. Costa is waved off after an accidental eye poke and ruled a no-contest. UFC.com marks both fighters No Contest (OutcomeId 4, the shape seen on the May 30 Perez vs. Sumudaerji bout) with method Could Not Continue; ESPN posts it with no winner. The card must show a no-contest, never a winner.",
+  "edits": [
+    {"source": "ufc", "fight_id": 13196, "from": "results",
+     "bout": {"Fighters": [{"Outcome": {"OutcomeId": 4, "Outcome": "No Contest"}},
+                           {"Outcome": {"OutcomeId": 4, "Outcome": "No Contest"}}],
+              "Result": {"Method": "Could Not Continue", "EndingRound": 1, "EndingTime": "2:11",
+                         "EndingSubmission": null, "EndingNotes": "Accidental eye poke"}}},
+    {"source": "espn", "fight_id": 13196, "from": "unofficial_winner",
+     "bout": {"competitors": [{"winner": false}, {"winner": false}]}}
+  ]
+}

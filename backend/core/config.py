@@ -57,6 +57,14 @@ class Settings(BaseSettings):
     # Groq AI (task 30 — text-to-SQL chat)
     groq_api_key: str = ""
 
+    # Live fight-night results (backend/live). The URL templates take {fmid}
+    # (UFC.com event id) and {date} (YYYYMMDD); point them, and the clock, at
+    # live/replay/server.py to replay an event locally.
+    live_ufc_feed_url: str = "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/{fmid}.json"
+    live_espn_scoreboard_url: str = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}"
+    live_clock_url: str = ""          # empty: real time. Set: GET it for {"now": ISO} (replay only)
+    live_cache_seconds: float = 15    # /live response cache per event
+
     # Application
     environment: str = "development"
     log_level: str = "DEBUG"

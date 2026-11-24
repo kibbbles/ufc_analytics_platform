@@ -1,0 +1,12 @@
+{
+  "name": "draw",
+  "description": "Hooker vs. Ortega ends in a majority draw. UFC.com marks both fighters Draw (OutcomeId 3, the shape seen on UFC 334's Medic vs. Holland); ESPN posts it with neither competitor as winner. The card must show a draw, never a winner.",
+  "edits": [
+    {"source": "ufc", "fight_id": 13199, "from": "results",
+     "bout": {"Fighters": [{"Outcome": {"OutcomeId": 3, "Outcome": "Draw"}},
+                           {"Outcome": {"OutcomeId": 3, "Outcome": "Draw"}}],
+              "Result": {"Method": "Decision - Majority"}}},
+    {"source": "espn", "fight_id": 13199, "from": "unofficial_winner",
+     "bout": {"competitors": [{"winner": false}, {"winner": false}]}}
+  ]
+}

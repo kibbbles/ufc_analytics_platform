@@ -1,0 +1,14 @@
+{
+  "name": "cancelled",
+  "description": "Gaziev vs. Teixeira is cancelled on fight day: the bout drops off UFC.com's card an hour into the window, and ESPN marks it cancelled. ESPN's STATUS_CANCELED shape is PROVISIONAL (not yet seen in a real document). The card must show the bout as cancelled, with no result.",
+  "remove": [
+    {"source": "ufc", "fight_id": 13200, "from": "window_start", "offset_minutes": 60}
+  ],
+  "edits": [
+    {"source": "espn", "fight_id": 13200, "from": "window_start", "offset_minutes": 60,
+     "bout": {"status": {"clock": 0.0, "displayClock": "-", "period": 0,
+                         "type": {"id": "5", "name": "STATUS_CANCELED", "state": "post", "completed": true,
+                                  "description": "Canceled", "detail": "Canceled", "shortDetail": "Canceled"}},
+              "competitors": [{"winner": false}, {"winner": false}]}}
+  ]
+}
