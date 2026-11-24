@@ -407,6 +407,49 @@ export interface UpcomingEventWithFights extends UpcomingEventListItem {
   fights: UpcomingFight[]
 }
 
+// ── Live fight night (GET /live/events/{id}) ─────────────────────────────────
+
+export type LiveBoutStatus = 'upcoming' | 'in_progress' | 'final' | 'pending' | 'cancelled' | 'off_card'
+
+export interface LiveResult {
+  outcome: 'win' | 'draw' | 'no_contest'
+  winner_side: 'a' | 'b' | null
+  winner_name: string | null
+  method: string | null
+  end_round: number | null
+  end_time: string | null
+}
+
+export interface LiveSection {
+  key: string
+  label: string
+  starts_at: string | null
+}
+
+export interface LiveBout {
+  upcoming_fight_id: string | null // null: on UFC.com's card but not ours
+  section: string | null
+  fighter_a_name: string | null
+  fighter_b_name: string | null
+  status: LiveBoutStatus
+  live_round: number | null
+  has_prediction: boolean
+  result: LiveResult | null // only when status is 'final'
+  note: string | null
+}
+
+export interface LiveEvent {
+  event_id: string
+  event_name: string | null
+  now: string
+  state: 'not_started' | 'live' | 'complete'
+  updates_paused: boolean
+  provisional: boolean
+  last_polled_at: string | null
+  sections: LiveSection[]
+  bouts: LiveBout[]
+}
+
 // ── Past Predictions (Model Scorecard) ───────────────────────────────────────
 
 export interface PastPredictionItem {
