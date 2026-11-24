@@ -130,7 +130,7 @@
      }
     },
     {
-     "label": "UFC 327: ProchÃ¡zka vs. Ulberg",
+     "label": "UFC 327: Procházka vs. Ulberg",
      "startDate": "2026-04-12T00:30Z",
      "endDate": "2026-04-12T06:59Z",
      "event": {
@@ -242,7 +242,7 @@
      }
     },
     {
-     "label": "UFC Fight Night: MediÄ‡ vs. Rodriguez",
+     "label": "UFC Fight Night: Medić vs. Rodriguez",
      "startDate": "2026-08-01T17:00Z",
      "endDate": "2026-08-02T06:59Z",
      "event": {
@@ -450,7 +450,7 @@
      }
     },
     {
-     "label": "UFC Fight Night: ProchÃ¡zka vs. Stirling",
+     "label": "UFC Fight Night: Procházka vs. Stirling",
      "startDate": "2026-11-21T18:00Z",
      "endDate": "2026-11-22T07:59Z",
      "event": {
@@ -481,7 +481,7 @@
    "id": "600061665",
    "uid": "s:3301~l:3321~e:600061665",
    "date": "2026-11-21T15:00Z",
-   "name": "UFC Fight Night: ProchÃ¡zka vs. Stirling",
+   "name": "UFC Fight Night: Procházka vs. Stirling",
    "shortName": "UFC Fight Night",
    "season": {
     "year": 2026,
@@ -3114,9 +3114,9 @@
        "order": 1,
        "winner": false,
        "athlete": {
-        "fullName": "JiÅ™Ã­ ProchÃ¡zka",
-        "displayName": "JiÅ™Ã­ ProchÃ¡zka",
-        "shortName": "J. ProchÃ¡zka",
+        "fullName": "Jiří Procházka",
+        "displayName": "Jiří Procházka",
+        "shortName": "J. Procházka",
         "flag": {
          "href": "https://a.espncdn.com/i/teamlogos/countries/500/cze.png",
          "alt": "Czechia",
