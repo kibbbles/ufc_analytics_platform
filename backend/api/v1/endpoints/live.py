@@ -10,7 +10,8 @@ each section starts.
 
 Results are provisional and carry no spoiler protection here: hiding them is
 the page's job. A result held by the poller (sources disagree, or a final
-result that changed) is returned as "pending", never as either version.
+result that changed, or one still waiting for ESPN) is returned as "pending",
+never as either version. A shown result says whether ESPN confirmed it.
 
 Responses are cached per event for LIVE_CACHE_SECONDS (15) so a room of
 viewers polling every 30 seconds costs one set of queries.
@@ -37,6 +38,7 @@ _cache: dict[str, tuple[float, LiveEventResponse]] = {}
 
 _HOLD_NOTES = {
     "sources_disagree": "Result pending: UFC.com and ESPN disagree.",
+    "awaiting_espn": "Result pending: waiting for ESPN to confirm.",
     "changed_after_final": "Result pending: the result changed after it was final.",
 }
 
@@ -97,7 +99,8 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
                     side = row["winner_side"]
                     result = LiveResult(outcome=row["outcome"], winner_side=side,
                                         winner_name=name_a if side == "a" else name_b if side == "b" else None,
-                                        method=row["method"], end_round=row["end_round"], end_time=row["end_time"])
+                                        method=row["method"], end_round=row["end_round"], end_time=row["end_time"],
+                                        cross_checked=row["espn_agrees"] is True)
             elif row["status"] == "off_card":
                 note = "No longer on UFC.com's card: cancelled or replaced."
         if paused and status in ("upcoming", "in_progress"):

@@ -15,6 +15,7 @@ The pre-fight shapes come from the real Dec 5, 2026 feeds before that event.
 The in-progress shapes are **provisional**.
 No live document has been seen yet, so the status values used while a fight is on (`Live` on UFC.com, `STATUS_IN_PROGRESS` on ESPN), ESPN's cancelled status, and the assumption that results publish with no lag are all invented.
 Each one is marked `PROVISIONAL` in `backend/live/replay/rebuild.py` and `backend/live/sources.py`.
+The 3 minutes a result waits for ESPN (`LIVE_ESPN_WAIT_SECONDS`, default 180) is provisional too.
 The Dec 5 recording replaces them before Phase 1 ships.
 
 ## What runs, and why
@@ -166,6 +167,9 @@ The live bar appears on the card within a few seconds.
 - Results stay hidden until you press "Show result", "Reveal prelims" or "Reveal all results".
   Your choices are kept in this browser for this replay only.
 - A revealed result shows the winner, method and round, and whether the model's pick won.
+- Under it, "Cross-checked with ESPN" when ESPN posted the same result, or "Not cross-checked: UFC.com only" in amber when ESPN had not posted it within the ESPN wait.
+- A result UFC.com has posted but ESPN has not yet reads "Result pending: waiting for ESPN to confirm." for up to the ESPN wait.
+  In the rebuild ESPN posts a few seconds after UFC.com, so Topuria vs. Luna waits one poll at 18:01 in every scenario.
 
 ## Scenarios
 
@@ -182,6 +186,7 @@ The page shows times in your local time zone; `--start-at` and the table use UTC
 | `sources_disagree` | `--scenario sources_disagree --minutes 30 --start-at 18:30` | 18:38 to 18:45 | Cannonier vs. Aliskerov reads "Result pending"; once the sources have disagreed for 5 minutes (from about 18:44) the poller logs an error each poll; Aliskerov's win shows after ESPN corrects |
 | `feed_outage` | `--scenario feed_outage --minutes 30 --start-at 18:55` | 19:02 to 19:13 | Each poll logs the failure; after 3 event minutes without UFC.com the card shows "Live updates paused" and unfinished bouts read "Result pending"; Horiguchi's result appears once the feed is back |
 | `draw` | `--scenario draw --minutes 10 --start-at 19:20` | 19:40 | Hooker vs. Ortega reveals as a draw, never a winner |
+| `espn_malformed` | `--scenario espn_malformed --minutes 30 --start-at 17:52` | 17:55 to 18:08 | ESPN answers in a shape the poller cannot read; each poll from 17:55 to 18:07 logs "ESPN reply unreadable" as an error, and statuses keep updating; Topuria vs. Luna reads "Result pending: waiting for ESPN" from 18:01, reveals as "Not cross-checked" from 18:04, and "Cross-checked with ESPN" from 18:08 |
 
 `python -m live.replay.server --list` describes every scenario.
 

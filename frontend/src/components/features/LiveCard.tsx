@@ -20,6 +20,7 @@ interface Props {
 const MUTED = 'text-[var(--color-text-muted)]'
 const SECONDARY = 'text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+const WARNING_TEXT = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]'
 // 44px minimum touch target, with an explicit active state for touch screens.
 const SMALL_BUTTON =
   'min-h-[44px] rounded border border-[var(--color-border)] px-3 text-xs font-semibold ' +
@@ -97,14 +98,19 @@ function LiveStrip({
         </button>
       )}
       {bout.status === 'final' && r && revealed && (
-        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
-          <span className={`font-medium ${PRIMARY_TEXT}`}>{resultLine(r)}</span>
-          {called !== null && (
-            <Badge variant={called ? 'success' : 'danger'}>
-              {called ? '✓ Model pick' : '✗ Model pick'}
-            </Badge>
-          )}
-        </div>
+        <>
+          <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+            <span className={`font-medium ${PRIMARY_TEXT}`}>{resultLine(r)}</span>
+            {called !== null && (
+              <Badge variant={called ? 'success' : 'danger'}>
+                {called ? '✓ Model pick' : '✗ Model pick'}
+              </Badge>
+            )}
+          </div>
+          <span className={r.cross_checked ? MUTED : WARNING_TEXT}>
+            {r.cross_checked ? 'Cross-checked with ESPN' : 'Not cross-checked: UFC.com only'}
+          </span>
+        </>
       )}
       {bout.note && bout.status !== 'final' && <span className={MUTED}>{bout.note}</span>}
     </div>

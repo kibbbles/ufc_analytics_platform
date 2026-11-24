@@ -126,6 +126,13 @@ def parse_ufc(doc: dict) -> tuple[list[UfcBout], int | None, int | None, list[st
         card = event["FightCard"]
     except (KeyError, TypeError) as e:
         raise ValueError(f"UFC.com document without LiveEventDetail.FightCard ({e})") from e
+    try:
+        return _parse_ufc_card(event, card)
+    except (KeyError, TypeError, AttributeError) as e:
+        raise ValueError(f"UFC.com bout in an unknown shape ({type(e).__name__}: {e})") from e
+
+
+def _parse_ufc_card(event: dict, card: list) -> tuple[list[UfcBout], int | None, int | None, list[str]]:
     warnings: list[str] = []
     bouts = []
     for f in card:
@@ -184,20 +191,38 @@ class EspnBout:
 
 
 def parse_espn(doc: dict) -> list[EspnBout]:
+    """ESPN's bouts. Raises ValueError on a document in a shape this does not know."""
     out = []
-    for e in doc.get("events", []):
-        for c in e.get("competitions", []):
-            comp = c.get("competitors") or []
-            if len(comp) != 2:
-                continue
-            st = (c.get("status") or {}).get("type") or {}
-            out.append(EspnBout(
-                comp_id=str(c.get("id")),
-                name_a=comp[0]["athlete"]["displayName"], name_b=comp[1]["athlete"]["displayName"],
-                state=st.get("state", ""), status_name=st.get("name", ""),
-                winner_a=bool(comp[0].get("winner")), winner_b=bool(comp[1].get("winner")),
-            ))
+    try:
+        for e in doc.get("events", []):
+            for c in e.get("competitions", []):
+                comp = c.get("competitors") or []
+                if len(comp) != 2:
+                    continue
+                st = (c.get("status") or {}).get("type") or {}
+                out.append(EspnBout(
+                    comp_id=str(c.get("id")),
+                    name_a=comp[0]["athlete"]["displayName"], name_b=comp[1]["athlete"]["displayName"],
+                    state=st.get("state", ""), status_name=st.get("name", ""),
+                    winner_a=bool(comp[0].get("winner")), winner_b=bool(comp[1].get("winner")),
+                ))
+    except (KeyError, TypeError, AttributeError) as e:
+        raise ValueError(f"{type(e).__name__}: {e}") from e
     return out
+
+
+def read_espn(fetched: Fetched) -> tuple[list[EspnBout] | None, str | None]:
+    """(bouts, None), or (None, why ESPN cannot cross-check this poll).
+
+    An unreadable reply counts as ESPN unavailable: it never stops UFC.com's
+    statuses and results from being recorded.
+    """
+    if not fetched.ok:
+        return None, fetched.error
+    try:
+        return parse_espn(fetched.doc), None
+    except ValueError as e:
+        return None, str(e)
 
 
 def now_from_clock() -> datetime:

@@ -11,13 +11,17 @@ and says when it applies, anchored to one bout's own timeline:
                    "bout": {...fields merged into that bout...}}],
       "remove":  [{"source": "ufc" | "espn", "fight_id": 13200, "from": "window_start"}],
       "outages": [{"source": "ufc", "fight_id": 13195, "from": "fight_over",
-                   "offset_minutes": -5, "minutes": 12, "http_status": 503}]
+                   "offset_minutes": -5, "minutes": 12, "http_status": 503}],
+      "bad_replies": [{"source": "espn", "fight_id": 13194, "from": "results",
+                       "offset_minutes": -5, "minutes": 12, "body": {...}}]
     }
 
 "from" is "window_start" or a tracking type on that bout ("fight_open",
 "fight_over", "results", "unofficial_winner", "fight_complete"). Edits merge
 into the real bout (see _merge), so each one states only what it changes. The
 ESPN side is addressed by the UFC FightId too, through the rebuild's name match.
+A bad reply is served with HTTP 200 and its "body" in place of the document.
+serve() is what the replay server sends, and what the tests read.
 """
 
 from __future__ import annotations
@@ -57,6 +61,7 @@ class Scenario:
     edits: list = field(default_factory=list)
     remove: list = field(default_factory=list)
     outages: list = field(default_factory=list)
+    bad_replies: list = field(default_factory=list)
 
     @classmethod
     def load(cls, name: str) -> "Scenario":
@@ -64,7 +69,8 @@ class Scenario:
             return cls()
         data = json.loads((SCENARIOS / f"{name}.json").read_text(encoding="utf-8"))
         return cls(name=data["name"], description=data["description"], edits=data.get("edits", []),
-                   remove=data.get("remove", []), outages=data.get("outages", []))
+                   remove=data.get("remove", []), outages=data.get("outages", []),
+                   bad_replies=data.get("bad_replies", []))
 
 
 def available() -> list[str]:
@@ -106,6 +112,16 @@ class ScenarioFeeds:
             if o["source"] == source and self._active(o, now, "minutes"):
                 return o.get("http_status", 503)
         return None
+
+    def serve(self, source: str, now: datetime) -> tuple[int, object]:
+        """(HTTP status, body) for one request to "ufc" or "espn"; body None for an empty reply."""
+        down = self.outage(source, now)
+        if down:
+            return down, None
+        for b in self.s.bad_replies:
+            if b["source"] == source and self._active(b, now, "minutes"):
+                return 200, copy.deepcopy(b["body"])
+        return 200, self.ufc(now) if source == "ufc" else self.espn(now)
 
     def ufc(self, now: datetime) -> dict:
         doc = self.r.ufc_at(now)

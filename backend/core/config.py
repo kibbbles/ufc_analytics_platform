@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     live_espn_scoreboard_url: str = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}"
     live_clock_url: str = ""          # empty: real time. Set: GET it for {"now": ISO} (replay only)
     live_cache_seconds: float = 15    # /live response cache per event
+    # How long a UFC.com result waits for ESPN to post before it shows, labeled
+    # not cross-checked. Provisional: to be set from the Dec 5 2026 recording.
+    live_espn_wait_seconds: float = 180
 
     # Application
     environment: str = "development"

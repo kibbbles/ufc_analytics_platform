@@ -11,7 +11,10 @@ The rules, in the order they protect the viewer:
      UFC.com's (another winner, or a winner where UFC.com has a draw or
      no-contest, or the reverse), the result is held as pending. Past
      DISAGREE_LIMIT the poll reports an error each time, until they agree.
-     ESPN not having posted yet, or being unreachable, is not a disagreement.
+     ESPN not having posted yet, or being unreachable, is not a disagreement:
+     the result is held as pending for espn_wait from when it was first seen,
+     then shown as not cross-checked. A bout already held for disagreement
+     stays held while ESPN is unreachable, since that is the last evidence.
   3. A final result that later changes is held as pending and reported, never
      silently replaced.
   4. A bout of ours missing from UFC.com's card for MISSING_POLLS polls in a
@@ -28,6 +31,7 @@ from datetime import datetime, timedelta
 from live.sources import EspnBout, UfcBout, orientation
 
 DISAGREE_LIMIT = timedelta(minutes=5)
+ESPN_DOWN_LIMIT = timedelta(minutes=10)
 MISSING_POLLS = 2
 DONE = {"final", "cancelled", "off_card"}
 
@@ -132,7 +136,11 @@ def reconcile(
     now: datetime,
     live_fight_id: int | None = None,
     live_round: int | None = None,
+    *,
+    espn_wait: timedelta,
 ) -> PollOutcome:
+    """espn_wait: how long a final result waits for ESPN before it shows unchecked
+    (settings.live_espn_wait_seconds; the poller passes it)."""
     out = PollOutcome(states=[])
     prev_by_ours = {p.upcoming_fight_id: p for p in previous if p.upcoming_fight_id}
     prev_by_ufc = {p.ufc_fight_id: p for p in previous if p.ufc_fight_id is not None}
@@ -233,6 +241,8 @@ def reconcile(
                 if now - s.disagreement_since > DISAGREE_LIMIT:
                     out.errors.append(f"{s.label}: UFC.com and ESPN have disagreed since "
                                       f"{s.disagreement_since:%H:%M}Z; result held as pending")
+            elif s.espn_agrees is None and now - s.result_first_seen_at < espn_wait:
+                s.hold_reason = "awaiting_espn"
             else:
                 s.hold_reason = None
         else:
@@ -246,17 +256,37 @@ def reconcile(
     for s in out.states:
         prev = prev_by_key.get(s.key) or (prev_by_ours.get(s.upcoming_fight_id) if s.upcoming_fight_id else None)
         before = prev.status if prev else "new"
-        if prev is None or (prev.status, prev.result(), prev.hold_reason, prev.live_round) != \
-                (s.status, s.result(), s.hold_reason, s.live_round):
+        if prev is None or (prev.status, prev.result(), prev.hold_reason, prev.live_round, prev.espn_agrees) != \
+                (s.status, s.result(), s.hold_reason, s.live_round, s.espn_agrees):
             detail = ""
             if s.status == "final":
                 detail = f" ({s.outcome}{' ' + s.winner_side if s.winner_side else ''}, {s.method})"
             if s.hold_reason:
                 detail += f" held: {s.hold_reason}"
+            elif s.status == "final":
+                detail += " cross-checked" if s.espn_agrees else " not cross-checked"
             if s.live_round:
                 detail += f" round {s.live_round}"
             out.changes.append(f"{s.label}: {before} -> {s.status}{detail}")
     return out
+
+
+def espn_health(answered: bool, problem: str | None, last_ok: datetime | None,
+                now: datetime) -> tuple[list[str], list[str]]:
+    """(errors, warnings) about ESPN for one poll; both empty when ESPN was read.
+
+    answered: ESPN replied with HTTP 200 JSON. An answer we cannot read is an
+    error from the first poll, since a format change will not fix itself the
+    way an outage does. Being unreachable is a warning until ESPN_DOWN_LIMIT
+    has passed since ESPN was last read, then an error each poll.
+    """
+    if problem is None:
+        return [], []
+    if answered:
+        return [f"ESPN reply unreadable ({problem}); results are not cross-checked"], []
+    if last_ok and now - last_ok > ESPN_DOWN_LIMIT:
+        return [f"ESPN unavailable since {last_ok:%H:%M}Z ({problem}); results are not cross-checked"], []
+    return [], [f"ESPN unavailable ({problem}); results not cross-checked this poll"]
 
 
 def card_done(states: list[BoutState]) -> bool:

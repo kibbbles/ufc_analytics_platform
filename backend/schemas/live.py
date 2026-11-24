@@ -17,6 +17,7 @@ class LiveResult(BaseModel):
     method: Optional[str] = None
     end_round: Optional[int] = None
     end_time: Optional[str] = None
+    cross_checked: bool = False   # ESPN posted the same result; False: UFC.com only
 
 
 class LiveSection(BaseModel):

@@ -11,9 +11,12 @@ Run once a minute (Cloud Scheduler -> live/service.py in production; the
   3. reconciles them against our card (reconcile.py) and writes live_bouts;
   4. writes one live_poll_log row per event, or one saying no window is open.
 
-Any error (a source down, a disagreement past the limit, a changed final
-result, a write that failed) fails the run after everything else is recorded,
-so Cloud Scheduler marks it failed and the alert fires. Nothing passes quietly.
+Any error (a source down or unreadable, a disagreement past the limit, a
+changed final result, a write that failed) fails the run after everything else
+is recorded, so Cloud Scheduler marks it failed and the alert fires. Nothing
+passes quietly. ESPN is only the cross-check: when it is down or unreadable,
+UFC.com's statuses and results are still recorded, and even a poll that
+crashes leaves a live_poll_log row saying so.
 
 Run from backend/:
     python -m live.poller            # one poll
@@ -31,14 +34,14 @@ from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import text
 
+from core.config import settings
 from db.database import engine
 from live import sources
-from live.reconcile import BoutState, OurBout, card_done, reconcile
+from live.reconcile import BoutState, OurBout, card_done, espn_health, reconcile
 
 OPENS_BEFORE = timedelta(minutes=15)
 WINDOW_HOURS = 12
 GRACE = timedelta(minutes=20)
-ESPN_DOWN_LIMIT = timedelta(minutes=10)
 LOG_RETENTION_DAYS = 30
 
 
@@ -148,20 +151,19 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
     warnings += parse_warnings
 
     espn = sources.fetch_espn(ev["date_proper"])
-    espn_bouts = sources.parse_espn(espn.doc) if espn.ok else None
-    if not espn.ok:
-        last_ok = live["last_espn_ok_at"] or live["first_polled_at"]
-        if last_ok and now - last_ok > ESPN_DOWN_LIMIT:
-            errors.append(f"ESPN unavailable since {last_ok:%H:%M}Z ({espn.error}); results are not cross-checked")
-        else:
-            warnings.append(f"ESPN unavailable ({espn.error}); results not cross-checked this poll")
+    espn_bouts, espn_problem = sources.read_espn(espn)
+    espn_errors, espn_warnings = espn_health(espn.ok, espn_problem,
+                                             live["last_espn_ok_at"] or live["first_polled_at"], now)
+    errors += espn_errors
+    warnings += espn_warnings
 
     ours = [OurBout(r["id"], r["fighter_a_name"] or "", r["fighter_b_name"] or "", r["position"])
             for r in conn.execute(text("""
                 SELECT id, fighter_a_name, fighter_b_name, position FROM upcoming_fights
                 WHERE event_id = :e AND (archived IS NULL OR archived = FALSE)
             """), {"e": event_id}).mappings()]
-    result = reconcile(ours, bouts, espn_bouts, _load_previous(conn, event_id), now, live_fight, live_round)
+    result = reconcile(ours, bouts, espn_bouts, _load_previous(conn, event_id), now, live_fight, live_round,
+                       espn_wait=timedelta(seconds=settings.live_espn_wait_seconds))
     errors += result.errors
     warnings += result.warnings
     for s in result.states:
@@ -178,7 +180,7 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
             status = CASE WHEN :complete THEN 'complete' ELSE 'polling' END,
             completed_at = CASE WHEN :complete THEN :t ELSE NULL END
         WHERE upcoming_event_id = :e
-    """), {"t": now, "espn_ok": espn.ok, "since": since, "complete": complete, "e": event_id})
+    """), {"t": now, "espn_ok": espn_bouts is not None, "since": since, "complete": complete, "e": event_id})
     if complete:
         result.changes.append("card settled through the grace period; polling stops")
     _log(conn, now, event_id, not errors, ufc.http_status, espn.http_status, len(result.states),
@@ -199,8 +201,16 @@ def poll_once(now: datetime | None = None) -> dict:
                      {"cut": now - timedelta(days=LOG_RETENTION_DAYS)})
     for ev in events:
         # One transaction per event: a failure in one cannot undo another's record.
-        with engine.begin() as conn:
-            all_errors += [f"{ev['event_name']}: {e}" for e in poll_event(conn, ev, now, started)]
+        try:
+            with engine.begin() as conn:
+                all_errors += [f"{ev['event_name']}: {e}" for e in poll_event(conn, ev, now, started)]
+        except Exception as e:
+            # Anything unforeseen rolled the event's poll back. Record that it
+            # happened, in a transaction of its own, then fail the run.
+            crash = f"poll crashed and was rolled back ({type(e).__name__}: {e})"
+            with engine.begin() as conn:
+                _log(conn, now, ev["id"], False, None, None, 0, [], [crash], [], started)
+            all_errors.append(f"{ev['event_name']}: {crash}")
     summary = {"polled_at": now.isoformat(), "events": [e["event_name"] for e in events], "errors": all_errors}
     if all_errors:
         raise PollFailed("; ".join(all_errors))
@@ -230,7 +240,6 @@ def _print_latest(now: datetime) -> None:
 def _replay_clock() -> tuple[float, bool]:
     """(speed, finished) of the replay clock; (1.0, False) on real time."""
     import requests
-    from core.config import settings
     if not settings.live_clock_url:
         return 1.0, False
     try:

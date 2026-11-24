@@ -57,7 +57,7 @@ class ReplayClock:
 
 def make_handler(feeds: ScenarioFeeds, clock: ReplayClock, scenario: Scenario):
     class Handler(BaseHTTPRequestHandler):
-        def _send(self, status: int, body: dict | None):
+        def _send(self, status: int, body: object):
             payload = json.dumps(body, ensure_ascii=False).encode() if body is not None else b""
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
@@ -72,11 +72,9 @@ def make_handler(feeds: ScenarioFeeds, clock: ReplayClock, scenario: Scenario):
             if m:
                 if int(m.group(1)) != FMID:
                     return self._send(404, {"error": f"replay serves event {FMID} only"})
-                down = feeds.outage("ufc", now)
-                return self._send(down, None) if down else self._send(200, feeds.ufc(now))
+                return self._send(*feeds.serve("ufc", now))
             if path == "/apis/site/v2/sports/mma/ufc/scoreboard":
-                down = feeds.outage("espn", now)
-                return self._send(down, None) if down else self._send(200, feeds.espn(now))
+                return self._send(*feeds.serve("espn", now))
             if path == "/replay/clock":
                 return self._send(200, {"now": iso(now), "speed": clock.speed, "scenario": scenario.name,
                                         "window": [iso(clock.start), iso(clock.end)],

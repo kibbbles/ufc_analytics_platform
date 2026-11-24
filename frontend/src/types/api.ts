@@ -418,6 +418,8 @@ export interface LiveResult {
   method: string | null
   end_round: number | null
   end_time: string | null
+  /** ESPN posted the same result. False: shown from UFC.com alone, after the ESPN wait. */
+  cross_checked: boolean
 }
 
 export interface LiveSection {
