@@ -4,24 +4,37 @@ Routes:
     GET /upcoming/events            All upcoming events ordered by date ASC
     GET /upcoming/events/{id}       Single event + full fight card + predictions
     GET /upcoming/fights/{id}       Single fight + prediction
+    GET /upcoming/fights/{id}/breakdown  Style percentiles + why the model leans
 """
 
 from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from analytics.style_profile import style_profile
 from api.dependencies import get_db
+from ml.explain import explain
+from ml.predictor import load_selection, predict
 from schemas.upcoming import (
+    ModelExplanation,
+    StyleProfile,
     UpcomingEventListResponse,
     UpcomingEventResponse,
     UpcomingEventWithFightsResponse,
+    UpcomingFightBreakdown,
     UpcomingFightPrediction,
     UpcomingFightResponse,
 )
+
+# The breakdown explains the published probability. The loaded model re-run on
+# the stored inputs must reproduce it; if it does not, the prediction came from
+# another model or other inputs and the bars would explain a number nobody is
+# shown.
+_REPRODUCE_TOLERANCE = 0.0005
 
 logger = logging.getLogger(__name__)
 
@@ -193,3 +206,62 @@ def get_upcoming_fight(fight_id: str, db: Session = Depends(get_db)):
            if k in UpcomingFightResponse.model_fields},
         prediction=_prediction_from_row(row),
     )
+
+
+# ---------------------------------------------------------------------------
+# GET /upcoming/fights/{fight_id}/breakdown
+# ---------------------------------------------------------------------------
+
+def _explanation(store, row) -> tuple[ModelExplanation | None, str | None]:
+    feat, stored = row["features_json"], row["win_prob_a"]
+    if feat is None or stored is None:
+        return None, "No prediction for this bout yet."
+    if not getattr(store, "ready", False):
+        return None, "The model is not loaded right now."
+    sel = load_selection()
+    reproduced = predict(store, feat, sel)["win_probability"]
+    if abs(reproduced - stored) > _REPRODUCE_TOLERANCE:
+        logger.info("breakdown: fight %s stored %.4f, loaded model gives %.4f",
+                    row["id"], stored, reproduced)
+        return None, ("This prediction was made by an earlier version of the model. "
+                      "Its breakdown returns once the prediction is refreshed.")
+    result = explain(store, feat, sel)
+    if result is None:
+        return None, "The deployed model is not linear, so its reasons cannot be split exactly."
+    return ModelExplanation(**result, win_prob_a=stored), None
+
+
+@router.get(
+    "/fights/{fight_id}/breakdown",
+    response_model=UpcomingFightBreakdown,
+    summary="Style percentiles and the model's per-input reasons for one upcoming fight",
+)
+def get_upcoming_fight_breakdown(fight_id: str, request: Request, db: Session = Depends(get_db)):
+    row = db.execute(text("""
+        SELECT uf.id, uf.fighter_a_id, uf.fighter_b_id, uf.weight_class,
+               up.win_prob_a, up.features_json
+        FROM upcoming_fights uf
+        LEFT JOIN upcoming_predictions up ON up.fight_id = uf.id
+        WHERE uf.id = :fight_id
+          AND (uf.archived IS NULL OR uf.archived = FALSE)
+    """), {"fight_id": fight_id}).mappings().first()
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Upcoming fight '{fight_id}' not found")
+
+    explanation, explanation_note = _explanation(request.app.state.models, row)
+
+    style, style_note = None, None
+    try:
+        profile = style_profile(db.connection(), row["weight_class"],
+                                (row["fighter_a_id"], row["fighter_b_id"]))
+    except Exception:  # descriptive extra; never take the page down with it
+        logger.exception("breakdown: style profile failed for fight %s", fight_id)
+        profile = None
+        style_note = "The style comparison is unavailable right now."
+    if profile is not None:
+        style = StyleProfile(**profile)
+    elif style_note is None:
+        style_note = "Too few active fighters at this weight to rank."
+
+    return UpcomingFightBreakdown(style=style, style_note=style_note,
+                                  explanation=explanation, explanation_note=explanation_note)

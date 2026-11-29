@@ -1,21 +1,11 @@
 import { useState } from 'react'
 import { useApi } from '@hooks/useApi'
 import { upcomingService } from '@services/upcomingService'
-import { pastPredictionsService } from '@services/pastPredictionsService'
 import UpcomingEventAccordion from '@components/features/UpcomingEventAccordion'
-import type { MethodRecord } from '@components/features/UpcomingFightCard'
 import LoadingSkeleton from '@components/common/LoadingSkeleton'
 
 export default function UpcomingPage() {
   const { data, loading, error } = useApi(() => upcomingService.getEvents(), [])
-  // The method pick's live record, shown beside every method breakdown. A
-  // failed fetch only drops that line; the card still renders.
-  const { data: scorecard } = useApi(() => pastPredictionsService.get(1), [])
-  const s = scorecard?.summary
-  const methodRecord: MethodRecord | null =
-    s && s.method_total > 0
-      ? { total: s.method_total, correct: s.method_correct, decisions: s.method_decision_count }
-      : null
 
   // All collapsed by default — user opens what they want
   const [openId, setOpenId] = useState<string>('')
@@ -72,7 +62,6 @@ export default function UpcomingPage() {
               isOpen={openId === event.id}
               isNext={index === 0}
               onToggle={() => handleToggle(event.id)}
-              methodRecord={methodRecord}
             />
           ))}
         </div>

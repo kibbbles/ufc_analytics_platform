@@ -22,6 +22,7 @@ Docs (once running):
 from __future__ import annotations
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -29,6 +30,7 @@ from fastapi.exceptions import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from analytics import style_profile
 from api.routers.health import router as health_router
 from api.v1.router import v1_router
 from core.config import settings
@@ -64,6 +66,10 @@ async def lifespan(app: FastAPI):
     except FileNotFoundError as exc:
         logger.warning("ML models not found (%s) — predictions will return 503", exc)
         app.state.models = ModelStore.empty()
+
+    # Build the fight-detail style percentiles in the background, so the first
+    # visitor does not wait the few seconds they take.
+    threading.Thread(target=style_profile.warm, daemon=True).start()
 
     yield
     # ── Shutdown ───────────────────────────────────────────────────────────────

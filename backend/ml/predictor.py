@@ -23,6 +23,32 @@ logger = logging.getLogger(__name__)
 _SEL_PATH = Path(__file__).parent.parent / "features" / "selected_features.json"
 
 
+def load_selection() -> dict:
+    """The deployed model's input columns (selected_features.json)."""
+    with open(_SEL_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def perspective_rows(feat: dict, sel: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Single-row frames for both perspectives: A as fighter_a, then B as fighter_a.
+
+    fighter_a / fighter_b can change between scraper runs if UFCStats reorders
+    the page, which flips all diff_* features and produces a different (wrong)
+    answer.  Averaging both directions guarantees order-invariant predictions:
+      P(A wins) = (model(A as fighter_a) + (1 - model(B as fighter_a))) / 2
+    """
+    all_cols = sel["feature_names"] + sel["categorical_features"]
+    diff_cols = [c for c in all_cols if "diff" in c]
+
+    feat_ab = {c: feat.get(c) for c in all_cols}
+    feat_ba = dict(feat_ab)
+    for c in diff_cols:
+        if feat_ba[c] is not None:
+            feat_ba[c] = -feat_ba[c]
+
+    return pd.DataFrame([feat_ab]), pd.DataFrame([feat_ba])
+
+
 def predict(
     store: Any,                 # ModelStore
     feat: dict,
@@ -45,28 +71,9 @@ def predict(
             decision          float
     """
     if sel is None:
-        with open(_SEL_PATH, encoding="utf-8") as f:
-            sel = json.load(f)
+        sel = load_selection()
 
-    feature_names      = sel["feature_names"]
-    categorical        = sel["categorical_features"]
-    all_cols           = feature_names + categorical
-
-    # Build single-row DataFrames for both perspectives.
-    # fighter_a / fighter_b can change between scraper runs if UFCStats reorders
-    # the page, which flips all diff_* features and produces a different (wrong)
-    # answer.  Averaging both directions guarantees order-invariant predictions:
-    #   P(A wins) = (model(A as fighter_a) + (1 - model(B as fighter_a))) / 2
-    diff_cols = [c for c in all_cols if "diff" in c]
-
-    feat_ab = {c: feat.get(c) for c in all_cols}
-    feat_ba = dict(feat_ab)
-    for c in diff_cols:
-        if feat_ba[c] is not None:
-            feat_ba[c] = -feat_ba[c]
-
-    row_ab = pd.DataFrame([feat_ab])
-    row_ba = pd.DataFrame([feat_ba])
+    row_ab, row_ba = perspective_rows(feat, sel)
 
     # ---- Win / loss prediction (symmetrized) -----------------------------
     classes = list(store.win_pipeline.classes_)

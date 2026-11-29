@@ -672,3 +672,50 @@ export interface PredictionResponse {
   method_probabilities: MethodProbabilities
   similar_fight_ids: string[]
 }
+
+// -- Fight detail breakdown (GET /upcoming/fights/{id}/breakdown) -------------
+
+export interface StyleAxis {
+  key: string
+  label: string
+  unit: string
+  value_a: string | null
+  pct_a: number | null
+  value_b: string | null
+  pct_b: number | null
+}
+
+/** Descriptive style percentiles within the weight class. Not the model's inputs. */
+export interface StyleProfile {
+  weight_class: string
+  population: number
+  min_fights: number
+  active_years: number
+  fights_at_weight_a: number
+  fights_at_weight_b: number
+  note_a: string | null
+  note_b: string | null
+  axes: StyleAxis[]
+}
+
+export interface ModelContribution {
+  feature: string
+  label: string
+  group: string
+  /** Log-odds toward fighter A; negative favors fighter B. */
+  value: number
+  imputed: boolean
+}
+
+export interface ModelExplanation {
+  items: ModelContribution[]
+  total: number
+  win_prob_a: number
+}
+
+export interface UpcomingFightBreakdown {
+  style: StyleProfile | null
+  style_note: string | null
+  explanation: ModelExplanation | null
+  explanation_note: string | null
+}
