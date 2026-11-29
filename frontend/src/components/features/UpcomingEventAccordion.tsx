@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { upcomingService } from '@services/upcomingService'
 import type { UpcomingEventListItem, UpcomingEventWithFights } from '@t/api'
-import UpcomingFightCard, { MethodRecordLine, type MethodRecord } from './UpcomingFightCard'
+import UpcomingFightCard from './UpcomingFightCard'
 import LoadingSpinner from '@components/common/LoadingSpinner'
 
 interface Props {
@@ -9,7 +9,6 @@ interface Props {
   isOpen: boolean
   isNext: boolean
   onToggle: () => void
-  methodRecord: MethodRecord | null
 }
 
 function formatDate(iso: string | null): string {
@@ -28,7 +27,7 @@ function isHighlighted(name: string | null): boolean {
   return /^UFC \d+/.test(name) || name.toLowerCase().includes('freedom')
 }
 
-export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle, methodRecord }: Props) {
+export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle }: Props) {
   const [fightCard, setFightCard] = useState<UpcomingEventWithFights | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
@@ -76,9 +75,11 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
         className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors active:bg-[var(--color-border)]/20 sm:px-6"
         aria-expanded={isOpen}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:gap-1">
+        {/* Same width as the chevron, so the centred text sits on the card's true centre. */}
+        <span className="h-5 w-5 shrink-0" aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 flex-col items-center gap-1.5 text-center sm:gap-1">
           {/* Red is kept for the NEXT badge only; a numbered event gets an outline. */}
-          <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-2.5">
+          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-2.5">
             {(isNext || highlighted) && (
               <span className="flex gap-2">
                 {isNext && (
@@ -97,12 +98,15 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
               {event.event_name ?? 'Unnamed Event'}
             </span>
           </div>
-          <div className="flex min-w-0 flex-wrap gap-x-1.5 text-[13px] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+          <div className="flex min-w-0 flex-wrap justify-center gap-x-1.5 text-[13px] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
             <span className="whitespace-nowrap">{formatDate(event.event_date)}</span>
-            {/* Each separator travels with the item after it, so a wrap never strands a dot. */}
+            {/* Phones: "date · bouts" on one line and the location on its own line
+                below, so no line starts with a separator. sm+: one line. */}
             {event.location && (
-              <span>
-                <span aria-hidden="true">· </span>
+              <span className="order-last basis-full sm:order-none sm:basis-auto">
+                <span aria-hidden="true" className="hidden sm:inline">
+                  ·{' '}
+                </span>
                 {event.location}
               </span>
             )}
@@ -149,17 +153,7 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
           )}
           {fightCard && !loading && (
             fightCard.fights.length > 0 ? (
-              <>
-                {fightCard.fights.map((fight) => (
-                  <UpcomingFightCard key={fight.id} fight={fight} methodRecord={methodRecord} />
-                ))}
-                {/* Phones show this inside each fight's details instead. */}
-                {methodRecord && methodRecord.total > 0 && (
-                  <p className="hidden border-t border-[var(--color-border-light)] pt-3 text-center text-[13px] text-[var(--color-text-muted)] dark:border-[var(--color-border)] sm:block">
-                    <MethodRecordLine record={methodRecord} />
-                  </p>
-                )}
-              </>
+              fightCard.fights.map((fight) => <UpcomingFightCard key={fight.id} fight={fight} />)
             ) : (
               <p className="py-4 text-center text-sm text-[var(--color-text-muted)]">
                 No bouts announced yet.

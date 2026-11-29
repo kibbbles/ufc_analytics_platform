@@ -1,19 +1,10 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { UpcomingFight } from '@t/api'
 import { Badge } from '@components/common'
 import { EMPTY } from '@utils/format'
 
-/** The live method pick's record and its always-Decision baseline. */
-export interface MethodRecord {
-  total: number
-  correct: number
-  decisions: number
-}
-
 interface Props {
   fight: UpcomingFight
-  methodRecord: MethodRecord | null
 }
 
 function pct(value: number | null): string {
@@ -38,22 +29,7 @@ const SECONDARY_TEXT = 'text-[var(--color-text-secondary-light)] dark:text-[var(
 const MUTED_TEXT = 'text-[var(--color-text-muted)]'
 const ACCENT_TEXT = 'text-[var(--color-accent-light)] dark:text-[var(--color-accent)]'
 
-export function MethodRecordLine({ record }: { record: MethodRecord }) {
-  return (
-    <>
-      Method picks so far:{' '}
-      <span className="font-mono tabular-nums">{pct(record.correct / record.total)}</span> right (
-      <span className="font-mono tabular-nums">
-        {record.correct} of {record.total}
-      </span>{' '}
-      live fights) vs <span className="font-mono tabular-nums">{pct(record.decisions / record.total)}</span> for
-      always guessing Decision.
-    </>
-  )
-}
-
-export default function UpcomingFightCard({ fight, methodRecord }: Props) {
-  const [open, setOpen] = useState(false)
+export default function UpcomingFightCard({ fight }: Props) {
   const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_interim_title,
           prediction, implied_prob_a, odds_a, odds_b } = fight
 
@@ -61,43 +37,31 @@ export default function UpcomingFightCard({ fight, methodRecord }: Props) {
   const probB = prediction?.win_prob_b ?? null
   const hasPrediction = probA != null && probB != null
   const aWins = hasPrediction && probA >= probB
-  const confidence = hasPrediction ? (Math.max(probA, probB) - 0.5) * 2 : null
+  const conviction = hasPrediction ? (Math.max(probA, probB) - 0.5) * 2 : null
   const hasLine = implied_prob_a != null
   const hasOdds = odds_a != null && odds_b != null
 
-  // Each method stays on one line; a narrow screen wraps between them, not inside one.
-  const methodParts = hasPrediction
-    ? [`KO/TKO ${pct(prediction!.method_ko_tko)}`, `Sub ${pct(prediction!.method_sub)}`, `Dec ${pct(prediction!.method_dec)}`]
-    : [EMPTY]
-  const methodText = (
-    <span className="inline-flex flex-wrap gap-x-1.5">
-      {methodParts.map((part, i) => (
-        <span key={part} className="whitespace-nowrap">
-          {i > 0 && <span aria-hidden="true">· </span>}
-          {part}
-        </span>
-      ))}
-    </span>
-  )
-
-  const detailsId = `fight-details-${fight.id}`
-
   return (
-    // On sm+ the whole row is the link (the Link's ::after stretches over it);
-    // on phones the row holds a details toggle, so only the names and the
-    // "Full breakdown" link navigate.
-    <div className="border-t border-[var(--color-border-light)] dark:border-[var(--color-border)] px-1 pt-4 pb-1 sm:relative sm:pb-4 sm:transition-colors sm:hover:bg-[var(--color-border)]/20 sm:active:bg-[var(--color-border)]/30">
-      {/* Weight class + title badge */}
-      <div className="mb-2 flex items-center gap-2">
-        {is_title_fight && !is_interim_title && <Badge variant="warning">Title</Badge>}
-        {is_interim_title && <Badge variant="warning">Interim</Badge>}
-        <span className={`text-xs ${MUTED_TEXT}`}>{weight_class ?? EMPTY}</span>
+    // The whole row is the link: the Link's ::after stretches over the row.
+    <div className="relative border-t border-[var(--color-border-light)] px-1 py-4 transition-colors hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30 dark:border-[var(--color-border)]">
+      {/* Weight class + title badge, conviction on the right */}
+      <div className="mb-2 flex items-center justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-2">
+          {is_title_fight && !is_interim_title && <Badge variant="warning">Title</Badge>}
+          {is_interim_title && <Badge variant="warning">Interim</Badge>}
+          <span className={`truncate text-xs ${MUTED_TEXT}`}>{weight_class ?? EMPTY}</span>
+        </span>
+        {conviction != null && (
+          <span className={`shrink-0 text-xs ${SECONDARY_TEXT}`}>
+            Conviction <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(conviction)}</span>
+          </span>
+        )}
       </div>
 
-      {/* Names + win probabilities. Both names stay full strength; the pick is shown by weight. */}
+      {/* Names, win probabilities and odds. Both names stay full strength; the pick is shown by weight. */}
       <Link
         to={`/upcoming/fights/${fight.id}`}
-        className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} sm:flex sm:items-baseline sm:justify-between sm:gap-4 sm:after:absolute sm:after:inset-0 sm:after:content-['']`}
+        className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} after:absolute after:inset-0 after:content-[''] sm:flex sm:items-baseline sm:justify-between sm:gap-4`}
       >
         <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
           <span className={`truncate text-[15px] sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
@@ -107,9 +71,7 @@ export default function UpcomingFightCard({ fight, methodRecord }: Props) {
             <span className={`font-mono text-[15px] tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probA)}
             </span>
-            {hasOdds && (
-              <span className={`font-mono text-xs tabular-nums sm:hidden ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>
-            )}
+            {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>}
           </span>
         </span>
         <span className="flex min-w-0 flex-col items-end gap-0.5 text-right sm:flex-row-reverse sm:items-baseline sm:gap-3">
@@ -117,9 +79,7 @@ export default function UpcomingFightCard({ fight, methodRecord }: Props) {
             {fighter_b_name ?? EMPTY}
           </span>
           <span className="flex items-baseline gap-2">
-            {hasOdds && (
-              <span className={`font-mono text-xs tabular-nums sm:hidden ${SECONDARY_TEXT}`}>{fmtOdds(odds_b)}</span>
-            )}
+            {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_b)}</span>}
             <span className={`font-mono text-[15px] tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probB)}
             </span>
@@ -130,7 +90,7 @@ export default function UpcomingFightCard({ fight, methodRecord }: Props) {
       {/* Probability bar with the Vegas tick */}
       {hasPrediction ? (
         <div
-          className={`pointer-events-none relative mt-3 flex h-2.5 ${hasLine ? 'mb-7' : 'mb-2'}`}
+          className={`pointer-events-none relative mt-3 flex h-2.5 ${hasLine ? 'mb-5' : ''}`}
           role="img"
           aria-label={`Model: ${pct(probA)} ${fighter_a_name ?? ''}, ${pct(probB)} ${fighter_b_name ?? ''}${hasLine ? `. Vegas: ${pct(implied_prob_a)} ${fighter_a_name ?? ''}` : ''}`}
         >
@@ -156,68 +116,6 @@ export default function UpcomingFightCard({ fight, methodRecord }: Props) {
         </div>
       ) : (
         <p className={`mt-2 text-xs ${MUTED_TEXT}`}>No prediction for this bout yet.</p>
-      )}
-
-      {/* sm+: method, conviction and odds centred under the bar */}
-      <div className={`hidden flex-wrap justify-center gap-x-8 gap-y-1 text-[13px] ${hasPrediction ? 'sm:flex' : ''} ${SECONDARY_TEXT}`}>
-        <span>
-          Method <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{methodText}</span>
-        </span>
-        <span>
-          Conviction <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(confidence)}</span>
-        </span>
-        <span>
-          Odds{' '}
-          <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>
-            {hasOdds ? `${fmtOdds(odds_a)} / ${fmtOdds(odds_b)}` : 'no line'}
-          </span>
-        </span>
-      </div>
-
-      {/* Phone: details on demand */}
-      <div className="flex items-center justify-between sm:hidden">
-        {hasPrediction ? (
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-controls={detailsId}
-            className={`-ml-1 flex min-h-11 items-center gap-1.5 rounded px-1 text-[13px] ${SECONDARY_TEXT} active:bg-[var(--color-border)]/30`}
-          >
-            Method &amp; conviction
-            <svg
-              className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
-          </button>
-        ) : (
-          <span />
-        )}
-        <Link
-          to={`/upcoming/fights/${fight.id}`}
-          className={`-mr-1 flex min-h-11 items-center rounded px-1 text-[13px] ${SECONDARY_TEXT} active:bg-[var(--color-border)]/30`}
-        >
-          Full breakdown
-        </Link>
-      </div>
-      {open && hasPrediction && (
-        <div id={detailsId} className={`grid grid-cols-[92px_minmax(0,1fr)] gap-y-1.5 pb-3 text-[13px] sm:hidden ${SECONDARY_TEXT}`}>
-          <span>Method</span>
-          <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{methodText}</span>
-          <span>Conviction</span>
-          <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(confidence)}</span>
-          {methodRecord && methodRecord.total > 0 && (
-            <span className={`col-span-2 pt-1 ${MUTED_TEXT}`}>
-              <MethodRecordLine record={methodRecord} />
-            </span>
-          )}
-        </div>
       )}
     </div>
   )
