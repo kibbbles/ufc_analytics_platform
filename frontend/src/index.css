@@ -24,6 +24,11 @@
   --color-prob-a-light: #475569;
   --color-prob-b:       #475569;
   --color-prob-b-light: #cbd5e1;
+  /* Fighter A / B identity in the fight-detail charts (radar, model reasons).
+     Blue and orange differ in lightness too, so they survive colour-blindness;
+     both values pass the dataviz palette check on white. Dark values below. */
+  --color-fighter-a: #2f6fd6;
+  --color-fighter-b: #c25e0c;
 
   /* Semantic status colours.
      These must never alias the brand colours. --color-error was previously
@@ -107,10 +112,12 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Dark-mode muted text (see --color-text-muted). Unlayered, so it wins over
-   the theme layer's value. */
+/* Dark-mode values for theme-aware tokens (muted text, fighter colours).
+   Unlayered, so they win over the theme layer's values. */
 .dark {
   --color-text-muted: #8391a7;
+  --color-fighter-a: #4a8ef0;
+  --color-fighter-b: #d9781c;
 }
 
 /* Dark mode body */
