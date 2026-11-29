@@ -117,3 +117,17 @@ export function opponentOf(fight: FightListItem, viewingFighterId: string): Figh
   if (b.id === viewingFighterId) return a
   return null
 }
+
+// Generational suffixes as they appear at the end of fighter_details."LAST".
+// "Junior" is not here: in Brazilian names it is usually what the fighter is called.
+const NAME_SUFFIX = /^(jr|sr|ii|iii|iv)\.?$/i
+
+/**
+ * The surname to show in a compact list. The last word of the name, unless it
+ * is a generational suffix: "Khalil Rountree Jr." is "Rountree", not "Jr.".
+ */
+export function surname(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean)
+  while (words.length > 1 && NAME_SUFFIX.test(words[words.length - 1])) words.pop()
+  return words.at(-1) ?? EMPTY
+}

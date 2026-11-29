@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { FightListItem, FightResponse, FighterResponse, PastPredictionItem } from '@t/api'
-import { resolveFightSides, orientById, listedFight, opponentOf } from './fightSides'
+import { resolveFightSides, orientById, listedFight, opponentOf, surname } from './fightSides'
 import { EMPTY } from './format'
 
 const STRICKLAND = '0d801111'
@@ -181,7 +181,9 @@ describe('listedFight - fight lists (event card, fighter history)', () => {
   })
 
   it('leaves names empty, not guessed from the bout, when the API sent none', () => {
-    const { a, b } = listedFight(ufc293ListItem({ fighter_a_name: undefined, fighter_b_name: null }))
+    const { a, b } = listedFight(
+      ufc293ListItem({ fighter_a_name: undefined, fighter_b_name: null }),
+    )
     expect(a.name).toBe(EMPTY)
     expect(b.name).toBe(EMPTY)
   })
@@ -196,5 +198,27 @@ describe('opponentOf - recent fights mini list', () => {
 
   it('returns null when the viewing fighter is in neither seat', () => {
     expect(opponentOf(ufc293ListItem(), 'UNKNWN')).toBeNull()
+  })
+})
+
+describe('surname - name shown in the recent fights list', () => {
+  it('is the last word of an ordinary name', () => {
+    expect(surname('Israel Adesanya')).toBe('Adesanya')
+    expect(surname('Gilbert Burns')).toBe('Burns')
+  })
+
+  it('skips a generational suffix', () => {
+    expect(surname('Khalil Rountree Jr.')).toBe('Rountree')
+    expect(surname('Michael Chiesa Jr')).toBe('Chiesa')
+    expect(surname('Fighter Name III')).toBe('Name')
+  })
+
+  it('keeps Junior, which is part of how Brazilian fighters are known', () => {
+    expect(surname('Edson Barboza Junior')).toBe('Junior')
+  })
+
+  it('never returns an empty name', () => {
+    expect(surname('Jr.')).toBe('Jr.')
+    expect(surname('   ')).toBe(EMPTY)
   })
 })

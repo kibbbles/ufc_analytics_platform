@@ -143,7 +143,7 @@ export default function UpcomingFightPage() {
 
           {(fight.fighter_a_id || fight.fighter_b_id) && (
             <Card header={<span className={SECTION_LABEL}>Recent Fights</span>}>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6">
                 {[
                   { fid: fight.fighter_a_id, name: nameA, fights: fightsA },
                   { fid: fight.fighter_b_id, name: nameB, fights: fightsB },

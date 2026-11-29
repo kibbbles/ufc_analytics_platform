@@ -309,7 +309,7 @@ export default function PastPredictionFightPage() {
           {/* Recent fights */}
           {(faId || fbId) && (
             <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Recent Fights</span>}>
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6">
                 <div>
                   <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">{nameA}</p>
                   {!faId ? (
