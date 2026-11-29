@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { FightListItem } from '@t/api'
 import { EMPTY } from '@utils/format'
-import { opponentOf } from '@utils/fightSides'
+import { opponentOf, surname } from '@utils/fightSides'
 
 interface Props {
   fights: FightListItem[]
@@ -17,7 +17,7 @@ export default function RecentFightMini({ fights, viewingFighterId }: Props) {
         // never by splitting the bout string by position.
         const opponent = opponentOf(f, viewingFighterId)
         const opponentLastName =
-          opponent && opponent.name !== EMPTY ? (opponent.name.split(' ').at(-1) ?? EMPTY) : EMPTY
+          opponent && opponent.name !== EMPTY ? surname(opponent.name) : EMPTY
         const opponentId = opponent?.id ?? null
         const isWin = f.winner_id === viewingFighterId
         const isLoss = f.winner_id !== null && f.winner_id !== viewingFighterId
