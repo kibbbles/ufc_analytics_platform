@@ -1,9 +1,9 @@
 {
-  "win_accuracy": 0.618,
-  "win_roc_auc": 0.6638,
+  "win_accuracy": 0.619,
+  "win_roc_auc": 0.6637,
   "win_ece": 0.0319,
   "best_model": "logistic_regression",
-  "method_accuracy": 0.4853,
+  "method_accuracy": 0.4883,
   "train_rows": 4604,
   "test_rows": 987,
   "train_date_range": [
@@ -15,15 +15,15 @@
     "2026-11-21"
   ],
   "shap_top10": {
-    "diff_age_at_fight": 0.2603099232447033,
-    "diff_strength_of_schedule": 0.197793523434617,
-    "diff_roll5_total_str_att": 0.18572265379395358,
-    "diff_roll5_sig_str_landed": 0.17235164733887334,
-    "diff_sapm": 0.1659875677913596,
-    "diff_roll5_td_att": 0.12591845527738035,
-    "diff_career_length_days": 0.12389394465885833,
-    "win_streak_diff": 0.11420845768577162,
-    "diff_roll7_td_landed": 0.10210102460292864,
-    "diff_roll7_sig_str_att": 0.07897303156282137
+    "diff_age_at_fight": 0.2603369666100624,
+    "diff_strength_of_schedule": 0.19809695548579723,
+    "diff_roll5_total_str_att": 0.18576044190169103,
+    "diff_roll5_sig_str_landed": 0.17195476148661762,
+    "diff_sapm": 0.16599319659653217,
+    "diff_roll5_td_att": 0.12601884778651296,
+    "diff_career_length_days": 0.12429247913619502,
+    "win_streak_diff": 0.11418817695831347,
+    "diff_roll7_td_landed": 0.10213905099615181,
+    "diff_roll7_sig_str_att": 0.07938452393086959
   }
 }
