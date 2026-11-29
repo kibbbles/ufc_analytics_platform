@@ -6,6 +6,7 @@ import type {
   PastPredictionFightsResponse,
   PastPredictionItem,
   PastPredictionModalStats,
+  FightBreakdown,
 } from '@t/api'
 
 export const pastPredictionsService = {
@@ -43,5 +44,11 @@ export const pastPredictionsService = {
   getFight: (fightId: string) =>
     apiClient
       .get<PastPredictionItem>(`/past-predictions/fights/${fightId}`)
+      .then((r) => r.data),
+
+  /** Style as of the bout date, and the reasons stored with the prediction shown. */
+  getFightBreakdown: (fightId: string) =>
+    apiClient
+      .get<FightBreakdown>(`/past-predictions/fights/${fightId}/breakdown`)
       .then((r) => r.data),
 }

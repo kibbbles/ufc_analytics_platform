@@ -713,7 +713,7 @@ export interface ModelExplanation {
   win_prob_a: number
 }
 
-export interface UpcomingFightBreakdown {
+export interface FightBreakdown {
   style: StyleProfile | null
   style_note: string | null
   explanation: ModelExplanation | null
