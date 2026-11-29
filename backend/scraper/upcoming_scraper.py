@@ -35,6 +35,7 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, backend_dir)
 
 from db.database import engine
+from scraper.ufcstats_links import FIGHT_ROW_CLASS, canonical, fight_url as row_fight_url
 
 # ---------------------------------------------------------------------------
 # Logging
@@ -273,7 +274,7 @@ class UpcomingScraper:
                 if not link:
                     continue
                 event_name   = link.text.strip()
-                event_url    = link.get('href', '').strip()
+                event_url    = canonical(link.get('href'))
                 if not event_url:
                     continue
 
@@ -341,10 +342,7 @@ class UpcomingScraper:
         fights = []
 
         # Fight rows — upcoming events use same selector as completed
-        rows = soup.find_all(
-            'tr',
-            class_='b-fight-details__table-row b-fight-details__table-row__hover js-fight-details-click'
-        )
+        rows = soup.find_all('tr', class_=FIGHT_ROW_CLASS)
         if not rows:
             # Upcoming events may use a slightly different class — try broader match
             rows = [
@@ -367,15 +365,15 @@ class UpcomingScraper:
                     continue
 
                 fighter_a_name = f_links[0].text.strip()
-                fighter_a_url  = f_links[0].get('href', '').strip()
+                fighter_a_url  = canonical(f_links[0].get('href'))
                 fighter_b_name = f_links[1].text.strip()
-                fighter_b_url  = f_links[1].get('href', '').strip()
+                fighter_b_url  = canonical(f_links[1].get('href'))
 
                 if not fighter_a_name or not fighter_b_name:
                     continue
 
-                # fight detail URL (data-link) — may be empty for upcoming fights
-                fight_url = row.get('data-link', '').strip()
+                # fight detail URL (data-link, or the row's link since Nov 2026) - may be empty for upcoming fights
+                fight_url = row_fight_url(row)
 
                 # Title fight detection — scan full row text first (works for
                 # completed events). For upcoming fights, UFCStats only shows a

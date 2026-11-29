@@ -22,6 +22,7 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, backend_dir)
 
 from database_integration import DatabaseIntegration
+from scraper.ufcstats_links import FIGHT_ROW_CLASS, canonical, fight_url as row_fight_url
 from db.database import engine
 
 # Setup logging
@@ -33,6 +34,10 @@ logging.basicConfig(
         logging.StreamHandler()
     ]
 )
+
+# More new events than this in one run means a parsing change, not a backlog.
+MAX_NEW_EVENTS = 8
+
 
 class LiveUFCScraper:
     def __init__(self):
@@ -211,7 +216,7 @@ class LiveUFCScraper:
                         continue
 
                     event_name = event_link.text.strip()
-                    event_url  = event_link.get('href')
+                    event_url  = canonical(event_link.get('href'))
 
                     # DATE — Greco: <span class="b-statistics__date">
                     date_span = row.find('span', class_='b-statistics__date')
@@ -260,6 +265,15 @@ class LiveUFCScraper:
                 new_events.append(event)
         
         logging.info(f"Found {len(new_events)} new events out of {len(all_events)} total")
+        # A week brings one or two events. Many more means the page or its links
+        # changed and every event looks new (Nov 2026: relative links); storing
+        # them would duplicate event_details, so stop before writing anything.
+        if len(new_events) > MAX_NEW_EVENTS:
+            raise RuntimeError(
+                f"{len(new_events)} of {len(all_events)} events look new (limit {MAX_NEW_EVENTS}). "
+                f"First: {new_events[0]['url']!r}. The UFCStats page probably changed; "
+                f"check how event URLs are read before running again."
+            )
         return new_events
     
     def scrape_event_fights(self, event_url):
@@ -269,7 +283,7 @@ class LiveUFCScraper:
         All other metadata (fighter names, weight class, method, round, time)
         is sourced from individual fight detail pages (Greco's approach).
 
-        fight_url: from data-link attribute on <tr> (Greco's exact selector)
+        fight_url: the row's data-link, or its /fight-details/ link (ufcstats_links)
         outcome:   from b-flag CSS class on the flag anchor in cells[0]
         """
         try:
@@ -277,10 +291,11 @@ class LiveUFCScraper:
             soup = self._get_soup(event_url, delay=(1.0, 3.0))
             stubs = []
 
-            # Greco's exact row selector — only clickable fight rows
-            for row in soup.find_all('tr', class_='b-fight-details__table-row b-fight-details__table-row__hover js-fight-details-click'):
+            # Clickable fight rows (the hover class survives both the old and the
+            # Nov 2026 markup; see ufcstats_links)
+            for row in soup.find_all('tr', class_=FIGHT_ROW_CLASS):
                 try:
-                    fight_url = row.get('data-link')
+                    fight_url = row_fight_url(row)
                     if not fight_url:
                         continue
 
@@ -504,7 +519,7 @@ class LiveUFCScraper:
                 name_link = name_elem.find('a')
                 if name_link:
                     tott['name'] = name_link.text.strip()
-                    tott['url']  = name_link.get('href')
+                    tott['url']  = canonical(name_link.get('href'))
 
             # Quoted ('"Mamba"'), or an empty line when there is no nickname.
             # Left out entirely when the line is missing, so a layout change
@@ -563,10 +578,10 @@ class LiveUFCScraper:
             fighter_links = soup.find_all('a', class_='b-link b-fight-details__person-link')
             if len(fighter_links) >= 1:
                 meta['fighter_a_name'] = fighter_links[0].text.strip()
-                meta['fighter_a_url']  = fighter_links[0].get('href')
+                meta['fighter_a_url']  = canonical(fighter_links[0].get('href'))
             if len(fighter_links) >= 2:
                 meta['fighter_b_name'] = fighter_links[1].text.strip()
-                meta['fighter_b_url']  = fighter_links[1].get('href')
+                meta['fighter_b_url']  = canonical(fighter_links[1].get('href'))
 
             # Outcome (Greco: b-fight-details__person divs, first <i> text per div)
             # UFCStats event listing always puts winner first so the flag is always green.
