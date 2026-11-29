@@ -10,6 +10,15 @@ on:
       - ".dockerignore"
       - ".github/workflows/deploy-backend.yml"
 
+# One deploy at a time. Two merges seconds apart used to start two runs that
+# both pushed :latest, and the older commit's image won the tag and was
+# deployed by both (2026-11-29, #23 and #24). A run that arrives while one is
+# going waits; if a third arrives, GitHub cancels the waiting one, which is
+# safe because the newest run builds main with every earlier change in it.
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build & Deploy
@@ -35,9 +44,22 @@ jobs:
             --tag us-central1-docker.pkg.dev/kabes-maybes/kabes-maybes/api:latest \
             .
 
+      # Deploy the digest this run pushed, not whatever :latest points to by
+      # the time the deploy step runs. Each build is not given its own tag:
+      # the repository's cleanup policy keeps every tagged image, so per-commit
+      # tags would never be deleted.
       - name: Push image
+        id: push
         run: |
-          docker push us-central1-docker.pkg.dev/kabes-maybes/kabes-maybes/api:latest
+          set -o pipefail
+          docker push us-central1-docker.pkg.dev/kabes-maybes/kabes-maybes/api:latest | tee push.log
+          digest=$(grep -oE 'digest: sha256:[0-9a-f]{64}' push.log | tail -1 | cut -d' ' -f2)
+          if [ -z "$digest" ]; then
+            echo "::error::Could not read the pushed image digest from docker push output"
+            exit 1
+          fi
+          echo "Pushed $digest for ${GITHUB_SHA}"
+          echo "image=us-central1-docker.pkg.dev/kabes-maybes/kabes-maybes/api@${digest}" >> "$GITHUB_OUTPUT"
 
       # DATABASE_URL, ALLOWED_ORIGINS and GROQ_API_KEY are Secret Manager
       # references set once on the service, and a deploy keeps them. Do not
@@ -46,7 +68,7 @@ jobs:
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy kabes-maybes-api \
-            --image us-central1-docker.pkg.dev/kabes-maybes/kabes-maybes/api:latest \
+            --image ${{ steps.push.outputs.image }} \
             --region us-central1 \
             --project kabes-maybes \
             --min-instances 1 \
