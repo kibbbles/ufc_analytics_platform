@@ -6,7 +6,8 @@ import { fightsService } from '@services/fightsService'
 import { Card, LoadingSkeleton, Badge } from '@components/common'
 import TaleOfTape from '@components/features/TaleOfTape'
 import RecentFightMini from '@components/features/RecentFightMini'
-import { splitFavoredFeatures } from '@components/features/fightPrediction/featureMeta'
+import StyleComparison from '@components/features/fightBreakdown/StyleComparison'
+import ModelReasons from '@components/features/fightBreakdown/ModelReasons'
 import { formatPct as pct, formatDate } from '@utils/format'
 import { resolveFightSides, orientById } from '@utils/fightSides'
 import type { PastPredictionItem } from '@t/api'
@@ -24,6 +25,12 @@ export default function PastPredictionFightPage() {
   // Prediction — optional; 404 silently becomes null
   const { data: predItem } = useApi(
     () => pastPredictionsService.getFight(fight_id!).catch((): PastPredictionItem | null => null),
+    [fight_id],
+  )
+
+  // Separate request: a slow or failed breakdown never holds up the rest of the page.
+  const { data: breakdown, loading: breakdownLoading } = useApi(
+    () => pastPredictionsService.getFightBreakdown(fight_id!).catch(() => null),
     [fight_id],
   )
 
@@ -92,7 +99,7 @@ export default function PastPredictionFightPage() {
   else                     { resultBadge = '✗ Incorrect'; resultBg = 'bg-[var(--color-error)]/10 border-[var(--color-error)]/30';                         resultBadgeCls = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
 
   return (
-    <div className="mx-auto max-w-[640px]">
+    <div className="mx-auto max-w-[1100px]">
       <button
         onClick={() => navigate(-1)}
         className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-6"
@@ -338,55 +345,40 @@ export default function PastPredictionFightPage() {
             </Card>
           )}
 
-          {/* Model Breakdown — only when prediction + features available */}
-          {predItem?.features_json && (() => {
-            const { favA, favB } = splitFavoredFeatures(predItem.features_json)
-            const total = favA.length + favB.length
-            if (total === 0) return null
-            const winnerLastName = (predAWins ? nameA : nameB).split(' ').pop()
-            const winnerCount = predAWins ? favA.length : favB.length
-            return (
-              <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Model Breakdown</span>}>
-                <p className="mb-4 text-center text-sm text-[var(--color-text-muted)]">
-                  <span className="font-semibold">{winnerCount} of {total}</span>
-                  {' metrics favored '}
-                  <span className="font-semibold">{winnerLastName}</span>
-                </p>
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-                      Favored {nameA.split(' ').pop()}
-                    </h3>
-                    {favA.length === 0 ? (
-                      <p className="text-xs text-[var(--color-text-muted)]">No clear advantages</p>
-                    ) : favA.slice(0, 8).map(({ label, display }) => (
-                      <div key={label} className="mb-2">
-                        <div className="text-xs font-semibold text-[var(--color-primary)]">+{display}</div>
-                        <div className="text-xs leading-snug text-[var(--color-text-muted)]">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div>
-                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
-                      Favored {nameB.split(' ').pop()}
-                    </h3>
-                    {favB.length === 0 ? (
-                      <p className="text-xs text-[var(--color-text-muted)]">No clear advantages</p>
-                    ) : favB.slice(0, 8).map(({ label, display }) => (
-                      <div key={label} className="mb-2">
-                        <div className="text-xs font-semibold text-[var(--color-primary)]">+{display}</div>
-                        <div className="text-xs leading-snug text-[var(--color-text-muted)]">{label}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <p className="mt-4 text-center text-xs text-[var(--color-text-muted)]">
-                  Values are per-fight averages (Fighter A − Fighter B), sorted by magnitude. Model: {predItem.model_version ?? 'win_loss_v1'}.{' '}
-                  The metric count shows how many of the model's input features point in the predicted winner's favor — a higher share means the prediction is backed by broader evidence, not just one or two stats.
-                </p>
-              </Card>
-            )
-          })()}
+          {/* Style going into the bout, then the model's reasons for the pick shown above.
+              Side by side on wide screens, stacked on phones, as on the upcoming fight page. */}
+          {predItem &&
+            (breakdownLoading ? (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <Card>
+                  <LoadingSkeleton lines={8} />
+                </Card>
+                <Card>
+                  <LoadingSkeleton lines={8} />
+                </Card>
+              </div>
+            ) : !breakdown ? (
+              <p className="text-center text-sm text-[var(--color-text-muted)]">
+                The style comparison and model breakdown are unavailable right now.
+              </p>
+            ) : (
+              <div className="grid items-start gap-5 lg:grid-cols-2">
+                <StyleComparison
+                  profile={breakdown.style}
+                  note={breakdown.style_note}
+                  nameA={nameA}
+                  nameB={nameB}
+                  asOf={predItem.event_date}
+                />
+                <ModelReasons
+                  explanation={breakdown.explanation}
+                  note={breakdown.explanation_note}
+                  nameA={nameA}
+                  nameB={nameB}
+                  past
+                />
+              </div>
+            ))}
         </div>
       )}
     </div>

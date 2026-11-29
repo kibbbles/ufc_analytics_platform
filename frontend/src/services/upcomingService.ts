@@ -3,7 +3,7 @@ import type {
   UpcomingEventListResponse,
   UpcomingEventWithFights,
   UpcomingFight,
-  UpcomingFightBreakdown,
+  FightBreakdown,
 } from '@t/api'
 
 export const upcomingService = {
@@ -17,5 +17,5 @@ export const upcomingService = {
     apiClient.get<UpcomingFight>(`/upcoming/fights/${id}`).then((r) => r.data),
 
   getFightBreakdown: (id: string) =>
-    apiClient.get<UpcomingFightBreakdown>(`/upcoming/fights/${id}/breakdown`).then((r) => r.data),
+    apiClient.get<FightBreakdown>(`/upcoming/fights/${id}/breakdown`).then((r) => r.data),
 }

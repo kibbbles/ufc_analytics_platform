@@ -153,17 +153,25 @@ def _display(key: str, v: float) -> str:
 
 
 def style_profile(conn: Connection, weight_class: str | None,
-                  fighter_ids: tuple[str | None, str | None], today: date | None = None) -> dict | None:
-    """Both fighters' percentiles at this weight, or None when there is no usable population."""
+                  fighter_ids: tuple[str | None, str | None], as_of: date | None = None) -> dict | None:
+    """Both fighters' percentiles at this weight, or None when there is no usable population.
+
+    Only fights strictly before as_of count, for the two fighters and for the
+    population they are ranked against, and "active" is measured back from
+    as_of. For a past bout pass its date: the bout itself and everything after
+    it stay out, so the page shows what was known going in. Reach is the one
+    exception; fighter_tott keeps a single current value per fighter.
+    """
     if not weight_class:
         return None
     fights, reach = _load(conn)
+    as_of = as_of or date.today()
+    fights = fights[pd.to_datetime(fights["d"]) < pd.Timestamp(as_of)]
     prof = _profiles(fights, reach, weight_class)
 
-    today = today or date.today()
     last = fights.sort_values("d").groupby("fighter_id").tail(1).set_index("fighter_id")
     recent_here = last[(last["weight_class"] == weight_class)
-                       & (pd.to_datetime(last["d"]) >= pd.Timestamp(today - timedelta(days=365 * ACTIVE_YEARS)))]
+                       & (pd.to_datetime(last["d"]) >= pd.Timestamp(as_of - timedelta(days=365 * ACTIVE_YEARS)))]
     population = prof[(prof["fights_at_weight"] >= MIN_FIGHTS) & prof.index.isin(recent_here.index)]
     if len(population) < MIN_POPULATION:
         return None

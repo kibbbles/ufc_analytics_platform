@@ -63,7 +63,7 @@ class UpcomingEventListResponse(BaseModel):
     data: list[UpcomingEventResponse]
 
 
-# -- Fight detail breakdown (GET /upcoming/fights/{id}/breakdown) -------------
+# -- Fight detail breakdown (upcoming and past fight pages) ---------------------
 
 class StyleAxis(BaseModel):
     key:     str
@@ -102,7 +102,7 @@ class ModelExplanation(BaseModel):
     win_prob_a: float   # the published prediction the items explain
 
 
-class UpcomingFightBreakdown(BaseModel):
+class FightBreakdown(BaseModel):
     style:             Optional[StyleProfile] = None
     style_note:        Optional[str] = None
     explanation:       Optional[ModelExplanation] = None

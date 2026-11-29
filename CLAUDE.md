@@ -111,11 +111,13 @@ GET  /api/v1/analytics/betting-roi                  aggregated ROI by strategy a
 GET  /api/v1/upcoming/events                        list upcoming events (ordered by date ASC)
 GET  /api/v1/upcoming/events/{id}                   event card + fight list + pre-computed predictions
 GET  /api/v1/upcoming/fights/{id}                   single fight prediction + full feature differentials
+GET  /api/v1/upcoming/fights/{id}/breakdown         style percentiles + the model's stored reasons
 GET  /api/v1/past-predictions                       model scorecard — summary + recent outcomes
 GET  /api/v1/past-predictions/events                paginated past events with per-event accuracy
 GET  /api/v1/past-predictions/events/{id}           all predictions for a specific past event
 GET  /api/v1/past-predictions/fights                fight-level search across all past predictions
 GET  /api/v1/past-predictions/fights/{id}           single past prediction by fight ID
+GET  /api/v1/past-predictions/fights/{id}/breakdown style as of the bout date + stored reasons of the model that made the pick
 POST /api/v1/chat                                   natural-language Q&A (Groq/gpt-oss-120b → SQL → answer)
 ```
 
@@ -268,6 +270,8 @@ past_predictions
     prediction_source: 'pre_fight_archive' | 'backfill'
     -- DISTINCT ON (fight_id) dedup prefers pre_fight_archive
     section_start_at, prediction_after_start, odds_after_start  -- migration 011
+    explanation_json, explanation_status  -- migration 015: reasons of the model that made
+                                          -- the pick, stored with it (also on upcoming_predictions)
 scored_predictions  -- VIEW: past_predictions minus rows written after the
                     -- section started, odds blanked unless captured before it.
                     -- Every scorecard, ROI and Vegas query reads this, never the table.

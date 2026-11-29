@@ -39,7 +39,8 @@ from features.pipeline import (build_prediction_features,
                                build_prediction_features_batch,
                                PIPELINE_VERSION)
 from ml.loader import ModelStore
-from ml.predictor import predict
+from ml.explain import stored_explanation
+from ml.predictor import load_selection, predict
 
 # Model family. Combined with the artefact fingerprint by _model_version().
 MODEL_NAME = 'win_loss_v1' 
@@ -202,8 +203,12 @@ def compute_for_fight(
     try:
         if feat is None:
             feat = build_prediction_features(fa_id, fb_id, weight_class=wc)
-        result = predict(store, feat)
+        sel    = load_selection()
+        result = predict(store, feat, sel)
         fhash  = _feature_hash(feat)
+        # The reasons of this exact model, stored with the prediction so the
+        # fight page can still explain it after the next retrain.
+        explanation, explanation_status = stored_explanation(store, feat, sel)
     except Exception as e:
         logger.error(f'  Feature build failed for {name}: {e}')
         return 'failed' 
@@ -230,11 +235,13 @@ def compute_for_fight(
     # deciding whether a recompute is worth running.
     mver = _model_version(store)
     existing = conn.execute(
-        text('SELECT id, feature_hash, model_version FROM upcoming_predictions '
-             'WHERE fight_id = :fid'),
+        text('SELECT id, feature_hash, model_version, explanation_status '
+             'FROM upcoming_predictions WHERE fight_id = :fid'),
         {'fid': fight_id}
     ).fetchone()
-    unchanged = bool(existing and existing[1] == fhash and existing[2] == mver)
+    # A row written before reasons were stored is rewritten once to add them.
+    unchanged = bool(existing and existing[1] == fhash and existing[2] == mver
+                     and existing[3] is not None)
 
     if dry_run:
         return 'skipped' if unchanged else 'written'
@@ -260,6 +267,8 @@ def compute_for_fight(
                         features_json = :feat,
                         feature_hash  = :hash,
                         pipeline_version = :pver,
+                        explanation_json   = :expl,
+                        explanation_status = :expl_status,
                         predicted_at  = now()
                     WHERE fight_id = :fid
                 """), {
@@ -269,6 +278,8 @@ def compute_for_fight(
                     'feat': json.dumps(_sanitize(feat), default=str),
                     'hash': fhash,
                     'pver': PIPELINE_VERSION,
+                    'expl': json.dumps(explanation) if explanation else None,
+                    'expl_status': explanation_status,
                     'fid': fight_id,
                 })
                 logger.info(f'  Updated prediction: {name}')
@@ -278,11 +289,13 @@ def compute_for_fight(
                     INSERT INTO upcoming_predictions
                         (id, fight_id, model_version, win_prob_a, win_prob_b,
                          method_ko_tko, method_sub, method_dec,
-                         features_json, feature_hash, pipeline_version)
+                         features_json, feature_hash, pipeline_version,
+                         explanation_json, explanation_status)
                     VALUES
                         (:id, :fid, :ver, :wpa, :wpb,
                          :ko, :sub, :dec,
-                         :feat, :hash, :pver)
+                         :feat, :hash, :pver,
+                         :expl, :expl_status)
                 """), {
                     'id': pred_id,
                     'fid': fight_id,
@@ -292,6 +305,8 @@ def compute_for_fight(
                     'feat': json.dumps(_sanitize(feat), default=str),
                     'hash': fhash,
                     'pver': PIPELINE_VERSION,
+                    'expl': json.dumps(explanation) if explanation else None,
+                    'expl_status': explanation_status,
                 })
                 logger.info(f'  Inserted prediction: {name} ({pred_id})')
     except DBAPIError as e:

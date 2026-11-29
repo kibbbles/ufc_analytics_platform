@@ -70,6 +70,7 @@ def _n_features(request: Request) -> int:
     return len(getattr(pipeline, "feature_names_in_", []))
 
 from api.dependencies import get_db
+from api.v1.fight_breakdown import build_breakdown
 from schemas.past_prediction import (
     PastPredictionItem,
     PastPredictionSummary,
@@ -86,6 +87,7 @@ from schemas.past_prediction import (
     VegasBucketStat,
     CalibrationBin,
 )
+from schemas.upcoming import FightBreakdown
 
 logger = logging.getLogger(__name__)
 
@@ -1186,3 +1188,35 @@ def get_past_prediction_fight(
         raise HTTPException(status_code=404, detail=f"No prediction found for fight '{fight_id}'")
 
     return PastPredictionItem(**dict(row))
+
+
+@router.get(
+    "/fights/{fight_id}/breakdown",
+    response_model=FightBreakdown,
+    summary="Style percentiles as of the bout date, and the stored reasons of the model that made the pick",
+)
+def get_past_prediction_fight_breakdown(
+    fight_id: str,
+    db: Session = Depends(get_db),
+) -> FightBreakdown:
+    # The same row /fights/{fight_id} shows: scored rows only, the live
+    # pre-fight archive preferred over the after-the-fact backfill.
+    row = db.execute(text("""
+        SELECT DISTINCT ON (fight_id)
+            fight_id, event_date, weight_class, fighter_a_id, fighter_b_id,
+            win_prob_a, features_json, explanation_json, explanation_status
+        FROM scored_predictions
+        WHERE fight_id = :fight_id
+        ORDER BY fight_id,
+                 CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
+    """), {"fight_id": fight_id}).mappings().first()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"No prediction found for fight '{fight_id}'")
+
+    # Style as of the bout date: the bout itself and everything after it stay out.
+    return build_breakdown(
+        db.connection(), weight_class=row["weight_class"],
+        fighter_ids=(row["fighter_a_id"], row["fighter_b_id"]), as_of=row["event_date"],
+        pred=dict(row), fight_ref=f"past fight {fight_id}",
+    )

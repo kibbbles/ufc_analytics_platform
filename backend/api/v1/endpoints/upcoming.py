@@ -11,30 +11,20 @@ from __future__ import annotations
 
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from analytics.style_profile import style_profile
 from api.dependencies import get_db
-from ml.explain import explain
-from ml.predictor import load_selection, predict
+from api.v1.fight_breakdown import build_breakdown
 from schemas.upcoming import (
-    ModelExplanation,
-    StyleProfile,
+    FightBreakdown,
     UpcomingEventListResponse,
     UpcomingEventResponse,
     UpcomingEventWithFightsResponse,
-    UpcomingFightBreakdown,
     UpcomingFightPrediction,
     UpcomingFightResponse,
 )
-
-# The breakdown explains the published probability. The loaded model re-run on
-# the stored inputs must reproduce it; if it does not, the prediction came from
-# another model or other inputs and the bars would explain a number nobody is
-# shown.
-_REPRODUCE_TOLERANCE = 0.0005
 
 logger = logging.getLogger(__name__)
 
@@ -212,34 +202,15 @@ def get_upcoming_fight(fight_id: str, db: Session = Depends(get_db)):
 # GET /upcoming/fights/{fight_id}/breakdown
 # ---------------------------------------------------------------------------
 
-def _explanation(store, row) -> tuple[ModelExplanation | None, str | None]:
-    feat, stored = row["features_json"], row["win_prob_a"]
-    if feat is None or stored is None:
-        return None, "No prediction for this bout yet."
-    if not getattr(store, "ready", False):
-        return None, "The model is not loaded right now."
-    sel = load_selection()
-    reproduced = predict(store, feat, sel)["win_probability"]
-    if abs(reproduced - stored) > _REPRODUCE_TOLERANCE:
-        logger.info("breakdown: fight %s stored %.4f, loaded model gives %.4f",
-                    row["id"], stored, reproduced)
-        return None, ("This prediction was made by an earlier version of the model. "
-                      "Its breakdown returns once the prediction is refreshed.")
-    result = explain(store, feat, sel)
-    if result is None:
-        return None, "The deployed model is not linear, so its reasons cannot be split exactly."
-    return ModelExplanation(**result, win_prob_a=stored), None
-
-
 @router.get(
     "/fights/{fight_id}/breakdown",
-    response_model=UpcomingFightBreakdown,
+    response_model=FightBreakdown,
     summary="Style percentiles and the model's per-input reasons for one upcoming fight",
 )
-def get_upcoming_fight_breakdown(fight_id: str, request: Request, db: Session = Depends(get_db)):
+def get_upcoming_fight_breakdown(fight_id: str, db: Session = Depends(get_db)):
     row = db.execute(text("""
         SELECT uf.id, uf.fighter_a_id, uf.fighter_b_id, uf.weight_class,
-               up.win_prob_a, up.features_json
+               up.win_prob_a, up.features_json, up.explanation_json, up.explanation_status
         FROM upcoming_fights uf
         LEFT JOIN upcoming_predictions up ON up.fight_id = uf.id
         WHERE uf.id = :fight_id
@@ -248,20 +219,9 @@ def get_upcoming_fight_breakdown(fight_id: str, request: Request, db: Session = 
     if row is None:
         raise HTTPException(status_code=404, detail=f"Upcoming fight '{fight_id}' not found")
 
-    explanation, explanation_note = _explanation(request.app.state.models, row)
-
-    style, style_note = None, None
-    try:
-        profile = style_profile(db.connection(), row["weight_class"],
-                                (row["fighter_a_id"], row["fighter_b_id"]))
-    except Exception:  # descriptive extra; never take the page down with it
-        logger.exception("breakdown: style profile failed for fight %s", fight_id)
-        profile = None
-        style_note = "The style comparison is unavailable right now."
-    if profile is not None:
-        style = StyleProfile(**profile)
-    elif style_note is None:
-        style_note = "Too few active fighters at this weight to rank."
-
-    return UpcomingFightBreakdown(style=style, style_note=style_note,
-                                  explanation=explanation, explanation_note=explanation_note)
+    return build_breakdown(
+        db.connection(), weight_class=row["weight_class"],
+        fighter_ids=(row["fighter_a_id"], row["fighter_b_id"]), as_of=None,
+        pred=dict(row) if row["win_prob_a"] is not None else None,
+        fight_ref=f"upcoming fight {fight_id}",
+    )

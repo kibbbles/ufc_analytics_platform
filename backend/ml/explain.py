@@ -113,3 +113,16 @@ def explain(store: Any, feat: dict, sel: dict) -> dict | None:
         })
     items.sort(key=lambda i: -abs(i["value"]))
     return {"items": items, "total": float(contrib.sum())}
+
+
+def stored_explanation(store: Any, feat: dict, sel: dict) -> tuple[dict | None, str]:
+    """(explanation_json, explanation_status) to store with a prediction.
+
+    Called by whatever writes the prediction, with the same store and selection
+    that produced it, so the stored reasons belong to that prediction's model
+    even after the next retrain. See db/migrations/015_prediction_explanations.sql.
+    """
+    result = explain(store, feat, sel)
+    if result is None:
+        return None, "nonlinear_model"
+    return {"model": getattr(store, "fingerprint", "unknown"), **result}, "exact"

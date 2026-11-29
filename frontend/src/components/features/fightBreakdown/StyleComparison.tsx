@@ -1,10 +1,14 @@
 import type { StyleAxis, StyleProfile } from '@t/api'
+import { surname } from '@utils/fightSides'
+import { formatDate } from '@utils/format'
 
 interface Props {
   profile: StyleProfile | null
   note: string | null
   nameA: string
   nameB: string
+  /** Bout date of a past fight (null if unknown). The percentiles count only fights before it. */
+  asOf?: string | null
 }
 
 const SIZE = { w: 420, h: 340, cx: 210, cy: 170, r: 108 }
@@ -85,9 +89,9 @@ function cell(value: string | null, pct: number | null) {
   )
 }
 
-export default function StyleComparison({ profile, note, nameA, nameB }: Props) {
-  const lastA = nameA.split(' ').pop() ?? nameA
-  const lastB = nameB.split(' ').pop() ?? nameB
+export default function StyleComparison({ profile, note, nameA, nameB, asOf }: Props) {
+  const lastA = surname(nameA)
+  const lastB = surname(nameB)
   // With neither fighter ranked, an empty chart and a column of N/As say nothing the notes don't.
   const anyRanked = profile != null && (profile.note_a == null || profile.note_b == null)
 
@@ -99,9 +103,21 @@ export default function StyleComparison({ profile, note, nameA, nameB }: Props) 
         </h2>
         {profile ? (
           <p className="mt-1 text-[13px] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-            Percentile among {profile.population} active {profile.weight_class.toLowerCase()}{' '}
-            fighters ({profile.min_fights}+ UFC fights at the weight, fought in the last{' '}
-            {profile.active_years} years). This is how they fight, not what the model weighed.
+            {asOf !== undefined ? (
+              <>
+                Going into this bout{asOf ? ` on ${formatDate(asOf)}` : ''}: percentile among{' '}
+                {profile.population} active {profile.weight_class.toLowerCase()} fighters (
+                {profile.min_fights}+ UFC fights at the weight, fought in the {profile.active_years}{' '}
+                years before). Counts only fights before the bout. This is how they fought, not what
+                the model weighed.
+              </>
+            ) : (
+              <>
+                Percentile among {profile.population} active {profile.weight_class.toLowerCase()}{' '}
+                fighters ({profile.min_fights}+ UFC fights at the weight, fought in the last{' '}
+                {profile.active_years} years). This is how they fight, not what the model weighed.
+              </>
+            )}
           </p>
         ) : (
           <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">

@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import type { ModelExplanation } from '@t/api'
+import { surname } from '@utils/fightSides'
 
 interface Props {
   explanation: ModelExplanation | null
   note: string | null
   nameA: string
   nameB: string
+  /** The bout is over: headings say what the model leaned, not leans. */
+  past?: boolean
 }
 
 interface Row {
@@ -17,6 +20,8 @@ interface Row {
 
 /** Smaller than this rounds to 0.00 and favors nobody. */
 const ZERO = 0.0005
+/** Room past the longest bar for its number: the 6px gap plus "0.00" in text-xs mono. */
+const LABEL_ROOM = 40
 
 function groupRows(e: ModelExplanation): Row[] {
   const groups = new Map<string, { value: number; n: number }>()
@@ -36,7 +41,9 @@ function groupRows(e: ModelExplanation): Row[] {
 
 function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string; lastB: string }) {
   const towardA = row.value > 0
-  const width = `${((Math.abs(row.value) / max) * 50).toFixed(2)}%`
+  // The longest bar ends LABEL_ROOM short of the edge, so its number always
+  // fits beside it, whatever the screen width.
+  const width = `calc((50% - ${LABEL_ROOM}px) * ${(Math.abs(row.value) / max).toFixed(4)})`
   const shown = Math.abs(row.value) < ZERO ? '0' : Math.abs(row.value).toFixed(2)
   return (
     <div
@@ -75,16 +82,16 @@ function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string;
   )
 }
 
-export default function ModelReasons({ explanation: e, note, nameA, nameB }: Props) {
+export default function ModelReasons({ explanation: e, note, nameA, nameB, past = false }: Props) {
   const [showAll, setShowAll] = useState(false)
-  const lastA = nameA.split(' ').pop() ?? nameA
-  const lastB = nameB.split(' ').pop() ?? nameB
+  const lastA = surname(nameA)
+  const lastB = surname(nameB)
 
   if (!e) {
     return (
       <section className="flex min-w-0 flex-col gap-2 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-light)] px-4 py-5 dark:border-[var(--color-border)] dark:bg-[var(--color-surface)] sm:px-5">
         <h2 className="text-[17px] font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
-          Why the model leans the way it does
+          {past ? 'Why the model leaned the way it did' : 'Why the model leans the way it does'}
         </h2>
         <p className="text-[13px] text-[var(--color-text-muted)]">
           {note ?? 'No breakdown for this bout.'}
@@ -109,14 +116,14 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB }: Pro
   const rows: Row[] = showAll
     ? e.items.map(i => ({ key: i.feature, label: i.label, sub: i.group, value: i.value }))
     : groups
-  // Longest bar fills 80% of its half, leaving room for the number beside it.
-  const max = Math.max(...rows.map(r => Math.abs(r.value)), ZERO) / 0.8
+  // The longest bar fills its half up to LABEL_ROOM (see Bar).
+  const max = Math.max(...rows.map(r => Math.abs(r.value)), ZERO)
 
   return (
     <section className="flex min-w-0 flex-col gap-4 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-light)] px-4 py-5 dark:border-[var(--color-border)] dark:bg-[var(--color-surface)] sm:px-5">
       <div>
         <h2 className="text-[17px] font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
-          Why the model leans {leader}
+          Why the model {past ? 'leaned' : 'leans'} {leader}
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
           {forLeader.length} inputs favor {leader} and {forOther.length} favor {other}. By weight{' '}
