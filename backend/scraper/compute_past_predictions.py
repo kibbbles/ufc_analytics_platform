@@ -17,7 +17,6 @@ import string
 import argparse
 import logging
 from pathlib import Path
-from datetime import date
 
 backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, backend_dir)
@@ -26,6 +25,7 @@ import pandas as pd
 from sqlalchemy import text
 
 from db.database import engine
+from ml.explain import stored_explanation
 from ml.loader import ModelStore
 from ml.predictor import predict
 from features.pipeline import PIPELINE_VERSION
@@ -195,6 +195,7 @@ def run(date_from: str = "2022-01-01") -> None:
 
         try:
             result = predict(store, feat, sel=sel)
+            explanation, explanation_status = stored_explanation(store, feat, sel)
         except Exception as exc:
             logger.warning("predict() failed for fight %s: %s", fight_id, exc)
             skipped += 1
@@ -264,6 +265,8 @@ def run(date_from: str = "2022-01-01") -> None:
             "prediction_source":   "backfill",
             "pipeline_version":    PIPELINE_VERSION,
             "features_json":       json.dumps(feat, default=lambda x: x.item() if hasattr(x, 'item') else None),
+            "explanation_json":    json.dumps(explanation) if explanation else None,
+            "explanation_status":  explanation_status,
         })
 
         if i % 50 == 0:
@@ -282,7 +285,8 @@ def run(date_from: str = "2022-01-01") -> None:
             predicted_winner_id, predicted_method,
             actual_winner_id, actual_method,
             is_correct, confidence, is_upset,
-            prediction_source, pipeline_version, features_json
+            prediction_source, pipeline_version, features_json,
+            explanation_json, explanation_status
         ) VALUES (
             :id, :fight_id, :event_id, :event_name, :event_date,
             :fighter_a_id, :fighter_b_id, :fighter_a_name, :fighter_b_name,
@@ -292,7 +296,8 @@ def run(date_from: str = "2022-01-01") -> None:
             :predicted_winner_id, :predicted_method,
             :actual_winner_id, :actual_method,
             :is_correct, :confidence, :is_upset,
-            :prediction_source, :pipeline_version, :features_json
+            :prediction_source, :pipeline_version, :features_json,
+            :explanation_json, :explanation_status
         )
         ON CONFLICT (fight_id, prediction_source) DO UPDATE SET
             event_id            = EXCLUDED.event_id,
@@ -318,6 +323,9 @@ def run(date_from: str = "2022-01-01") -> None:
             is_upset            = EXCLUDED.is_upset,
             pipeline_version    = EXCLUDED.pipeline_version,
             features_json       = EXCLUDED.features_json,
+            -- A recomputed probability gets the recomputing model's reasons.
+            explanation_json    = EXCLUDED.explanation_json,
+            explanation_status  = EXCLUDED.explanation_status,
             computed_at         = now()
     """)
 

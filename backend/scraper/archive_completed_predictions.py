@@ -18,7 +18,6 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import math
 import random
 import string
 import sys
@@ -128,6 +127,8 @@ def run(dry_run: bool = False) -> None:
                 up.method_dec        AS pred_method_dec,
                 up.model_version,
                 up.features_json,
+                up.explanation_json,
+                up.explanation_status,
                 up.pipeline_version,
                 up.predicted_at      AS pre_fight_predicted_at,
                 fd.id                AS fight_id,
@@ -260,6 +261,9 @@ def run(dry_run: bool = False) -> None:
             "pipeline_version":      r["pipeline_version"],
             "pre_fight_predicted_at": r["pre_fight_predicted_at"],
             "features_json":         json.dumps(r["features_json"]) if r["features_json"] is not None else None,
+            # The reasons travel with the prediction they explain.
+            "explanation_json":      json.dumps(r["explanation_json"]) if r["explanation_json"] is not None else None,
+            "explanation_status":    r["explanation_status"],
             "odds_a":                r.get("odds_a"),
             "odds_b":                r.get("odds_b"),
             "implied_prob_a":        r.get("implied_prob_a"),
@@ -297,6 +301,7 @@ def run(dry_run: bool = False) -> None:
                     actual_winner_id, actual_method,
                     is_correct, confidence, is_upset,
                     prediction_source, pipeline_version, pre_fight_predicted_at, features_json,
+                    explanation_json, explanation_status,
                     odds_a, odds_b, implied_prob_a, implied_prob_b,
                     odds_scraped_at, section_start_at, prediction_after_start, odds_after_start
                 ) VALUES (
@@ -309,6 +314,7 @@ def run(dry_run: bool = False) -> None:
                     :actual_winner_id, :actual_method,
                     :is_correct, :confidence, :is_upset,
                     :prediction_source, :pipeline_version, :pre_fight_predicted_at, :features_json,
+                    :explanation_json, :explanation_status,
                     :odds_a, :odds_b, :implied_prob_a, :implied_prob_b,
                     :odds_scraped_at, :section_start_at, :prediction_after_start, :odds_after_start
                 )
