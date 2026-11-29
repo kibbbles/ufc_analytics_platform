@@ -12,7 +12,7 @@ interface Props {
 export default function RecentFightMini({ fights, viewingFighterId }: Props) {
   return (
     <div className="space-y-2">
-      {fights.map((f) => {
+      {fights.map(f => {
         // The opponent is found by id and named by the name joined to that id,
         // never by splitting the bout string by position.
         const opponent = opponentOf(f, viewingFighterId)
@@ -28,8 +28,8 @@ export default function RecentFightMini({ fights, viewingFighterId }: Props) {
                 isWin
                   ? 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
                   : isLoss
-                  ? 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
-                  : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'
+                    ? 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+                    : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'
               }`}
             >
               {isWin ? 'W' : isLoss ? 'L' : EMPTY}
@@ -37,12 +37,15 @@ export default function RecentFightMini({ fights, viewingFighterId }: Props) {
             {opponentId ? (
               <Link
                 to={`/fighters/${opponentId}`}
-                className="font-medium hover:text-[var(--color-primary)] transition-colors"
+                title={opponent?.name}
+                className="min-w-0 truncate font-medium hover:text-[var(--color-primary)] transition-colors"
               >
                 {opponentLastName}
               </Link>
             ) : (
-              <span className="font-medium text-[var(--color-text-muted)]">{opponentLastName}</span>
+              <span className="min-w-0 truncate font-medium text-[var(--color-text-muted)]">
+                {opponentLastName}
+              </span>
             )}
           </div>
         )
