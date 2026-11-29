@@ -61,3 +61,49 @@ class UpcomingEventListResponse(BaseModel):
     model_config = ConfigDict(from_attributes=False)
 
     data: list[UpcomingEventResponse]
+
+
+# -- Fight detail breakdown (GET /upcoming/fights/{id}/breakdown) -------------
+
+class StyleAxis(BaseModel):
+    key:     str
+    label:   str
+    unit:    str
+    value_a: Optional[str] = None   # display value; None when not rankable
+    pct_a:   Optional[int] = None   # percentile 0-100 within the weight class
+    value_b: Optional[str] = None
+    pct_b:   Optional[int] = None
+
+
+class StyleProfile(BaseModel):
+    """Descriptive style percentiles. Not the model's inputs."""
+    weight_class:       str
+    population:         int   # active fighters ranked at this weight
+    min_fights:         int
+    active_years:       int
+    fights_at_weight_a: int
+    fights_at_weight_b: int
+    note_a:             Optional[str] = None  # why fighter A is not ranked, if not
+    note_b:             Optional[str] = None
+    axes:               list[StyleAxis]
+
+
+class ModelContribution(BaseModel):
+    feature: str
+    label:   str
+    group:   str
+    value:   float   # log-odds toward fighter A (negative favors B)
+    imputed: bool    # input was missing and filled; contributes 0
+
+
+class ModelExplanation(BaseModel):
+    items:      list[ModelContribution]
+    total:      float   # sum of the items, in log-odds toward fighter A
+    win_prob_a: float   # the published prediction the items explain
+
+
+class UpcomingFightBreakdown(BaseModel):
+    style:             Optional[StyleProfile] = None
+    style_note:        Optional[str] = None
+    explanation:       Optional[ModelExplanation] = None
+    explanation_note:  Optional[str] = None
