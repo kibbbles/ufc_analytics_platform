@@ -255,64 +255,6 @@ export default function PastPredictionFightPage() {
             </Card>
           )}
 
-          {/* Striking */}
-          {(fighterA || fighterB) && (
-            <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Striking</span>}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    <th className="pb-2 text-left font-medium">{nameA}</th>
-                    <th className="pb-2 text-center font-medium"></th>
-                    <th className="pb-2 text-right font-medium">{nameB}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    { label: 'SLpM',      valA: fighterA?.slpm?.toFixed(2) ?? '—', valB: fighterB?.slpm?.toFixed(2) ?? '—' },
-                    { label: 'Str. Acc.', valA: fighterA?.str_acc ?? '—',           valB: fighterB?.str_acc ?? '—' },
-                    { label: 'SApM',      valA: fighterA?.sapm?.toFixed(2) ?? '—', valB: fighterB?.sapm?.toFixed(2) ?? '—' },
-                    { label: 'Str. Def.', valA: fighterA?.str_def ?? '—',           valB: fighterB?.str_def ?? '—' },
-                  ].map(({ label, valA, valB }) => (
-                    <tr key={label} className="border-t border-[var(--color-border)]">
-                      <td className="py-2 font-mono tabular-nums">{valA}</td>
-                      <td className="py-2 text-center text-xs text-[var(--color-text-muted)]">{label}</td>
-                      <td className="py-2 text-right font-mono tabular-nums">{valB}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
-
-          {/* Grappling */}
-          {(fighterA || fighterB) && (
-            <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Grappling</span>}>
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
-                    <th className="pb-2 text-left font-medium">{nameA}</th>
-                    <th className="pb-2 text-center font-medium"></th>
-                    <th className="pb-2 text-right font-medium">{nameB}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    { label: 'TD Avg.',   valA: fighterA?.td_avg?.toFixed(2) ?? '—',  valB: fighterB?.td_avg?.toFixed(2) ?? '—' },
-                    { label: 'TD Acc.',   valA: fighterA?.td_acc ?? '—',               valB: fighterB?.td_acc ?? '—' },
-                    { label: 'TD Def.',   valA: fighterA?.td_def ?? '—',               valB: fighterB?.td_def ?? '—' },
-                    { label: 'Sub. Avg.', valA: fighterA?.sub_avg?.toFixed(2) ?? '—', valB: fighterB?.sub_avg?.toFixed(2) ?? '—' },
-                  ].map(({ label, valA, valB }) => (
-                    <tr key={label} className="border-t border-[var(--color-border)]">
-                      <td className="py-2 font-mono tabular-nums">{valA}</td>
-                      <td className="py-2 text-center text-xs text-[var(--color-text-muted)]">{label}</td>
-                      <td className="py-2 text-right font-mono tabular-nums">{valB}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
-
           {/* Recent fights */}
           {(faId || fbId) && (
             <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Recent Fights</span>}>
