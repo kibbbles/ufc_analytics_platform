@@ -105,9 +105,7 @@ GET  /api/v1/events/{id}                            event + fight card
 POST /api/v1/predictions/fight-outcome              win probability (best-of-3 selection: LR, RF, XGBoost)
 GET  /api/v1/analytics/style-evolution              finish rates + output metrics by year (?weight_class=)
 GET  /api/v1/analytics/fighter-endurance/{id}       round-by-round performance profile
-GET  /api/v1/analytics/betting-insights             model vs Vegas ROI summary + strategy leaderboard
-GET  /api/v1/analytics/betting-insights/fights      fight-level model vs Vegas breakdown
-GET  /api/v1/analytics/betting-roi                  aggregated ROI by strategy and conviction bucket
+GET  /api/v1/analytics/betting-insights/picks       settled live picks with odds; the page computes strategies from them
 GET  /api/v1/upcoming/events                        list upcoming events (ordered by date ASC)
 GET  /api/v1/upcoming/events/{id}                   event card + fight list + pre-computed predictions
 GET  /api/v1/upcoming/fights/{id}                   single fight prediction + full feature differentials

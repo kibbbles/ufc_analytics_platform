@@ -28,9 +28,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 
-from analytics import style_profile
+from analytics import betting_picks, style_profile
 from api.routers.health import router as health_router
 from api.v1.router import v1_router
 from core.config import settings
@@ -67,9 +68,13 @@ async def lifespan(app: FastAPI):
         logger.warning("ML models not found (%s) — predictions will return 503", exc)
         app.state.models = ModelStore.empty()
 
-    # Build the fight-detail style percentiles in the background, so the first
-    # visitor does not wait the few seconds they take.
-    threading.Thread(target=style_profile.warm, daemon=True).start()
+    # Build the style percentiles, then the betting picks that rank fighters
+    # with them, in the background, so the first visitor does not wait for them.
+    def warm_caches() -> None:
+        style_profile.warm()
+        betting_picks.warm()
+
+    threading.Thread(target=warm_caches, daemon=True).start()
 
     yield
     # ── Shutdown ───────────────────────────────────────────────────────────────
@@ -99,10 +104,14 @@ app = FastAPI(
 # handle incoming requests)
 #
 #   Execution order for a request:
-#     CORS → RequestID → Timing → route handler
+#     CORS → RequestID → Timing → GZip → route handler
 #   Execution order for a response:
-#     route handler → Timing → RequestID → CORS
+#     route handler → GZip → Timing → RequestID → CORS
 # ---------------------------------------------------------------------------
+
+# GZip - innermost; compresses responses over 1 KB for clients that accept it
+# (the betting picks list is ~230 KB of JSON, ~40 KB compressed)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Timing — added first so it runs innermost (after RequestID has set the ID)
 app.add_middleware(TimingMiddleware)
