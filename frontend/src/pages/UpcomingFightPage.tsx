@@ -8,6 +8,7 @@ import TaleOfTape from '@components/features/TaleOfTape'
 import RecentFightMini from '@components/features/RecentFightMini'
 import StyleComparison from '@components/features/fightBreakdown/StyleComparison'
 import ModelReasons from '@components/features/fightBreakdown/ModelReasons'
+import OddsCalculator from '@components/features/OddsCalculator'
 import { EMPTY } from '@utils/format'
 
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
@@ -85,6 +86,17 @@ export default function UpcomingFightPage() {
         <div className="rounded-lg border border-[var(--color-error)]/30 bg-[var(--color-error)]/10 p-6 text-center text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">
           {error}
         </div>
+      )}
+
+      {fight && (
+        <OddsCalculator
+          nameA={nameA}
+          nameB={nameB}
+          modelProbA={fight.prediction?.win_prob_a ?? null}
+          modelProbB={fight.prediction?.win_prob_b ?? null}
+          initialOddsA={fight.odds_a}
+          initialOddsB={fight.odds_b}
+        />
       )}
 
       {fight && !loading && (
