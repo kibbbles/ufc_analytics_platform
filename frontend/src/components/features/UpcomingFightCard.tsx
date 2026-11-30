@@ -64,23 +64,23 @@ export default function UpcomingFightCard({ fight }: Props) {
         className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} after:absolute after:inset-0 after:content-[''] sm:flex sm:items-baseline sm:justify-between sm:gap-4`}
       >
         <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
-          <span className={`truncate text-[15px] sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
+          <span className={`truncate text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
             {fighter_a_name ?? EMPTY}
           </span>
           <span className="flex items-baseline gap-2">
-            <span className={`font-mono text-[15px] tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
+            <span className={`font-mono text-md tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probA)}
             </span>
             {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>}
           </span>
         </span>
         <span className="flex min-w-0 flex-col items-end gap-0.5 text-right sm:flex-row-reverse sm:items-baseline sm:gap-3">
-          <span className={`truncate text-[15px] sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
+          <span className={`truncate text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
             {fighter_b_name ?? EMPTY}
           </span>
           <span className="flex items-baseline gap-2">
             {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_b)}</span>}
-            <span className={`font-mono text-[15px] tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
+            <span className={`font-mono text-md tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probB)}
             </span>
           </span>

@@ -117,7 +117,7 @@ export default function FightDetailModal({ fight, onClose }: Props) {
               <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
                 {weight_class && <span>{weight_class}</span>}
                 {is_title_fight && (
-                  <span className="rounded-sm bg-[var(--color-primary)] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
+                  <span className="type-badge rounded-sm bg-[var(--color-primary)] px-1.5 py-0.5 text-white">
                     Title
                   </span>
                 )}
@@ -186,7 +186,7 @@ export default function FightDetailModal({ fight, onClose }: Props) {
             <div className="grid grid-cols-2 gap-4">
               {/* Fighter A advantages */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                <h3 className="type-label mb-2 text-[var(--color-text-muted)]">
                   Favors {fighter_a_name?.split(' ').pop() ?? 'A'}
                 </h3>
                 {favA.slice(0, 7).map(({ label, display }) => (
@@ -204,7 +204,7 @@ export default function FightDetailModal({ fight, onClose }: Props) {
 
               {/* Fighter B advantages */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                <h3 className="type-label mb-2 text-[var(--color-text-muted)]">
                   Favors {fighter_b_name?.split(' ').pop() ?? 'B'}
                 </h3>
                 {favB.slice(0, 7).map(({ label, display }) => (

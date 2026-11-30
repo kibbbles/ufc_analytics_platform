@@ -175,7 +175,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
 
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 shrink-0 border-b border-[var(--color-border-light)] dark:border-[var(--color-border)]">
-          <h2 className="font-bold text-base">{title}</h2>
+          <h2 className="type-section-title">{title}</h2>
           <button
             onClick={onClose}
             className="rounded-md p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)]"
@@ -199,7 +199,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {section && (section.brier_score != null || section.roc_auc != null) && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3 py-2.5">
-                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Brier Score
                     </p>
                     <p className="font-mono text-lg font-bold tabular-nums mt-0.5">
@@ -212,7 +212,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                     </p>
                   </div>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3 py-2.5">
-                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       ROC-AUC
                     </p>
                     <p className="font-mono text-lg font-bold tabular-nums mt-0.5">
@@ -231,7 +231,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               ) && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3 py-2.5">
-                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Avg conviction · correct
                     </p>
                     <p className="font-mono text-lg font-bold tabular-nums text-[var(--color-success-light)] dark:text-[var(--color-success)] mt-0.5">
@@ -239,7 +239,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                     </p>
                   </div>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3 py-2.5">
-                    <p className="text-xs uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Avg conviction · wrong
                     </p>
                     <p className="font-mono text-lg font-bold tabular-nums text-[var(--color-primary)] mt-0.5">
@@ -252,7 +252,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {/* Confidence buckets */}
               {section && section.conf_buckets.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
+                  <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
                     By Conviction
                   </h3>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] overflow-hidden">
@@ -286,7 +286,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {/* Weight class breakdown */}
               {section && section.weight_classes.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
+                  <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
                     By weight class
                   </h3>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] overflow-hidden">
@@ -320,7 +320,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                 const v = stats.vegas_pre_fight as VegasComparison
                 return (
                   <div className="space-y-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Model vs Vegas ({v.sample_size} fights)
                     </h3>
                     <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] overflow-hidden">
@@ -393,7 +393,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                 const v = stats.vegas_backtest as VegasComparison
                 return (
                   <div className="space-y-3">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                    <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Model vs Vegas ({v.sample_size} fights)
                     </h3>
 
@@ -473,7 +473,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {/* Calibration — are the displayed live probabilities honest? */}
               {mode === 'pre_fight' && stats?.calibration_pre_fight && stats.calibration_pre_fight.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                  <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                     Calibration — is the displayed probability honest?
                   </h3>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] overflow-hidden">
@@ -510,7 +510,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {/* Recent fights */}
               {fights.length > 0 && (
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
+                  <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] mb-2">
                     Recent fights
                   </h3>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3">
@@ -530,7 +530,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {/* No look-ahead explanation — pre_fight modal only */}
               {mode === 'pre_fight' && (
                 <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] px-3 py-3 space-y-2">
-                  <p className="text-xs uppercase tracking-wide font-semibold text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+                  <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                     About these predictions
                   </p>
                   <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">

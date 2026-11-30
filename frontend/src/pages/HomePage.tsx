@@ -117,7 +117,7 @@ function ModelScorecard() {
     <section>
       {/* Header */}
       <div className="flex items-baseline justify-between mb-3">
-        <h2 className="text-xl font-bold">Model Scorecard</h2>
+        <h2 className="type-section-title">Model Scorecard</h2>
         <span className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
           {dateLabel}
         </span>
@@ -297,7 +297,7 @@ export default function HomePage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-3xl font-bold">UFC Analytics</h1>
+        <h1 className="type-page-title">UFC Analytics</h1>
         <p className="mt-2 text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           ML-powered fight predictions and historical analysis
         </p>

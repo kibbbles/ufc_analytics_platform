@@ -36,14 +36,14 @@ export default function BettingFightCard({ f, mode }: { f: BettingFightRow; mode
       </p>
 
       {/* Meta */}
-      <p className="mt-0.5 text-xs uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+      <p className="type-label mt-0.5 font-normal text-[var(--color-text-muted)]">
         {[f.event_name, formatEventDate(f.event_date), f.weight_class, f.is_title ? 'Title fight' : null]
           .filter(Boolean).join(' · ') || EMPTY}
       </p>
 
       {/* Model row */}
       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>MODEL</span>
+        <span className="type-label text-[var(--color-text-muted)]">MODEL</span>
         <span className="font-mono">
           {f.fighter_a_name} {Math.round(f.win_prob_a * 100)}% / {f.fighter_b_name} {Math.round(f.win_prob_b * 100)}%
         </span>

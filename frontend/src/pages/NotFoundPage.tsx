@@ -4,7 +4,7 @@ export default function NotFoundPage() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center">
       <p className="text-6xl font-bold text-[var(--color-primary)]">404</p>
-      <h1 className="text-2xl font-semibold">Page not found</h1>
+      <h1 className="type-page-title">Page not found</h1>
       <p className="text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
         That route doesn't exist.
       </p>

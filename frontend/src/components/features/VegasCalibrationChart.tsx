@@ -47,14 +47,14 @@ export function VegasCalibrationChart({ data }: Props) {
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
           <XAxis
             dataKey="bucket"
-            tick={{ fill: 'var(--color-chart-axis)', fontSize: 12 }}
+            tick={{ fill: 'var(--color-chart-axis)', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
             domain={[40, 100]}
             tickFormatter={(v) => `${v}%`}
-            tick={{ fill: 'var(--color-chart-axis)', fontSize: 12 }}
+            tick={{ fill: 'var(--color-chart-axis)', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             width={44}

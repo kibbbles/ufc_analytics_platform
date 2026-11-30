@@ -32,7 +32,7 @@ export default function FightersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Fighter Lookup</h1>
+      <h1 className="type-page-title">Fighter Lookup</h1>
       <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
         Search {totalLabel} UFC fighters by name.
       </p>

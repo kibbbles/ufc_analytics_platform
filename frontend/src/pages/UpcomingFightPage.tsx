@@ -12,15 +12,15 @@ import OddsCalculator from '@components/features/OddsCalculator'
 import { EMPTY } from '@utils/format'
 
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-const SECTION_LABEL = 'text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]'
+const SECTION_LABEL = 'type-label text-[var(--color-text-muted)]'
 
 function FighterName({ id, name }: { id: string | null; name: string }) {
   if (!id)
-    return <span className={`text-2xl font-bold sm:text-[28px] ${PRIMARY_TEXT}`}>{name}</span>
+    return <span className={`type-page-title ${PRIMARY_TEXT}`}>{name}</span>
   return (
     <Link
       to={`/fighters/${id}`}
-      className={`text-2xl font-bold transition-colors hover:text-[var(--color-primary)] active:text-[var(--color-primary)] sm:text-[28px] ${PRIMARY_TEXT}`}
+      className={`type-page-title transition-colors hover:text-[var(--color-primary)] active:text-[var(--color-primary)] ${PRIMARY_TEXT}`}
     >
       {name}
     </Link>

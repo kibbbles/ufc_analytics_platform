@@ -20,14 +20,14 @@ export default function UpsetFightCard({ f }: { f: UpsetFightCardData }) {
       </p>
 
       {/* Meta */}
-      <p className="mt-0.5 text-xs uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+      <p className="type-label mt-0.5 font-normal text-[var(--color-text-muted)]">
         {[f.event_name ?? f.event_id, formatEventDate(f.event_date), f.weight_class]
           .filter(Boolean).join(' · ') || EMPTY}
       </p>
 
       {/* Model row */}
       <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>MODEL</span>
+        <span className="type-label text-[var(--color-text-muted)]">MODEL</span>
         <span className="rounded px-1.5 py-0.5 text-xs font-semibold bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]">
           ✗ {f.model_pick_name ?? EMPTY}
         </span>

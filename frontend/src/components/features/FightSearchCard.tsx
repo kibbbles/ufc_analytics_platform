@@ -34,12 +34,12 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
           </p>
         </div>
         {fight.is_title_fight && !fight.is_interim_title && (
-          <span className="shrink-0 text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[var(--color-warning)]/20 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]">
+          <span className="type-badge shrink-0 px-1.5 py-0.5 rounded bg-[var(--color-warning)]/20 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]">
             Title
           </span>
         )}
         {fight.is_interim_title && (
-          <span className="shrink-0 text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded bg-[var(--color-warning)]/20 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]">
+          <span className="type-badge shrink-0 px-1.5 py-0.5 rounded bg-[var(--color-warning)]/20 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]">
             Interim
           </span>
         )}
@@ -68,7 +68,7 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
 
       {/* Model row */}
       <div className="flex items-center gap-2 pt-0.5 lg:justify-center">
-        <span className="text-xs uppercase tracking-wide font-semibold text-[var(--color-text-muted)]">
+        <span className="type-label text-[var(--color-text-muted)]">
           Model
         </span>
         {hasPred ? (

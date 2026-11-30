@@ -68,7 +68,7 @@ export default function StyleEvolutionPage() {
 
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold">How the UFC Has Changed</h1>
+        <h1 className="type-page-title">How the UFC Has Changed</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           Finish rates, fighter outputs, and athletic profiles over time
         </p>
@@ -102,7 +102,7 @@ export default function StyleEvolutionPage() {
           <section className="space-y-4">
             <div className="flex items-start justify-between gap-4 flex-wrap">
               <div>
-                <h2 className="text-lg font-semibold">How fights end</h2>
+                <h2 className="type-section-title">How fights end</h2>
                 {lede && (
                   <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                     {lede}
@@ -155,7 +155,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 2: When finishes happen ──────────────────────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">When finishes happen</h2>
+              <h2 className="type-section-title">When finishes happen</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 Of finishes that do occur, Round 1 has historically produced the most stoppages.
                 Dashed bars indicate the current partial year.
@@ -172,7 +172,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 3: How fighters fight ────────────────────────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">How fighters fight</h2>
+              <h2 className="type-section-title">How fighters fight</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 Average outputs per fighter per fight since 2015 — striking volume, takedown
                 aggression, and control time. Faded bars indicate the current partial year.
@@ -191,7 +191,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 4: Finish rate by weight class (heatmap) ──────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">Finish rate by weight class</h2>
+              <h2 className="type-section-title">Finish rate by weight class</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 Heavier weight classes consistently finish more fights. Lighter women's
                 divisions — added later — tend to go to the judges more often. Color intensity
@@ -212,7 +212,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 5: Athlete body sizes ─────────────────────────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">Athlete body sizes by weight class</h2>
+              <h2 className="type-section-title">Athlete body sizes by weight class</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 {weightClass
                   ? `Average height and reach for ${weightClass} fighters over time (minimum 5 fighters per year). Select a different weight class above to compare.`
@@ -230,7 +230,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 6: Fighter age by weight class ────────────────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">Fighter age by weight class</h2>
+              <h2 className="type-section-title">Fighter age by weight class</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 {weightClass
                   ? `Average age of ${weightClass} fighters at fight time over the years. Shows whether the division is getting younger or older.`
@@ -248,7 +248,7 @@ export default function StyleEvolutionPage() {
           {/* ── Section 7: Fighting style by weight class ─────────────────── */}
           <section className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold">Fighting style by weight class</h2>
+              <h2 className="type-section-title">Fighting style by weight class</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 {weightClass
                   ? `How ${weightClass} fighters' striking and grappling output has evolved since 2015. SLpM and Str. Acc. reflect striking; TD per fight, TD Acc., and control time reflect grappling.`

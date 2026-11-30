@@ -50,7 +50,7 @@ function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string;
       className="grid grid-cols-1 gap-1 sm:grid-cols-[170px_minmax(0,1fr)] sm:items-center sm:gap-3"
       title={`${row.label}: ${Math.abs(row.value).toFixed(3)} toward ${towardA ? lastA : lastB}`}
     >
-      <span className="text-[13px] leading-tight text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+      <span className="text-xs leading-tight text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
         {row.label}{' '}
         <span className="text-xs text-[var(--color-text-muted)] sm:block">{row.sub}</span>
       </span>
@@ -90,10 +90,10 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB, past 
   if (!e) {
     return (
       <section className="flex min-w-0 flex-col gap-2 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-light)] px-4 py-5 dark:border-[var(--color-border)] dark:bg-[var(--color-surface)] sm:px-5">
-        <h2 className="text-[17px] font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+        <h2 className="type-section-title text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
           {past ? 'Why the model leaned the way it did' : 'Why the model leans the way it does'}
         </h2>
-        <p className="text-[13px] text-[var(--color-text-muted)]">
+        <p className="text-xs text-[var(--color-text-muted)]">
           {note ?? 'No breakdown for this bout.'}
         </p>
       </section>
@@ -122,7 +122,7 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB, past 
   return (
     <section className="flex min-w-0 flex-col gap-4 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-light)] px-4 py-5 dark:border-[var(--color-border)] dark:bg-[var(--color-surface)] sm:px-5">
       <div>
-        <h2 className="text-[17px] font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+        <h2 className="type-section-title text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
           Why the model {past ? 'leaned' : 'leans'} {leader}
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
@@ -165,7 +165,7 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB, past 
         ))}
       </div>
 
-      <p className="border-t border-[var(--color-border-light)] pt-3 text-[13px] text-[var(--color-text-primary-light)] dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)]">
+      <p className="border-t border-[var(--color-border-light)] pt-3 text-xs text-[var(--color-text-primary-light)] dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)]">
         <span className="font-semibold">Sum</span>{' '}
         <span className="font-mono tabular-nums">{Math.abs(e.total).toFixed(2)}</span> toward{' '}
         {leader}, published as a{' '}
@@ -176,7 +176,7 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB, past 
         type="button"
         onClick={() => setShowAll(s => !s)}
         aria-pressed={showAll}
-        className="min-h-11 self-start rounded-md border border-[var(--color-border-light)] px-3.5 text-[13px] font-medium text-[var(--color-text-primary-light)] transition-colors hover:border-[var(--color-primary)] active:border-[var(--color-primary)] dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)]"
+        className="min-h-11 self-start rounded-md border border-[var(--color-border-light)] px-3.5 text-xs font-medium text-[var(--color-text-primary-light)] transition-colors hover:border-[var(--color-primary)] active:border-[var(--color-primary)] dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)]"
       >
         {showAll ? `Show the ${groups.length} groups` : `Show all ${e.items.length} inputs`}
       </button>

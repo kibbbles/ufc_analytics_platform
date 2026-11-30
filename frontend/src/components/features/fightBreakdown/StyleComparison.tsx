@@ -58,7 +58,7 @@ function AxisLabel({ i, n, text }: { i: number; n: number; text: string }) {
       x={x}
       y={top}
       textAnchor={anchor}
-      className="fill-[var(--color-text-secondary-light)] text-[16px] dark:fill-[var(--color-text-secondary)]"
+      className="fill-[var(--color-text-secondary-light)] text-base dark:fill-[var(--color-text-secondary)]"
     >
       {lines.map((line, k) => (
         <tspan key={line} x={x} dy={k === 0 ? 0 : lineHeight}>
@@ -98,11 +98,11 @@ export default function StyleComparison({ profile, note, nameA, nameB, asOf }: P
   return (
     <section className="flex min-w-0 flex-col gap-3 rounded-lg border border-[var(--color-border-light)] bg-[var(--color-surface-light)] px-4 py-5 dark:border-[var(--color-border)] dark:bg-[var(--color-surface)] sm:px-5">
       <div>
-        <h2 className="text-[17px] font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+        <h2 className="type-section-title text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
           Style comparison
         </h2>
         {profile ? (
-          <p className="mt-1 text-[13px] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+          <p className="mt-1 text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
             {asOf !== undefined ? (
               <>
                 Going into this bout{asOf ? ` on ${formatDate(asOf)}` : ''}: percentile among{' '}
@@ -120,7 +120,7 @@ export default function StyleComparison({ profile, note, nameA, nameB, asOf }: P
             )}
           </p>
         ) : (
-          <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
             {note ?? 'No style comparison for this bout.'}
           </p>
         )}
@@ -128,7 +128,7 @@ export default function StyleComparison({ profile, note, nameA, nameB, asOf }: P
 
       {profile && (
         <>
-          <ul className="flex flex-col gap-1 text-[13px] text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)] sm:flex-row sm:flex-wrap sm:gap-x-5">
+          <ul className="flex flex-col gap-1 text-xs text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)] sm:flex-row sm:flex-wrap sm:gap-x-5">
             <li className="flex items-center gap-2">
               <Swatch side="a" />
               {nameA}
@@ -218,7 +218,7 @@ export default function StyleComparison({ profile, note, nameA, nameB, asOf }: P
                 ))}
               </svg>
 
-              <table className="w-full border-collapse text-[13px]">
+              <table className="w-full border-collapse text-xs">
                 <thead>
                   <tr className="text-left text-[var(--color-text-muted)]">
                     <th className="py-1 font-medium">

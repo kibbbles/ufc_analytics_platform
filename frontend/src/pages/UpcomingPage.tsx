@@ -19,11 +19,11 @@ export default function UpcomingPage() {
   return (
     <div className="mx-auto max-w-[1100px]">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Upcoming Events</h1>
+        <h1 className="type-page-title">Upcoming Events</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           ML win probabilities and method predictions for every announced bout. Refreshed after the Sunday retrain and again on Friday and Saturday, then frozen once a fight starts.
         </p>
-        <p className="mt-2 text-[13px] text-[var(--color-text-muted)]">
+        <p className="mt-2 text-xs text-[var(--color-text-muted)]">
           Each bar splits a fight between its two fighters. The blue tick marks the Vegas implied chance for the left fighter, so the gap between the split and the tick is how far the model disagrees with the market.
         </p>
       </div>

@@ -83,22 +83,22 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
             {(isNext || highlighted) && (
               <span className="flex gap-2">
                 {isNext && (
-                  <span className="rounded bg-[var(--color-primary)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                  <span className="type-badge rounded bg-[var(--color-primary)] px-1.5 py-0.5 text-white">
                     Next
                   </span>
                 )}
                 {highlighted && (
-                  <span className="rounded border border-[var(--color-text-muted)] px-1.5 py-px text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+                  <span className="type-badge rounded border border-[var(--color-text-muted)] px-1.5 py-px text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
                     Numbered
                   </span>
                 )}
               </span>
             )}
-            <span className="font-semibold leading-snug text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)] sm:text-[17px]">
+            <span className="font-semibold leading-snug text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)] sm:text-lg">
               {event.event_name ?? 'Unnamed Event'}
             </span>
           </div>
-          <div className="flex min-w-0 flex-wrap justify-center gap-x-1.5 text-[13px] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+          <div className="flex min-w-0 flex-wrap justify-center gap-x-1.5 text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
             <span className="whitespace-nowrap">{formatDate(event.event_date)}</span>
             {/* Phones: "date · bouts" on one line and the location on its own line
                 below, so no line starts with a separator. sm+: one line. */}
