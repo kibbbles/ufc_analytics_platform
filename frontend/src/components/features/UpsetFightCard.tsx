@@ -20,7 +20,7 @@ export default function UpsetFightCard({ f }: { f: UpsetFightCardData }) {
       </p>
 
       {/* Meta */}
-      <p className="type-label mt-0.5 text-[var(--color-text-muted)]">
+      <p className="type-label mt-0.5 font-normal text-[var(--color-text-muted)]">
         {[f.event_name ?? f.event_id, formatEventDate(f.event_date), f.weight_class]
           .filter(Boolean).join(' · ') || EMPTY}
       </p>

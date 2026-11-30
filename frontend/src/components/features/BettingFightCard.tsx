@@ -36,7 +36,7 @@ export default function BettingFightCard({ f, mode }: { f: BettingFightRow; mode
       </p>
 
       {/* Meta */}
-      <p className="type-label mt-0.5 text-[var(--color-text-muted)]">
+      <p className="type-label mt-0.5 font-normal text-[var(--color-text-muted)]">
         {[f.event_name, formatEventDate(f.event_date), f.weight_class, f.is_title ? 'Title fight' : null]
           .filter(Boolean).join(' · ') || EMPTY}
       </p>
