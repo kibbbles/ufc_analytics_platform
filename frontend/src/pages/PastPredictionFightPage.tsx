@@ -123,11 +123,11 @@ export default function PastPredictionFightPage() {
         <div className="space-y-4">
           {/* Header: fighter names */}
           <div className="text-center">
-            <div className="flex items-center justify-center gap-3 flex-wrap">
+            <h1 className="flex flex-col items-center gap-0.5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-3">
               {faId ? (
                 <Link
                   to={`/fighters/${faId}`}
-                  className={`text-xl font-bold hover:text-[var(--color-primary)] transition-colors ${
+                  className={`type-page-title hover:text-[var(--color-primary)] transition-colors ${
                     hasPred
                       ? predAWins
                         ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
@@ -140,13 +140,13 @@ export default function PastPredictionFightPage() {
                   {nameA}
                 </Link>
               ) : (
-                <span className="text-xl font-bold">{nameA}</span>
+                <span className="type-page-title">{nameA}</span>
               )}
-              <span className="text-sm text-[var(--color-text-muted)]">vs</span>
+              <span className="text-sm font-normal text-[var(--color-text-muted)]">vs</span>
               {fbId ? (
                 <Link
                   to={`/fighters/${fbId}`}
-                  className={`text-xl font-bold hover:text-[var(--color-primary)] transition-colors ${
+                  className={`type-page-title hover:text-[var(--color-primary)] transition-colors ${
                     hasPred
                       ? !predAWins
                         ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
@@ -159,21 +159,18 @@ export default function PastPredictionFightPage() {
                   {nameB}
                 </Link>
               ) : (
-                <span className="text-xl font-bold">{nameB}</span>
+                <span className="type-page-title">{nameB}</span>
               )}
-            </div>
+            </h1>
             <div className="mt-2 flex justify-center gap-2 flex-wrap items-center">
               {predItem?.is_title_fight && !predItem?.is_interim_title && <Badge variant="warning">Title</Badge>}
               {predItem?.is_interim_title && <Badge variant="warning">Interim</Badge>}
-              {fightDetail.weight_class && (
-                <span className="text-xs text-[var(--color-text-muted)]">{fightDetail.weight_class}</span>
-              )}
-              {predItem?.event_name && (
-                <span className="text-xs text-[var(--color-text-muted)]">
-                  · {predItem.event_name}
-                  {predItem.event_date ? ` · ${formatDate(predItem.event_date)}` : ''}
-                </span>
-              )}
+              {/* One text run, so a wrapped line never starts with a separator. */}
+              <span className="text-xs text-[var(--color-text-muted)]">
+                {[fightDetail.weight_class, predItem?.event_name, predItem?.event_date ? formatDate(predItem.event_date) : null]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
             </div>
           </div>
 
