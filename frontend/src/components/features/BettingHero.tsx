@@ -14,8 +14,7 @@ export function BettingHero({ data }: Props) {
   return (
     <div className="py-6 border-b border-[var(--color-border)]">
       <p
-        className="text-xs font-medium uppercase tracking-widest text-[var(--color-text-muted)]"
-        style={{ letterSpacing: '0.04em' }}
+        className="type-label text-[var(--color-text-muted)]"
       >
         Model Edge 5–15% over Vegas
       </p>

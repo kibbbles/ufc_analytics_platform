@@ -257,7 +257,7 @@ export function OverviewTab() {
     <div className="space-y-5">
       {/* Strategy dropdown */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+        <label className="type-label block text-[var(--color-text-muted)]">
           Strategy / Bet mode
         </label>
         <select
@@ -288,7 +288,7 @@ export function OverviewTab() {
       {/* Sliders */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+          <label className="type-label block text-[var(--color-text-muted)]">
             Model conviction
           </label>
           <DualRangeSlider
@@ -303,7 +303,7 @@ export function OverviewTab() {
           </p>
         </div>
         <div className="space-y-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+          <label className="type-label block text-[var(--color-text-muted)]">
             Model edge over Vegas
           </label>
           <DualRangeSlider
@@ -325,7 +325,7 @@ export function OverviewTab() {
       {/* Additional filters */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+          <label className="type-label block text-[var(--color-text-muted)]">
             Weight class
           </label>
           <select
@@ -338,7 +338,7 @@ export function OverviewTab() {
           </select>
         </div>
         <div className="space-y-1">
-          <label className="block text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>
+          <label className="type-label block text-[var(--color-text-muted)]">
             Title fight
           </label>
           <select
@@ -431,7 +431,7 @@ export function OverviewTab() {
               { label: 'ROI', value: `${roi100 >= 0 ? '+' : ''}${roi100.toFixed(1)}%`, colored: true, pos: roi100 >= 0 },
             ].map((s) => (
               <div key={s.label} className="rounded-lg border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2.5">
-                <p className="text-xs uppercase tracking-wider text-[var(--color-text-muted)]" style={{ letterSpacing: '0.04em' }}>{s.label}</p>
+                <p className="type-label text-[var(--color-text-muted)]">{s.label}</p>
                 <p className={`mt-0.5 font-mono text-xl font-medium tabular-nums leading-tight ${
                   s.colored
                     ? s.pos

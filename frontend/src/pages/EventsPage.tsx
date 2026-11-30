@@ -57,7 +57,7 @@ export default function EventsPage() {
   return (
     <div>
       <div className="mb-6">
-        <h1 className="text-2xl font-bold">Fight Database</h1>
+        <h1 className="type-page-title">Fight Database</h1>
         <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           All UFC events and fights in the database.
         </p>

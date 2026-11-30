@@ -38,8 +38,7 @@ export function BettingKPIRow({ data }: Props) {
           className="rounded-lg border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-4 py-3"
         >
           <p
-            className="text-xs font-medium uppercase tracking-wider text-[var(--color-text-muted)]"
-            style={{ letterSpacing: '0.04em' }}
+            className="type-label text-[var(--color-text-muted)]"
           >
             {k.label}
           </p>

@@ -35,7 +35,7 @@ export default function TaleOfTape({ a, b, nameA, nameB }: Props) {
   return (
     <table className="w-full text-sm">
       <thead>
-        <tr className="text-xs uppercase tracking-wide text-[var(--color-text-muted)]">
+        <tr className="type-label text-[var(--color-text-muted)]">
           <th className="pb-2 text-left font-medium">{nameA}</th>
           <th className="pb-2 text-center font-medium"></th>
           <th className="pb-2 text-right font-medium">{nameB}</th>

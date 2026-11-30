@@ -237,7 +237,7 @@ export default function PastPredictionFightPage() {
           {/* Actual result */}
           {winnerId && (
             <div className={`rounded-lg border p-4 ${resultBg}`}>
-              <p className={`text-xs font-semibold uppercase tracking-wide mb-2 ${resultBadgeCls}`}>{resultBadge}</p>
+              <p className={`type-label mb-2 ${resultBadgeCls}`}>{resultBadge}</p>
               <div className="flex items-center justify-between text-sm">
                 <span className="font-semibold">{actualWinnerName}</span>
                 <span className="text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
@@ -250,14 +250,14 @@ export default function PastPredictionFightPage() {
 
           {/* Tale of the Tape */}
           {(fighterA || fighterB) && (
-            <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Tale of the Tape</span>}>
+            <Card header={<span className="type-label text-[var(--color-text-muted)]">Tale of the Tape</span>}>
               <TaleOfTape a={fighterA} b={fighterB} nameA={nameA} nameB={nameB} />
             </Card>
           )}
 
           {/* Recent fights */}
           {(faId || fbId) && (
-            <Card header={<span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">Recent Fights</span>}>
+            <Card header={<span className="type-label text-[var(--color-text-muted)]">Recent Fights</span>}>
               <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6">
                 <div>
                   <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">{nameA}</p>

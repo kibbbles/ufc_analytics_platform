@@ -161,7 +161,7 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
 
       {/* Model row */}
       <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-        <span className="text-xs uppercase tracking-wide font-semibold text-[var(--color-text-muted)]">
+        <span className="type-label text-[var(--color-text-muted)]">
           Model
         </span>
         {notScored ? (

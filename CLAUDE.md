@@ -399,7 +399,10 @@ It should feel like high-quality editorial data journalism (FiveThirtyEight, The
 - **Mobile-first**: All layouts must be fully usable on a phone screen. Design at 375px, enhance upward
 - **Background**: `#0f1117` dark base (dark mode) / `#ffffff` clean white (light mode) — both equally polished
 - **Accent**: `#e63946` UFC red — used for active state indicators, key stats, primary actions only. Not decorative
-- **Typography**: Clear hierarchy — bold heading for section titles, readable body size (14-16px), monospace for stats/numbers (`font-mono tabular-nums` for all numerical data)
+- **Typography**: IBM Plex Sans and IBM Plex Mono, self-hosted via `@fontsource` (imported in `main.tsx`).
+  Titles and labels use the named styles in `index.css`: `type-page-title`, `type-section-title`, `type-label`, `type-badge`.
+  Body text uses `text-xs`/`text-sm`/`text-md`/`text-base`; no arbitrary `text-[Npx]` sizes.
+  Numbers use `font-mono tabular-nums`.
 - **Data visualization**: Data-ink ratio over decoration. No chart junk. Color used to encode meaning only, not to fill space. Animation should communicate change, not entertain
 - **Avoid**: Dramatic shadows for their own sake, glassmorphism, gradient meshes, premium-product marketing patterns (hero sections with taglines, "Get started" CTAs, pricing-table layouts)
 - **Look like**: A well-crafted data analysis that someone built because they love MMA and data — approachable, credible, technically impressive

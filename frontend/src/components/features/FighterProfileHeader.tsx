@@ -14,7 +14,7 @@ interface StatItemProps {
 function StatItem({ label, value }: StatItemProps) {
   return (
     <div className="flex flex-col gap-0.5">
-      <span className="text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] uppercase tracking-wide">
+      <span className="type-label text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
         {label}
       </span>
       <span className="text-sm font-medium">{value ?? '—'}</span>
@@ -34,7 +34,7 @@ export default function FighterProfileHeader({ fighter }: FighterProfileHeaderPr
     <div className="space-y-6">
       {/* Name + record */}
       <div>
-        <h1 className="text-3xl font-bold">{name}</h1>
+        <h1 className="type-page-title">{name}</h1>
         {fighter.nickname && (
           <p className="mt-1 text-lg text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] italic">
             "{fighter.nickname}"

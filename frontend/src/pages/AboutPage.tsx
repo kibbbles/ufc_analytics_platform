@@ -10,7 +10,7 @@ export default function AboutPage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-3xl font-bold">About</h1>
+      <h1 className="type-page-title">About</h1>
 
       <div className="space-y-4 text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] leading-relaxed">
         <p>Hi, I'm Kabe (pronounced kay-bee).</p>

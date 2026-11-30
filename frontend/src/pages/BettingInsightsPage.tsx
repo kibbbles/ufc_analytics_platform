@@ -90,7 +90,7 @@ export default function BettingInsightsPage() {
         {activeTab === 'builder' && (
           <div className="space-y-4">
             <div>
-              <h2 className="text-base font-semibold">Build Your Own Strategy</h2>
+              <h2 className="type-section-title">Build Your Own Strategy</h2>
               <p className="text-sm text-[var(--color-text-muted)]">
                 Combine filters to define a custom betting strategy. Results update live.
               </p>

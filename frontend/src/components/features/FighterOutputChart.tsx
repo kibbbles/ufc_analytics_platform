@@ -46,7 +46,7 @@ function MetricPanel({ data, dataKey, label, formatValue, color, colorPartial }:
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
+      <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
         {label}
       </p>
       <ResponsiveContainer width="100%" height={160}>
@@ -59,14 +59,14 @@ function MetricPanel({ data, dataKey, label, formatValue, color, colorPartial }:
           />
           <XAxis
             dataKey="year"
-            tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }}
             tickLine={false}
             axisLine={false}
             interval="preserveStartEnd"
           />
           <YAxis
             tickFormatter={formatValue}
-            tick={{ fontSize: 10, fill: 'var(--color-text-muted)' }}
+            tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }}
             tickLine={false}
             axisLine={false}
             width={32}

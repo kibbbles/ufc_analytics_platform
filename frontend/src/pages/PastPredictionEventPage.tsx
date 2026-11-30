@@ -38,7 +38,7 @@ export default function PastPredictionEventPage() {
         <>
           {/* Event header */}
           <div className="mb-4 text-center">
-            <h1 className="text-2xl font-bold leading-tight">{data.event_name ?? 'UFC Event'}</h1>
+            <h1 className="type-page-title">{data.event_name ?? 'UFC Event'}</h1>
             <p className="mt-1 text-sm text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
               {data.event_date ? formatDate(data.event_date) : '—'}
             </p>

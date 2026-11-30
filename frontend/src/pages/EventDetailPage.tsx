@@ -40,7 +40,7 @@ export default function EventDetailPage() {
       {data && !loading && (
         <>
           <div className="mb-6">
-            <h1 className="text-2xl font-bold">{data.name ?? 'Untitled Event'}</h1>
+            <h1 className="type-page-title">{data.name ?? 'Untitled Event'}</h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
               {data.event_date && (
                 <time dateTime={data.event_date}>{formatDate(data.event_date)}</time>
@@ -54,7 +54,7 @@ export default function EventDetailPage() {
             </div>
           </div>
 
-          <Card header={<h2 className="font-semibold text-sm uppercase tracking-wide">Fight Card</h2>}>
+          <Card header={<h2 className="type-label">Fight Card</h2>}>
             {data.fights.length === 0 ? (
               <p className="py-6 text-center text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
                 No fight results available for this event.

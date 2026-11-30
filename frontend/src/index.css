@@ -82,14 +82,57 @@
      record lines set in text-xs were too small to read comfortably. */
   --text-xs: 0.8125rem;
   --text-xs--line-height: calc(1.125 / 0.8125);
+  /* 15px: one step between text-sm and text-base, for phone-width body text. */
+  --text-md: 0.9375rem;
+  --text-md--line-height: calc(1.375 / 0.9375);
 
-  /* Typography */
-  --font-family-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  /* Typography. IBM Plex is self-hosted (imported in main.tsx), so every device
+     renders the same face. These names are the ones Tailwind v4 reads for its
+     font-sans and font-mono utilities. */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* Shadows */
   --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
   --shadow-elevated: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+}
+
+/* ─── Text styles ────────────────────────────────────────────────────────────
+   The named styles every page uses for titles and labels. Body text uses
+   Tailwind's size scale (text-xs, text-sm, text-md, text-base); numbers add
+   font-mono tabular-nums. Colour stays with the element, not the style. */
+@utility type-page-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  @media (width >= 40rem) {
+    font-size: 1.75rem;
+  }
+}
+
+@utility type-section-title {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+}
+
+/* Small uppercase labels: section eyebrows, stat captions, table heads. */
+@utility type-label {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Uppercase pills such as "Next" or "Title". */
+@utility type-badge {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* ─── Base styles ──────────────────────────────────────────────────────────── */
@@ -98,7 +141,7 @@
 }
 
 html {
-  font-family: var(--font-family-sans);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

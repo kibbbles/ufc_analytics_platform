@@ -35,7 +35,7 @@ function BaselineRow({ label, value, correct, total, barClass }: {
         <div className="absolute -top-1.5 -bottom-1.5 left-1/2 border-l border-dashed border-[var(--color-text-muted)]" />
       </div>
       <span className="flex flex-col items-end gap-0.5 sm:col-start-3 sm:row-start-1">
-        <span className={`${MONO} text-[15px] ${PRIMARY_TEXT}`}>{formatPct(value)}</span>
+        <span className={`${MONO} text-md ${PRIMARY_TEXT}`}>{formatPct(value)}</span>
         <span className={`${MONO} text-xs ${MUTED_TEXT}`}>
           {correct} of {total}
         </span>
@@ -60,8 +60,8 @@ export default function ScorecardSummary({ summary: s, onOpen }: Props) {
     <div className="mb-4 flex flex-col gap-5">
       {hasBaseline && (
         <div className="flex flex-col gap-2">
-          <p className={`text-xl font-semibold leading-snug sm:text-[26px] sm:leading-tight ${PRIMARY_TEXT}`}>{headline}</p>
-          <p className={`max-w-[820px] text-[15px] ${SECONDARY_TEXT}`}>
+          <p className={`text-xl font-semibold leading-snug sm:text-2xl sm:leading-tight ${PRIMARY_TEXT}`}>{headline}</p>
+          <p className={`max-w-[820px] text-md ${SECONDARY_TEXT}`}>
             On the {s.baseline_sample} live fights that had betting odds, always taking the favorite was right{' '}
             {modelVsVegas < 0 ? 'more often' : modelVsVegas > 0 ? 'less often' : 'just as often'}.
             {s.baseline_disagree_accuracy != null && (
@@ -76,7 +76,7 @@ export default function ScorecardSummary({ summary: s, onOpen }: Props) {
 
       {hasBaseline && (
         <figure className={`${CARD} m-0 flex flex-col gap-5 px-4 py-5 sm:px-7 sm:py-6`}>
-          <figcaption className={`text-[13px] ${MUTED_TEXT}`}>
+          <figcaption className={`text-xs ${MUTED_TEXT}`}>
             Share of fights picked correctly, same {s.baseline_sample} live fights with odds
           </figcaption>
           <BaselineRow
@@ -105,20 +105,20 @@ export default function ScorecardSummary({ summary: s, onOpen }: Props) {
           onClick={() => onOpen('pre_fight')}
           className={`${CARD} flex flex-wrap items-baseline gap-x-5 gap-y-1.5 px-5 py-4 text-left transition-colors hover:border-[var(--color-primary)]/50 active:border-[var(--color-primary)]/70`}
         >
-          <span className={`text-[13px] ${MUTED_TEXT}`}>Live track record, all fights</span>
+          <span className={`text-xs ${MUTED_TEXT}`}>Live track record, all fights</span>
           <span className={`${MONO} text-xl font-semibold ${PRIMARY_TEXT}`}>{formatPct(s.pre_fight_accuracy)}</span>
-          <span className={`${MONO} text-[13px] ${SECONDARY_TEXT}`}>
+          <span className={`${MONO} text-xs ${SECONDARY_TEXT}`}>
             {s.pre_fight_correct} of {s.pre_fight_total} fights
           </span>
           {hasBaseline && noOddsCount > 0 && (
-            <span className={`basis-full text-[13px] ${MUTED_TEXT}`}>
+            <span className={`basis-full text-xs ${MUTED_TEXT}`}>
               Includes the {noOddsCount} live {noOddsCount === 1 ? 'fight' : 'fights'} that had no betting odds, which
               is why it differs from the {formatPct(s.baseline_model_accuracy)} above.
             </span>
           )}
         </button>
       ) : (
-        <div className={`${CARD} border-dashed px-5 py-4 text-center text-[13px] ${MUTED_TEXT}`}>
+        <div className={`${CARD} border-dashed px-5 py-4 text-center text-xs ${MUTED_TEXT}`}>
           The live track record accumulates over time.
         </div>
       )}

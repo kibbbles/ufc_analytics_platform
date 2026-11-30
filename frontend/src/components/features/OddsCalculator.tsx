@@ -106,7 +106,7 @@ export default function OddsCalculator({
         <div className="mb-2 w-72 rounded-xl border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+            <span className="type-label text-[var(--color-text-muted)]">
               EV Calculator
             </span>
             <button

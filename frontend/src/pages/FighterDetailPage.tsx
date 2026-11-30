@@ -54,7 +54,7 @@ export default function FighterDetailPage() {
           <Card
             header={
               <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-sm uppercase tracking-wide">Fight History</h2>
+                <h2 className="type-label">Fight History</h2>
                 {fights && (
                   <span className="text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
                     {fights.meta.total} fights
