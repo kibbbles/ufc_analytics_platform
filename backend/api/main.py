@@ -33,6 +33,7 @@ from fastapi.responses import JSONResponse
 
 from analytics import betting_picks, style_profile
 from api.routers.health import router as health_router
+from api.v1.endpoints import past_predictions
 from api.v1.router import v1_router
 from core.config import settings
 from core.logging import configure_logging
@@ -69,13 +70,14 @@ async def lifespan(app: FastAPI):
         logger.warning("ML models not found (%s) — predictions will return 503", exc)
         app.state.models = ModelStore.empty()
 
-    # Build the style percentiles, then the betting picks that rank fighters
-    # with them, in the background. /health/ready answers 200 once this is
-    # done, and Cloud Run's startup probe holds traffic until then.
+    # Build the style percentiles, the betting picks that rank fighters with
+    # them, and the scorecard, in the background. /health/ready answers 200
+    # once this is done, and Cloud Run's startup probe holds traffic until then.
     def warm_caches() -> None:
         try:
             style_profile.warm()
             betting_picks.warm()
+            past_predictions.warm()
         finally:
             readiness.caches_warmed.set()
 
