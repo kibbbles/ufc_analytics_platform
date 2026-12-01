@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@components/common'
 import { formatDate, formatPct, EMPTY } from '@utils/format'
 import type { PastPredictionItem } from '@t/api'
+import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -45,50 +46,40 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
   else if (isCorrect) { indicator = '✓'; color = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
   else                { indicator = '✗'; color = 'text-[var(--color-primary)]' }
 
-  const predWinner = winnerName(item, item.predicted_winner_id)
-  const actualWinner = winnerName(item, item.actual_winner_id)
-
   return (
-    <Link
+    <ResultCard
       to={`/past-predictions/fights/${item.fight_id}`}
-      className="block rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-4 py-3 hover:border-[var(--color-primary)]/50 transition-colors lg:text-center"
-    >
-      {/* Matchup header */}
-      <div className="flex items-start gap-2 mb-1.5 lg:justify-center">
-        <span className={`font-mono font-bold text-sm mt-0.5 w-4 shrink-0 ${color}`}>{indicator}</span>
-        <div className="min-w-0 flex-1 lg:flex-none">
-          <p className="text-sm font-semibold leading-tight truncate">
-            {item.fighter_a_name ?? EMPTY} vs {item.fighter_b_name ?? EMPTY}
-          </p>
-          <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] truncate">
-            {item.event_name ?? '—'}
-            {item.event_date ? ` · ${formatDate(item.event_date)}` : ''}
-            {item.weight_class ? ` · ${item.weight_class}` : ''}
-          </p>
-        </div>
-      </div>
-      {/* Prediction vs actual */}
-      <div className="ml-6 space-y-0.5 lg:ml-0">
-        <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-          <span className="w-16 inline-block">Predicted</span>
-          <span className={isCorrect ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : ''}>
-            {predWinner}
-          </span>
-          {item.predicted_method && <span> via {item.predicted_method}</span>}
-        </p>
-        <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-          <span className="w-16 inline-block">Actual</span>
-          <span className="text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
-            {actualWinner}
-          </span>
-          {item.actual_method && <span> via {item.actual_method}</span>}
-        </p>
-        <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-          <span className="w-16 inline-block">Conviction</span>
-          <span className="font-mono font-semibold tabular-nums">{formatPct(item.confidence)}</span>
-        </p>
-      </div>
-    </Link>
+      mark={indicator}
+      markClass={color}
+      title={`${item.fighter_a_name ?? EMPTY} vs ${item.fighter_b_name ?? EMPTY}`}
+      meta={[item.event_name ?? '—', item.event_date && formatDate(item.event_date), item.weight_class]
+        .filter(Boolean)
+        .join(' · ')}
+      rows={[
+        {
+          label: 'Predicted',
+          value: (
+            <>
+              <span className={isCorrect ? RESULT_EMPHASIS : ''}>{winnerName(item, item.predicted_winner_id)}</span>
+              {item.predicted_method && <span> via {item.predicted_method}</span>}
+            </>
+          ),
+        },
+        {
+          label: 'Actual',
+          value: (
+            <>
+              <span className={RESULT_EMPHASIS}>{winnerName(item, item.actual_winner_id)}</span>
+              {item.actual_method && <span> via {item.actual_method}</span>}
+            </>
+          ),
+        },
+        {
+          label: 'Conviction',
+          value: <span className="font-mono font-semibold tabular-nums">{formatPct(item.confidence)}</span>,
+        },
+      ]}
+    />
   )
 }
 

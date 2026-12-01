@@ -5,6 +5,7 @@ Powers Product 2 (Style Evolution Timeline) and Product 3 (Fighter Endurance).
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Optional
 
 from pydantic import BaseModel, ConfigDict
@@ -156,151 +157,40 @@ class FighterEnduranceResponse(BaseModel):
     note: Optional[str] = None
 
 
-# ── Betting Insights (Task 31) ────────────────────────────────────────────────
+# ── Betting Insights ──────────────────────────────────────────────────────────
 
-class StrategyRoiRow(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    strategy_key: str
-    strategy_name: str
-    strategy_order: int
-    bets: int
-    wins: int
-    pnl: float
-    roi: float          # pnl / bets
-
-
-class VegasCalibrationRow(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    bucket: str
-    bucket_order: int
-    avg_implied_prob: float
-    fights: int
-    wins: int
-    actual_win_rate: float
-
-
-class UpsetRateRow(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    weight_class: str
-    weight_class_order: int
-    total_fights: int
-    upset_count: int
-    upset_rate: float
-
-
-class RoiOverTimeRow(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    event_id: str
-    event_name: Optional[str] = None
-    event_date: Optional[str] = None
-    bets: int
-    pnl: float
-    cumulative_pnl: float
-    cumulative_bets: int
-
-
-class BettingInsightsResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    sample_size: int
-    tracked_since: str | None = None  # earliest event_date among the sample_size fights
-    avg_edge_qualifying: float
-    upset_count_20pp: int = 0
-    upset_rate_20pp: float = 0.0
-    strategies: list[StrategyRoiRow]
-    calibration: list[VegasCalibrationRow]
-    upset_rates: list[UpsetRateRow]
-    roi_over_time: list[RoiOverTimeRow]
-
-
-class BettingRoiResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    bets: int
-    wins: int
-    pnl: float
-    roi: float
-
-
-class RoiEventEntry(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    event_id: str
-    event_name: Optional[str] = None
-    event_date: Optional[str] = None
-    bets: int
-    pnl: float                          # per-event P&L, $1 unit
-
-
-class RoiOverTimeResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    strategy: str
-    events: list[RoiEventEntry]
-
-
-class UpsetFightCard(BaseModel):
+class BettingPick(BaseModel):
+    """One settled live pick with a pre-fight Vegas line. Diffs are fighter A minus B."""
     model_config = ConfigDict(from_attributes=False)
 
     fight_id: str
-    event_id: Optional[str] = None
     event_name: Optional[str] = None
-    event_date: Optional[str] = None
+    event_date: date
     weight_class: Optional[str] = None
+    is_title_fight: bool
+    fighter_a_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
+    fighter_b_id: Optional[str] = None
     fighter_b_name: Optional[str] = None
-    model_pick_name: Optional[str] = None
-    winner_name: Optional[str] = None
-    method: Optional[str] = None
-    conviction: float
-    model_pick_odds: Optional[int] = None
+    a_won: bool
+    actual_method: Optional[str] = None
+    model_picked_a: Optional[bool] = None
+    win_prob_a: Optional[float] = None
+    conviction: Optional[float] = None
+    odds_a: int
+    odds_b: int
+    implied_prob_a: float
+    implied_prob_b: float
+    age_diff_years: Optional[float] = None
+    reach_diff_inches: Optional[float] = None
+    height_diff_inches: Optional[float] = None
+    win_streak_diff: Optional[float] = None
+    # Style axis key -> [fighter A percentile, fighter B percentile] in their
+    # division as of the day before the bout; null when unranked.
+    style: Optional[dict[str, list[Optional[int]]]] = None
 
 
-class BettingUpsetsResponse(BaseModel):
+class BettingPicksResponse(BaseModel):
     model_config = ConfigDict(from_attributes=False)
 
-    fights: list[UpsetFightCard]
-    total: int
-
-
-class BettingFightRow(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    fight_id: str
-    event_id: Optional[str] = None
-    event_name: Optional[str] = None
-    event_date: Optional[str] = None
-    weight_class: Optional[str] = None
-    is_title: bool = False
-    fighter_a_name: Optional[str] = None
-    fighter_b_name: Optional[str] = None
-    win_prob_a: float
-    win_prob_b: float
-    pick: Optional[str] = None          # model's pick fighter name
-    opponent: Optional[str] = None      # other fighter name
-    pick_prob: float                    # model prob for pick (0–1)
-    opp_prob: float
-    conviction_pp: float                # (pick_prob − 0.5) × 100
-    edge_pp: float                      # (pick_prob − vegas_implied) × 100
-    vegas_implied_pct: float            # vegas implied for model's pick (0–100)
-    model_pick_odds: Optional[int] = None
-    is_correct: bool
-    actual_winner_name: Optional[str] = None
-    result_method: Optional[str] = None
-    pl_model: float                     # net P&L per $1 bet — model pick strategy
-    pl_fav: float                       # net P&L per $1 bet — always bet favorite
-    pl_dog: float                       # net P&L per $1 bet — always bet underdog
-    pl_younger: Optional[float] = None  # net P&L per $1 bet — always bet younger fighter (None if age unknown)
-    age_diff: Optional[float] = None    # |age_a − age_b| in years at fight time (None if either DOB unknown)
-    younger_name: Optional[str] = None  # younger fighter's name (None if age unknown / equal)
-
-
-class BettingFightsResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=False)
-
-    fights: list[BettingFightRow]
-    total: int
+    picks: list[BettingPick]

@@ -293,128 +293,41 @@ export interface FighterEnduranceResponse {
 
 // ── Betting Insights ─────────────────────────────────────────────────────────
 
-export interface StrategyRoiRow {
-  strategy_key: string
-  strategy_name: string
-  strategy_order: number
-  bets: number
-  wins: number
-  pnl: number
-  roi: number
-}
+/** Style axis key -> [fighter A percentile, fighter B percentile], null when unranked. */
+export type StylePercentiles = Record<string, [number | null, number | null]>
 
-export interface VegasCalibrationRow {
-  bucket: string
-  bucket_order: number
-  avg_implied_prob: number
-  fights: number
-  wins: number
-  actual_win_rate: number
-}
-
-export interface UpsetRateRow {
-  weight_class: string
-  weight_class_order: number
-  total_fights: number
-  upset_count: number
-  upset_rate: number
-}
-
-export interface RoiOverTimeRow {
-  event_id: string
-  event_name: string | null
-  event_date: string | null
-  bets: number
-  pnl: number
-  cumulative_pnl: number
-  cumulative_bets: number
-}
-
-export interface BettingInsightsResponse {
-  sample_size: number
-  tracked_since: string | null
-  avg_edge_qualifying: number
-  upset_count_20pp: number
-  upset_rate_20pp: number
-  strategies: StrategyRoiRow[]
-  calibration: VegasCalibrationRow[]
-  upset_rates: UpsetRateRow[]
-  roi_over_time: RoiOverTimeRow[]
-}
-
-export interface BettingRoiResponse {
-  bets: number
-  wins: number
-  pnl: number
-  roi: number
-}
-
-export interface RoiEventEntry {
-  event_id: string
-  event_name: string | null
-  event_date: string | null
-  bets: number
-  pnl: number
-}
-
-export interface RoiOverTimeResponse {
-  strategy: string
-  events: RoiEventEntry[]
-}
-
-export interface UpsetFightCard {
+/**
+ * One settled live pick with a pre-fight Vegas line. Diffs are fighter A minus
+ * fighter B; style percentiles are as of the day before the bout.
+ */
+export interface BettingPick {
   fight_id: string
-  event_id: string | null
   event_name: string | null
-  event_date: string | null
+  event_date: string
   weight_class: string | null
+  is_title_fight: boolean
+  fighter_a_id: string | null
   fighter_a_name: string | null
+  fighter_b_id: string | null
   fighter_b_name: string | null
-  model_pick_name: string | null
-  winner_name: string | null
-  method: string | null
-  conviction: number
-  model_pick_odds: number | null
+  a_won: boolean
+  actual_method: string | null
+  model_picked_a: boolean | null
+  win_prob_a: number | null
+  conviction: number | null
+  odds_a: number
+  odds_b: number
+  implied_prob_a: number
+  implied_prob_b: number
+  age_diff_years: number | null
+  reach_diff_inches: number | null
+  height_diff_inches: number | null
+  win_streak_diff: number | null
+  style: StylePercentiles | null
 }
 
-export interface BettingUpsetsResponse {
-  fights: UpsetFightCard[]
-  total: number
-}
-
-export interface BettingFightRow {
-  fight_id: string
-  event_id: string | null
-  event_name: string | null
-  event_date: string | null
-  weight_class: string | null
-  is_title: boolean
-  fighter_a_name: string | null
-  fighter_b_name: string | null
-  win_prob_a: number
-  win_prob_b: number
-  pick: string | null
-  opponent: string | null
-  pick_prob: number
-  opp_prob: number
-  conviction_pp: number
-  edge_pp: number
-  vegas_implied_pct: number
-  model_pick_odds: number | null
-  is_correct: boolean
-  actual_winner_name: string | null
-  result_method: string | null
-  pl_model: number
-  pl_fav: number
-  pl_dog: number
-  pl_younger: number | null
-  age_diff: number | null
-  younger_name: string | null
-}
-
-export interface BettingFightsResponse {
-  fights: BettingFightRow[]
-  total: number
+export interface BettingPicksResponse {
+  picks: BettingPick[]
 }
 
 // ── Upcoming Events ──────────────────────────────────────────────────────────
