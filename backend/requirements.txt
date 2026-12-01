@@ -10,6 +10,8 @@ python-json-logger==3.3.0
 sqlalchemy==2.0.44
 alembic==1.14.0
 psycopg2-binary==2.9.11
+# The chatbot's SQL is sent as a prepared statement (api/v1/endpoints/chat.py)
+psycopg[binary]==3.2.13
 supabase==2.10.0
 
 # Data processing

@@ -11,13 +11,13 @@ import logging
 import re
 from typing import Any
 
-from fastapi import APIRouter, Depends
+import psycopg
+from fastapi import APIRouter
 from groq import Groq, RateLimitError
+from psycopg.rows import dict_row
 from pydantic import BaseModel
-from sqlalchemy import text
-from sqlalchemy.orm import Session
+from sqlalchemy.engine import make_url
 
-from api.dependencies import get_db
 from core.config import settings
 
 logger = logging.getLogger(__name__)
@@ -233,18 +233,36 @@ def _clean_sql(raw: str) -> str:
     return raw
 
 
-def _run_generated_sql(db: Session, sql: str) -> list[dict[str, Any]]:
-    """Run model-written SQL read-only, with a 5 s statement timeout.
+def _chat_dsn() -> str:
+    """The chatbot's database login: CHAT_DATABASE_URL when set (a role that
+    can only SELECT), else the API's own DATABASE_URL."""
+    url = settings.chat_database_url or settings.database_url
+    return make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
 
-    The API engine runs in autocommit, where SET LOCAL would end with its own
-    statement. The timeout needs a real transaction to live in, so this
-    connection runs at READ COMMITTED. Call it before anything else uses the
-    session: the isolation level can only be set as the transaction starts.
+
+def _run_generated_sql(sql: str) -> list[dict[str, Any]]:
+    """Run model-written SQL as exactly one read-only statement, cut off at 5 s.
+
+    The SQL is written by a model from user text, so it is treated as hostile:
+    - One statement, enforced by Postgres, not by parsing it here: the query is
+      sent as a prepared statement, which the server refuses to build from more
+      than one command. Without that, "SELECT 1; COMMIT; ..." ended the
+      read-only transaction and ran the rest with no time limit (2026-12-01).
+      A client-side parser such as sqlparse can disagree with Postgres about
+      where a string ends (as with a backslash before a quote), and hide a semicolon.
+    - Its own connection, opened per question and closed after it. A statement
+      that changes session settings (set_config) cannot reach a connection the
+      rest of the API reads through.
+    - Read-only and time-boxed by the transaction, which is always rolled back.
     """
-    conn = db.connection(execution_options={"isolation_level": "READ COMMITTED"})
-    conn.execute(text("SET TRANSACTION READ ONLY"))
-    conn.execute(text("SET LOCAL statement_timeout = '5s'"))
-    return [dict(r) for r in conn.execute(text(sql)).mappings().all()]
+    with psycopg.connect(_chat_dsn(), connect_timeout=10) as conn:
+        try:
+            conn.execute("SET TRANSACTION READ ONLY")
+            conn.execute("SET LOCAL statement_timeout = '5s'")
+            cur = conn.cursor(row_factory=dict_row)
+            return cur.execute(sql, prepare=True).fetchall()
+        finally:
+            conn.rollback()
 
 
 def _rows_to_text(rows: list[dict[str, Any]]) -> str:
@@ -289,7 +307,7 @@ def _get_groq_client() -> Groq:
 # ---------------------------------------------------------------------------
 
 @router.post("", response_model=ChatResponse, summary="UFC chat assistant")
-def chat(request: ChatRequest, db: Session = Depends(get_db)):
+def chat(request: ChatRequest):
     try:
         client = _get_groq_client()
     except RuntimeError as e:
@@ -375,11 +393,12 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
     logger.info("Generated SQL: %s", sql)
 
     # ── Step 2: Execute SQL ─────────────────────────────────────────────────
-    # The SQL is written by a model from user text, so it runs read-only and
-    # time-boxed: a prompt that talks the model into DELETE, UPDATE or DROP
-    # fails here, as does a query that would tie up the database.
+    # The SQL is written by a model from user text, so it runs as one
+    # read-only, time-boxed statement on its own connection: a prompt that
+    # talks the model into DELETE, UPDATE, DROP or a second statement fails
+    # here, as does a query that would tie up the database.
     try:
-        rows = _run_generated_sql(db, sql)
+        rows = _run_generated_sql(sql)
     except Exception as e:
         logger.warning("SQL execution failed: %s | SQL: %s", e, sql)
         return ChatResponse(

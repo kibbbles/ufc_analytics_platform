@@ -32,6 +32,9 @@ class Settings(BaseSettings):
 
     # Database
     database_url: str = ""
+    # The chatbot's login, a role that can only SELECT. Unset, the chatbot
+    # uses database_url.
+    chat_database_url: str = ""
 
     # Supabase REST API
     supabase_url: str = ""
