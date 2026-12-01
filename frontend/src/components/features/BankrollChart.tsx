@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { money, type Bet } from '@utils/betting'
 
 interface Props {
@@ -9,6 +9,7 @@ interface Props {
 }
 
 const md = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+const DRAW_MS = 2500
 const STEPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000]
 
 /**
@@ -18,7 +19,8 @@ const STEPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000]
  */
 export default function BankrollChart({ bets, start, drawKey }: Props) {
   const box = useRef<HTMLDivElement>(null)
-  const line = useRef<SVGPathElement>(null)
+  const reveal = useRef<SVGRectElement>(null)
+  const clipId = 'bankroll-' + useId().replace(/[^a-zA-Z0-9]/g, '') // a plain id, safe inside url(#...)
   const [size, setSize] = useState({ w: 0, h: 0 })
 
   useEffect(() => {
@@ -29,21 +31,28 @@ export default function BankrollChart({ bets, start, drawKey }: Props) {
     return () => ro.disconnect()
   }, [])
 
-  // Draw the line from left to right, unless the viewer prefers less motion.
+  // Draw the line from left to right by widening a clip window over it, unless
+  // the viewer prefers less motion. A clip needs no path length: the earlier
+  // stroke-dash version used getTotalLength(), which Safari on iPhone under-
+  // reports for the long "All" line, so its dash pattern repeated and the line
+  // appeared at the start, middle and end at once (2026-12-01).
+  // Layout effect: the window closes before the browser paints, so the whole
+  // line never flashes for a frame before it draws.
   useLayoutEffect(() => {
-    const p = line.current
-    if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const len = p.getTotalLength()
-    p.style.transition = 'none'
-    p.style.strokeDasharray = String(len)
-    p.style.strokeDashoffset = String(len)
-    p.getBoundingClientRect()
-    p.style.transition = 'stroke-dashoffset 2.5s linear'
-    p.style.strokeDashoffset = '0'
-    // Drop the dash once drawn, so a later, longer line (a stake change) is not cut short.
-    const done = () => { p.style.transition = p.style.strokeDasharray = p.style.strokeDashoffset = '' }
-    p.addEventListener('transitionend', done, { once: true })
-    return () => { p.removeEventListener('transitionend', done); done() }
+    const r = reveal.current
+    if (!r || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const full = () => String(box.current?.clientWidth ?? 0)
+    r.setAttribute('width', '0')
+    const t0 = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      // A frame stamped just before t0 would give a negative width; clamp to 0-1.
+      const k = Math.min(1, Math.max(0, (now - t0) / DRAW_MS))
+      r.setAttribute('width', String(k * Number(full())))
+      if (k < 1) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => { cancelAnimationFrame(frame); r.setAttribute('width', full()) }
     // Only a new drawKey replays it; resizing redraws without animating.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawKey, size.w > 0])
@@ -81,8 +90,13 @@ export default function BankrollChart({ bets, start, drawKey }: Props) {
           </g>
         ))}
         <path d={path(fv)} fill="none" stroke="var(--color-text-muted)" strokeWidth={1.5} />
-        <path ref={line} d={path(me)} fill="none" stroke={col} strokeWidth={2.5} strokeLinejoin="round" />
-        <circle cx={x(me.length - 1)} cy={y(end)} r={4} fill={col} />
+        <clipPath id={clipId}>
+          <rect ref={reveal} x={0} y={0} width={W} height={H} />
+        </clipPath>
+        <g clipPath={`url(#${clipId})`}>
+          <path d={path(me)} fill="none" stroke={col} strokeWidth={2.5} strokeLinejoin="round" />
+          <circle cx={x(me.length - 1)} cy={y(end)} r={4} fill={col} />
+        </g>
         <text x={L} y={H - 6} fontSize={11} className="fill-[var(--color-text-secondary-light)] dark:fill-[var(--color-text-secondary)]">{md(bets[0].f.event_date)}</text>
         <text x={W - R} y={H - 6} fontSize={11} textAnchor="end" className="fill-[var(--color-text-secondary-light)] dark:fill-[var(--color-text-secondary)]">
           {md(bets.at(-1)!.f.event_date)}
