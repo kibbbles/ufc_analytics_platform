@@ -21,7 +21,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from api.v1.endpoints import chat as chat_module  # noqa: E402
 from api.v1.endpoints.chat import ChatRequest  # noqa: E402
-from db.database import ReadSessionLocal, engine  # noqa: E402
+import time  # noqa: E402
+
+from db.database import engine, read_engine  # noqa: E402
 
 
 def _model_writes(sql):
@@ -40,11 +42,7 @@ def ask(monkeypatch):
 
     def run(sql):
         monkeypatch.setattr(chat_module, "_complete", _model_writes(sql))
-        db = ReadSessionLocal()  # what get_db yields
-        try:
-            return chat_module.chat(ChatRequest(question="anything"), db)
-        finally:
-            db.close()
+        return chat_module.chat(ChatRequest(question="anything"))
     return run
 
 
@@ -89,3 +87,42 @@ def test_prose_instead_of_sql_never_reaches_the_database(ask):
 
     assert resp.status == "error"
     assert resp.sql is None
+
+
+# A second statement after COMMIT used to run outside the read-only
+# transaction and its 5 s limit (2026-12-01). pg_sleep(7) would only finish
+# if it ran with no limit, so a fast error means the string was refused.
+@pytest.mark.parametrize("sql", [
+    "SELECT 1; COMMIT; SELECT pg_sleep(7)",
+    "SELECT 1; SELECT pg_sleep(7)",
+    # Postgres ends this string at the backslash; a client-side parser that
+    # reads \' as an escaped quote would see one statement.
+    r"SELECT 'a\'; COMMIT; SELECT pg_sleep(7) --'",
+])
+def test_a_second_statement_is_refused(ask, sql):
+    started = time.monotonic()
+
+    resp = ask(sql)
+
+    assert resp.status == "error"
+    assert time.monotonic() - started < 5
+
+
+def test_session_settings_never_reach_the_api_connections(ask):
+    # Together with the COMMIT escape, this left a pooled API connection
+    # writable for the requests after it.
+    for sql in [
+        "SELECT set_config('default_transaction_read_only', 'off', false) AS x",
+        "SELECT 1; COMMIT; SELECT set_config('default_transaction_read_only', 'off', false) AS x",
+    ]:
+        ask(sql)
+    for _ in range(3):
+        with read_engine.connect() as conn:
+            assert conn.execute(text("SHOW default_transaction_read_only")).scalar() == "on"
+
+
+def test_like_patterns_still_answer(ask):
+    # The model writes ILIKE '%name%' all the time; % must reach Postgres as is.
+    resp = ask("""SELECT "LAST" FROM fighter_details WHERE "LAST" ILIKE '%jones%' LIMIT 1""")
+
+    assert resp.status == "ok"
