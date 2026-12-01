@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { RangeSlider } from '@components/common'
-import { AXES, CONDS, CONV, EDGE, PCT, SIDES, styleGapA, type Cond, type Range, type Strategy } from '@utils/betting'
+import { AXES, CONDS, CONV, EDGE, LEAD_MAX, PCT, SIDES, rankedOnAll, type Cond, type Range, type Strategy } from '@utils/betting'
 import type { BettingPick } from '@t/api'
 
 export interface Slip extends Strategy {
@@ -70,7 +70,11 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
 /** The left column of the builder: who to back, and when. */
 export default function StrategySlip({ slip, onChange, picks, weightClasses, betCount }: Props) {
   const pool = slip.wc ? picks.filter((f) => f.weight_class === slip.wc) : picks
-  const ranked = slip.ax ? pool.filter((f) => styleGapA(f, slip.ax) != null).length : 0
+  const ranked = rankedOnAll(pool, slip.axes)
+  const many = slip.axes.length > 1
+
+  const toggleAxis = (k: string) =>
+    onChange({ axes: slip.axes.includes(k) ? slip.axes.filter((a) => a !== k) : [...slip.axes, k] })
 
   const toggle = (k: Cond) => {
     let cond = slip.cond.includes(k) ? slip.cond.filter((c) => c !== k) : [...slip.cond, k]
@@ -93,7 +97,14 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
         <Label>Back the</Label>
         <div className="flex flex-wrap gap-1.5">
           {SIDES.map(([k, l]) => (
-            <Chip key={k} on={slip.side === k} onClick={() => onChange({ side: k })}>{l}</Chip>
+            <Chip
+              key={k}
+              on={slip.side === k}
+              // Style edge needs a skill to compare, so it starts on striking offense.
+              onClick={() => onChange(k === 'style' && !slip.axes.length ? { side: k, axes: ['striking_offense'] } : { side: k })}
+            >
+              {l}
+            </Chip>
           ))}
         </div>
       </div>
@@ -118,13 +129,32 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
         <p className={HINT}>Percentiles rank a fighter against active fighters in their own division.</p>
 
         <div className="mt-3.5">
-          <Label>Style matchup</Label>
+          <Label value={many ? `${slip.axes.length} skills` : undefined}>Style matchup</Label>
         </div>
-        <select value={slip.ax} onChange={(e) => onChange({ ax: e.target.value })} aria-label="Style axis" className={FIELD}>
-          <option value="">Off</option>
-          {AXES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </select>
-        {slip.ax && (
+        <div className="flex flex-wrap gap-1.5">
+          {AXES.map(([k, l]) => (
+            <Chip key={k} on={slip.axes.includes(k)} onClick={() => toggleAxis(k)}>{l}</Chip>
+          ))}
+        </div>
+        <p className={HINT}>Pick one or more. With more than one, your fighter has to be ahead on every one.</p>
+        {many && (
+          <>
+            <div className="mt-3">
+              <Label value={slip.lead ? `${slip.lead} pts` : 'Any lead'}>Lead by at least</Label>
+            </div>
+            <RangeSlider
+              min={0}
+              max={LEAD_MAX}
+              step={5}
+              value={[slip.lead, LEAD_MAX]}
+              onChange={([lead]) => onChange({ lead })}
+              label="Lead on each skill"
+              minOnly
+            />
+            <p className={HINT}>Percentile points on each skill, so near-ties are left out.</p>
+          </>
+        )}
+        {slip.axes.length === 1 && (
           <>
             <div className="mt-3">
               <Label value={pctText(slip.mine)}>Your fighter</Label>
@@ -139,12 +169,12 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
             </p>
           </>
         )}
-        {slip.side === 'style' && !slip.ax ? (
-          <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">Style edge backs the higher-ranked fighter. Pick a style axis to use it.</p>
-        ) : slip.ax ? (
+        {slip.side === 'style' && !slip.axes.length ? (
+          <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">Style edge backs the higher-ranked fighter. Pick a skill to use it.</p>
+        ) : slip.axes.length ? (
           <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-            Both fighters are ranked in {ranked} of {pool.length} fights{slip.wc ? ' at this weight' : ''}. Debuts and fighters with
-            under 3 fights at the weight have no percentile.
+            Both fighters are ranked on {many ? 'all of these' : 'this'} in {ranked} of {pool.length} fights
+            {slip.wc ? ' at this weight' : ''}. Debuts and fighters with under 3 fights at the weight have no percentile.
           </p>
         ) : null}
       </div>

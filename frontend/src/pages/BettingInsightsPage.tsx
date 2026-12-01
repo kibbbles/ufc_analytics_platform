@@ -25,7 +25,7 @@ const RANGES = [['1M', 30], ['3M', 91], ['6M', 182], ['All', null]] as const
 type RangeId = (typeof RANGES)[number][0]
 const RANGE_WORDS: Record<RangeId, string> = { '1M': 'month', '3M': '3 months', '6M': '6 months', All: '' }
 /** Slip changes that pick different fights redraw the line; sliders and the stake reshape it in place. */
-const REDRAW: (keyof Slip)[] = ['side', 'cond', 'ax', 'wc']
+const REDRAW: (keyof Slip)[] = ['side', 'cond', 'axes', 'wc']
 
 const UP = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
 const DOWN = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]'
@@ -77,6 +77,25 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     const list = tabList.current
     if (el && list) list.scrollLeft = Math.max(0, el.offsetLeft - list.offsetLeft - 16)
   }, [tab])
+  // Fade whichever edge has more tabs past it, so a phone viewer can tell the row scrolls.
+  const [more, setMore] = useState({ l: false, r: false })
+  useEffect(() => {
+    const list = tabList.current
+    if (!list) return
+    const edges = () => {
+      const l = list.scrollLeft > 1, r = list.scrollLeft < list.scrollWidth - list.clientWidth - 1
+      setMore((m) => (m.l === l && m.r === r ? m : { l, r }))
+    }
+    edges()
+    list.addEventListener('scroll', edges, { passive: true })
+    const ro = new ResizeObserver(edges)
+    ro.observe(list)
+    return () => { list.removeEventListener('scroll', edges); ro.disconnect() }
+  }, [])
+  const fade = more.l && more.r
+    ? 'linear-gradient(to right, transparent, #000 20%, #000 80%, transparent)'
+    : more.r ? 'linear-gradient(to right, #000 80%, transparent)'
+    : more.l ? 'linear-gradient(to left, #000 80%, transparent)' : undefined
 
   const [slip, setSlip] = useState<Slip>(() => ({ ...PRESETS[0][1], wc: '', stake: 100 }))
   const [range, setRange] = useState<RangeId>('All')
@@ -137,7 +156,12 @@ function Insights({ picks }: { picks: BettingPick[] }) {
         <StrategyTicker ranked={ranked} onSelect={load} />
       </div>
 
-      <div ref={tabList} role="tablist" className={`mt-3.5 flex gap-1 overflow-x-auto border-b ${BORDER} [scrollbar-width:none]`}>
+      <div
+        ref={tabList}
+        role="tablist"
+        style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
+        className={`mt-3.5 flex gap-1 overflow-x-auto border-b ${BORDER} [scrollbar-width:none]`}
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -246,6 +270,11 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                         {Math.abs(s.profit) > s.luck ? 'this is bigger than normal luck.' : 'this could still be luck.'}
                       </>
                     )}
+                  </p>
+                )}
+                {s.bets > 0 && slip.axes.length > 1 && (
+                  <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
+                    Combining skills makes it easy to find one that looks good by chance. Treat this as a lead, not proof.
                   </p>
                 )}
               </div>

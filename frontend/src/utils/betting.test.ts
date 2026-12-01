@@ -16,7 +16,7 @@ function pick(over: Partial<BettingPick> = {}): BettingPick {
 }
 
 const strat = (s: Partial<Strategy>): Strategy =>
-  ({ side: 'fav', conv: CONV, edge: EDGE, ax: '', mine: PCT, opp: PCT, cond: [], ...s })
+  ({ side: 'fav', conv: CONV, edge: EDGE, axes: [], lead: 0, mine: PCT, opp: PCT, cond: [], ...s })
 
 describe('runStrategy', () => {
   it('pays a winning favorite at its odds and charges a losing bet the stake', () => {
@@ -50,11 +50,26 @@ describe('runStrategy', () => {
   it('reads style percentiles from the backed fighter and their opponent', () => {
     const f = pick({ style: { striking_offense: [30, 90] } })
     // Backing the better striker picks B (90th) against A (30th).
-    const s = strat({ side: 'style', ax: 'striking_offense', mine: [75, 100], opp: [0, 50] })
+    const s = strat({ side: 'style', axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] })
     const [bet] = runStrategy([f], s, { stake: 100 })
     expect(bet.a).toBe(false)
     // An unranked fighter leaves the fight out.
     expect(runStrategy([pick({ style: { striking_offense: [null, 90] } })], s, { stake: 100 })).toHaveLength(0)
+  })
+
+  it('with several skills, backs only a fighter ahead on every one', () => {
+    const both = pick({ style: { experience: [80, 40], reach: [70, 20] } }) // A leads on both
+    const split = pick({ fight_id: 'F2', style: { experience: [80, 40], reach: [20, 70] } })
+    const close = pick({ fight_id: 'F3', style: { experience: [55, 50], reach: [90, 10] } }) // 5 pts on one
+    const unranked = pick({ fight_id: 'F4', style: { experience: [80, 40], reach: [null, 10] } })
+    const picks = [both, split, close, unranked]
+    const s = strat({ side: 'style', axes: ['experience', 'reach'] })
+    expect(runStrategy(picks, s, { stake: 100 }).map((b) => [b.f.fight_id, b.a])).toEqual([['F1', true], ['F3', true]])
+    // A 10-point lead on each skill leaves out the near-tie.
+    expect(runStrategy(picks, { ...s, lead: 10 }, { stake: 100 }).map((b) => b.f.fight_id)).toEqual(['F1'])
+    // Any side with several skills keeps only fights where its fighter leads on all of them.
+    expect(runStrategy(picks, { ...s, side: 'fav' }, { stake: 100 }).map((b) => b.f.fight_id)).toEqual(['F1', 'F3'])
+    expect(runStrategy(picks, { ...s, side: 'dog' }, { stake: 100 })).toHaveLength(0)
   })
 
   it('filters by weight class and start date', () => {

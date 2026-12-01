@@ -8,6 +8,11 @@ interface Props {
   onChange: (value: [number, number]) => void
   /** Names the two handles for screen readers: "<label>, low end" and "<label>, high end". */
   label: string
+  /**
+   * One handle, for a minimum: the high end stays at max and only the low
+   * handle shows, named "<label>" alone.
+   */
+  minOnly?: boolean
 }
 
 const THUMB =
@@ -27,7 +32,7 @@ const THUMB =
  * touch and screen readers work as they do on any slider. The handles cannot
  * cross: a handle dragged past the other stops where the other one is.
  */
-export default function RangeSlider({ min, max, step, value: [lo, hi], onChange, label }: Props) {
+export default function RangeSlider({ min, max, step, value: [lo, hi], onChange, label, minOnly = false }: Props) {
   const at = (v: number) => (v - min) / (max - min)
   const fill: CSSProperties = {
     left: `calc(10px + (100% - 20px) * ${at(lo)})`,
@@ -40,7 +45,7 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
       max={max}
       step={step}
       value={which === 'lo' ? lo : hi}
-      aria-label={`${label}, ${which === 'lo' ? 'low' : 'high'} end`}
+      aria-label={minOnly ? label : `${label}, ${which === 'lo' ? 'low' : 'high'} end`}
       onChange={(e) => {
         const v = Number(e.target.value)
         onChange(which === 'lo' ? [Math.min(v, hi), hi] : [lo, Math.max(v, lo)])
@@ -53,7 +58,7 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
       <div className="absolute left-2.5 right-2.5 top-4 h-1 rounded-sm bg-[var(--color-border-light)] dark:bg-[var(--color-border)]" />
       <div className="absolute top-4 h-1 rounded-sm bg-[var(--color-primary)]" style={fill} />
       {input('lo')}
-      {input('hi')}
+      {!minOnly && input('hi')}
     </div>
   )
 }
