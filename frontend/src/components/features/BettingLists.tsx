@@ -48,7 +48,7 @@ function Pager({ page, total, onPage, top }: { page: number; total: number; onPa
   return <Pagination page={page} totalPages={total} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} onPageChange={go} />
 }
 
-const BET_PAGE = 10 // the bets sit under the chart, so they page shorter than other lists
+const BET_PAGE = 7 // the bets sit under the chart, so they page shorter than other lists
 const PAGE = 20
 
 /**
