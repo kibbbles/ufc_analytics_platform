@@ -153,6 +153,12 @@ export default function UpcomingFightPage() {
             </div>
           )}
 
+          {(fighterA || fighterB) && (
+            <Card header={<span className={SECTION_LABEL}>Tale of the Tape</span>}>
+              <TaleOfTape a={fighterA} b={fighterB} nameA={nameA} nameB={nameB} />
+            </Card>
+          )}
+
           {(fight.fighter_a_id || fight.fighter_b_id) && (
             <Card header={<span className={SECTION_LABEL}>Recent Fights</span>}>
               <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6">
@@ -176,12 +182,6 @@ export default function UpcomingFightPage() {
                   </div>
                 ))}
               </div>
-            </Card>
-          )}
-
-          {(fighterA || fighterB) && (
-            <Card header={<span className={SECTION_LABEL}>Tale of the Tape</span>}>
-              <TaleOfTape a={fighterA} b={fighterB} nameA={nameA} nameB={nameB} />
             </Card>
           )}
         </div>
