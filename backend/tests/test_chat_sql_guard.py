@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from api.v1.endpoints import chat as chat_module  # noqa: E402
 from api.v1.endpoints.chat import ChatRequest  # noqa: E402
-from db.database import SessionLocal, engine  # noqa: E402
+from db.database import ReadSessionLocal, engine  # noqa: E402
 
 
 def _model_writes(sql):
@@ -40,7 +40,7 @@ def ask(monkeypatch):
 
     def run(sql):
         monkeypatch.setattr(chat_module, "_complete", _model_writes(sql))
-        db = SessionLocal()
+        db = ReadSessionLocal()  # what get_db yields
         try:
             return chat_module.chat(ChatRequest(question="anything"), db)
         finally:

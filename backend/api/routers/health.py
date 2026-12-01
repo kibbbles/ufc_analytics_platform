@@ -17,7 +17,7 @@ from sqlalchemy import text
 
 from core.config import settings
 from core.readiness import caches_warmed
-from db.database import SessionLocal
+from db.database import ReadSessionLocal
 
 logger = logging.getLogger(__name__)
 
@@ -42,10 +42,11 @@ def health_db():
     """Verifies the database is reachable by executing SELECT 1.
 
     Returns HTTP 200 when connected, HTTP 503 when not.
-    Uses a direct SessionLocal() call (not the request-scoped dependency)
-    so this works even outside a normal request lifecycle.
+    Uses a direct ReadSessionLocal() call (not the request-scoped dependency)
+    so this works even outside a normal request lifecycle, on the same engine
+    the API routes use.
     """
-    db = SessionLocal()
+    db = ReadSessionLocal()
     try:
         db.execute(text("SELECT 1"))
         logger.debug("health/db: database reachable")

@@ -11,7 +11,7 @@ that need the engine directly.
 
 import logging
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from core.config import settings
@@ -53,6 +53,46 @@ engine = create_engine(
 # ---------------------------------------------------------------------------
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+
+
+# Read-only engine for the API. The scrapers write, so they keep `engine`.
+#
+# AUTOCOMMIT drops the BEGIN before a request's first statement and the
+# ROLLBACK when its session closes: a one-query request went from 4 round
+# trips to 2 (pre-ping and the query), measured 2026-12-01. Postgres's default
+# READ COMMITTED already gives every statement its own snapshot, so endpoints
+# that run several queries lose no consistency.
+#
+# default_transaction_read_only is set on every new connection, so the
+# server refuses a write through this engine, including one in an explicit
+# transaction. It is a SET after connecting, not a startup option: Supabase's
+# pooler, which CI connects through, drops startup options (checked
+# 2026-12-01), and a read-only guard that only works on some paths is not one. A session can still SET it off, so this guards the API's own
+# code. It is no defense against SQL the API did not write (the chatbot's).
+read_engine = create_engine(
+    _db_url or "postgresql://",
+    isolation_level="AUTOCOMMIT",
+    pool_pre_ping=True,
+    pool_size=10,
+    max_overflow=20,
+    connect_args={
+        "connect_timeout": 10,
+        "options": "-c client_encoding=utf8",
+    },
+)
+
+
+@event.listens_for(read_engine, "connect")
+def _read_only(dbapi_conn, _record) -> None:
+    # Outside a transaction, so a later ROLLBACK cannot undo it.
+    autocommit = dbapi_conn.autocommit
+    dbapi_conn.autocommit = True
+    with dbapi_conn.cursor() as cur:
+        cur.execute("SET SESSION default_transaction_read_only = on")
+    dbapi_conn.autocommit = autocommit
+
+
+ReadSessionLocal = sessionmaker(autoflush=False, bind=read_engine)
 
 Base = declarative_base()
 
