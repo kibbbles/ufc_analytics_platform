@@ -102,7 +102,6 @@ GET  /api/v1/fights                                 paginated list (filters: eve
 GET  /api/v1/fights/{id}                            fight detail + round-by-round stats
 GET  /api/v1/events                                 paginated list (?year=)
 GET  /api/v1/events/{id}                            event + fight card
-POST /api/v1/predictions/fight-outcome              win probability (best-of-3 selection: LR, RF, XGBoost)
 GET  /api/v1/analytics/style-evolution              finish rates + output metrics by year (?weight_class=)
 GET  /api/v1/analytics/fighter-endurance/{id}       round-by-round performance profile
 GET  /api/v1/analytics/betting-insights/picks       settled live picks with odds; the page computes strategies from them

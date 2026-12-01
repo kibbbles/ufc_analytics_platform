@@ -556,36 +556,6 @@ export interface PastPredictionModalStats {
   calibration_pre_fight: CalibrationBin[]
 }
 
-// ── Predictions ──────────────────────────────────────────────────────────────
-
-export interface PredictionRequest {
-  fighter_a_id: string
-  fighter_b_id: string
-  weight_class?: string
-  fighter_a_weight_lbs?: number
-  fighter_a_reach_inches?: number
-  fighter_a_age?: number
-  fighter_b_weight_lbs?: number
-  fighter_b_reach_inches?: number
-  fighter_b_age?: number
-}
-
-export interface MethodProbabilities {
-  ko_tko: number
-  submission: number
-  decision: number
-}
-
-export interface PredictionResponse {
-  fighter_a_id: string
-  fighter_b_id: string
-  predicted_winner_id: string
-  win_probability: number
-  confidence: number
-  method_probabilities: MethodProbabilities
-  similar_fight_ids: string[]
-}
-
 // -- Fight detail breakdown (GET /upcoming/fights/{id}/breakdown) -------------
 
 export interface StyleAxis {
