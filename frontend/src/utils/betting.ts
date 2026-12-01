@@ -35,19 +35,24 @@ export const CONDS: [Cond, string][] = [
 export const CONV: Range = [0, 60]
 export const EDGE: Range = [-30, 30]
 export const PCT: Range = [0, 100]
+/** Top of "Lead by at least", in percentile points on each chosen skill. */
+export const LEAD_MAX = 50
 
 export interface Strategy {
   side: Side
   conv: Range
   edge: Range
-  /** Style axis key, or '' for no style filter. */
-  ax: string
+  /** Style axis keys. With several, the backed fighter must lead on every one. */
+  axes: string[]
+  /** With two or more axes: the lead required on each, in percentile points. */
+  lead: number
+  /** With exactly one axis: the backed fighter's and the opponent's percentile ranges. */
   mine: Range
   opp: Range
   cond: Cond[]
 }
 
-const BASE: Strategy = { side: 'fav', conv: CONV, edge: EDGE, ax: '', mine: PCT, opp: PCT, cond: [] }
+const BASE: Strategy = { side: 'fav', conv: CONV, edge: EDGE, axes: [], lead: 0, mine: PCT, opp: PCT, cond: [] }
 
 /** The ribbon and the All strategies table, in no particular order. */
 export const PRESETS: [string, Strategy][] = (
@@ -57,11 +62,11 @@ export const PRESETS: [string, Strategy][] = (
     ["Model's pick", { side: 'model' }],
     ['Model, 20pp+ conviction', { side: 'model', conv: [20, 60] }],
     ['Model, 5-15pp edge over Vegas', { side: 'model', edge: [5, 15] }],
-    ['Better striker', { side: 'style', ax: 'striking_offense' }],
-    ['Top-quarter striker vs bottom half', { side: 'style', ax: 'striking_offense', mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter wrestler vs bottom half', { side: 'style', ax: 'grappling_offense', mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter finisher vs bottom half', { side: 'style', ax: 'finishing', mine: [75, 100], opp: [0, 50] }],
-    ['Vegas pick with top-half striking defense', { side: 'fav', ax: 'striking_defense', mine: [50, 100] }],
+    ['Better striker', { side: 'style', axes: ['striking_offense'] }],
+    ['Top-quarter striker vs bottom half', { side: 'style', axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['Top-quarter wrestler vs bottom half', { side: 'style', axes: ['grappling_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['Top-quarter finisher vs bottom half', { side: 'style', axes: ['finishing'], mine: [75, 100], opp: [0, 50] }],
+    ['Vegas pick with top-half striking defense', { side: 'fav', axes: ['striking_defense'], mine: [50, 100] }],
     ['Model when it disagrees with Vegas', { side: 'model', cond: ['onlydog'] }],
     ['Dog hunter (+150 or longer)', { side: 'dog', cond: ['plus150'] }],
     ['Youth movement (3+ yrs younger)', { side: 'young', cond: ['gap3'] }],
@@ -95,12 +100,37 @@ export function styleGapA(f: BettingPick, ax: string): number | null {
   return !p || p[0] == null || p[1] == null ? null : p[0] - p[1]
 }
 
+/** Fighter A's gap on every axis, or null when either fighter is unranked on one. */
+function styleGaps(f: BettingPick, axes: string[]): number[] | null {
+  const g = axes.map((ax) => styleGapA(f, ax))
+  return g.some((x) => x == null) ? null : (g as number[])
+}
+
+/**
+ * True when fighter A leads on every chosen axis (by more than the lead, with
+ * two or more axes), false when B does, null when neither does or someone is
+ * unranked. One axis needs only a lead of more than zero.
+ */
+export function styleAheadA(f: BettingPick, s: Pick<Strategy, 'axes' | 'lead'>): boolean | null {
+  if (!s.axes.length) return null
+  const g = styleGaps(f, s.axes)
+  if (!g) return null
+  const m = s.axes.length > 1 ? s.lead : 0
+  if (g.every((x) => x > m)) return true
+  if (g.every((x) => x < -m)) return false
+  return null
+}
+
+/** Fights where both fighters are ranked on every one of these axes. */
+export const rankedOnAll = (picks: BettingPick[], axes: string[]) =>
+  axes.length ? picks.filter((f) => styleGaps(f, axes) != null).length : 0
+
 /** True to back fighter A, false for B, null when the side cannot decide this fight. */
 export function backsA(f: BettingPick, s: Strategy): boolean | null {
   const favA = f.odds_a < f.odds_b, even = f.odds_a === f.odds_b
   switch (s.side) {
     case 'model': return f.model_picked_a
-    case 'style': { const g = s.ax ? styleGapA(f, s.ax) : null; return g == null || g === 0 ? null : g > 0 }
+    case 'style': return styleAheadA(f, s)
     case 'fav': return even ? null : favA
     case 'dog': return even ? null : !favA
     case 'young': return f.age_diff_years == null || f.age_diff_years === 0 ? null : f.age_diff_years < 0
@@ -150,8 +180,11 @@ export function runStrategy(picks: BettingPick[], s: Strategy, { stake, weightCl
       const edge = ((a ? f.win_prob_a : 1 - f.win_prob_a) - (a ? f.implied_prob_a : f.implied_prob_b)) * 100
       if (!inRange(edge, s.edge, EDGE)) continue
     }
-    if (s.ax) {
-      const p = f.style?.[s.ax]
+    if (s.axes.length > 1) {
+      // Several skills: the backed fighter leads on every one (the style side already does).
+      if (styleAheadA(f, s) !== a) continue
+    } else if (s.axes.length === 1) {
+      const p = f.style?.[s.axes[0]]
       if (!p || p[0] == null || p[1] == null) continue
       const me = a ? p[0] : p[1], them = a ? p[1] : p[0]
       if (me < s.mine[0] || me > s.mine[1] || them < s.opp[0] || them > s.opp[1]) continue
