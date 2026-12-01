@@ -245,6 +245,41 @@ export default function PastPredictionFightPage() {
             </div>
           )}
 
+          {/* Style going into the bout, then the model's reasons for the pick shown above.
+              Side by side on wide screens, stacked on phones, as on the upcoming fight page. */}
+          {predItem &&
+            (breakdownLoading ? (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <Card>
+                  <LoadingSkeleton lines={8} />
+                </Card>
+                <Card>
+                  <LoadingSkeleton lines={8} />
+                </Card>
+              </div>
+            ) : !breakdown ? (
+              <p className="text-center text-sm text-[var(--color-text-muted)]">
+                The style comparison and model breakdown are unavailable right now.
+              </p>
+            ) : (
+              <div className="grid items-start gap-5 lg:grid-cols-2">
+                <StyleComparison
+                  profile={breakdown.style}
+                  note={breakdown.style_note}
+                  nameA={nameA}
+                  nameB={nameB}
+                  asOf={predItem.event_date}
+                />
+                <ModelReasons
+                  explanation={breakdown.explanation}
+                  note={breakdown.explanation_note}
+                  nameA={nameA}
+                  nameB={nameB}
+                  past
+                />
+              </div>
+            ))}
+
           {/* Tale of the Tape */}
           {(fighterA || fighterB) && (
             <Card header={<span className="type-label text-[var(--color-text-muted)]">Tale of the Tape</span>}>
@@ -283,41 +318,6 @@ export default function PastPredictionFightPage() {
               </div>
             </Card>
           )}
-
-          {/* Style going into the bout, then the model's reasons for the pick shown above.
-              Side by side on wide screens, stacked on phones, as on the upcoming fight page. */}
-          {predItem &&
-            (breakdownLoading ? (
-              <div className="grid gap-5 lg:grid-cols-2">
-                <Card>
-                  <LoadingSkeleton lines={8} />
-                </Card>
-                <Card>
-                  <LoadingSkeleton lines={8} />
-                </Card>
-              </div>
-            ) : !breakdown ? (
-              <p className="text-center text-sm text-[var(--color-text-muted)]">
-                The style comparison and model breakdown are unavailable right now.
-              </p>
-            ) : (
-              <div className="grid items-start gap-5 lg:grid-cols-2">
-                <StyleComparison
-                  profile={breakdown.style}
-                  note={breakdown.style_note}
-                  nameA={nameA}
-                  nameB={nameB}
-                  asOf={predItem.event_date}
-                />
-                <ModelReasons
-                  explanation={breakdown.explanation}
-                  note={breakdown.explanation_note}
-                  nameA={nameA}
-                  nameB={nameB}
-                  past
-                />
-              </div>
-            ))}
         </div>
       )}
     </div>
