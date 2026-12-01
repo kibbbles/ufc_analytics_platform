@@ -36,6 +36,7 @@ from api.routers.health import router as health_router
 from api.v1.router import v1_router
 from core.config import settings
 from core.logging import configure_logging
+from core import readiness
 from core.middleware import RequestIDMiddleware, TimingMiddleware
 from ml.loader import ModelStore
 
@@ -69,10 +70,14 @@ async def lifespan(app: FastAPI):
         app.state.models = ModelStore.empty()
 
     # Build the style percentiles, then the betting picks that rank fighters
-    # with them, in the background, so the first visitor does not wait for them.
+    # with them, in the background. /health/ready answers 200 once this is
+    # done, and Cloud Run's startup probe holds traffic until then.
     def warm_caches() -> None:
-        style_profile.warm()
-        betting_picks.warm()
+        try:
+            style_profile.warm()
+            betting_picks.warm()
+        finally:
+            readiness.caches_warmed.set()
 
     threading.Thread(target=warm_caches, daemon=True).start()
 
