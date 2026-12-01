@@ -197,31 +197,22 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                       {money(START + s.profit)}
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <div className={`inline-flex overflow-hidden rounded-md border ${BORDER}`}>
-                      {RANGES.map(([r]) => (
-                        <button
-                          key={r}
-                          type="button"
-                          aria-pressed={range === r}
-                          onClick={() => { setRange(r); redraw() }}
-                          className={`min-h-11 min-w-11 px-2.5 text-xs font-semibold ${
-                            range === r
-                              ? 'bg-[var(--color-text-primary-light)] text-white dark:bg-[var(--color-text-primary)] dark:text-[var(--color-bg)]'
-                              : `bg-white dark:bg-[var(--color-bg)] ${SUB}`
-                          }`}
-                        >
-                          {r}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={redraw}
-                      className={`min-h-11 rounded-md border ${BORDER} bg-white px-3 text-xs font-semibold active:border-[var(--color-primary)] dark:bg-[var(--color-bg)]`}
-                    >
-                      ▶ Replay
-                    </button>
+                  <div className={`inline-flex overflow-hidden rounded-md border ${BORDER}`}>
+                    {RANGES.map(([r]) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={range === r}
+                        onClick={() => { setRange(r); redraw() }}
+                        className={`min-h-11 min-w-11 px-2.5 text-xs font-semibold ${
+                          range === r
+                            ? 'bg-[var(--color-text-primary-light)] text-white dark:bg-[var(--color-text-primary)] dark:text-[var(--color-bg)]'
+                            : `bg-white dark:bg-[var(--color-bg)] ${SUB}`
+                        }`}
+                      >
+                        {r}
+                      </button>
+                    ))}
                   </div>
                 </div>
                 <BankrollChart bets={bets} start={START} drawKey={drawKey} />
