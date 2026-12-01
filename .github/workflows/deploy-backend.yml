@@ -65,6 +65,11 @@ jobs:
       # references set once on the service, and a deploy keeps them. Do not
       # pass secrets here: --set-env-vars replaces every plain env var and
       # stores the value in plain text in each revision's config.
+      #
+      # The startup probe holds traffic off a new instance until /health/ready
+      # says its caches are warm. Without it, the first visitor after a deploy
+      # waited 17-35 s for the betting picks and the page timed out at 15 s
+      # (2026-12-01). It allows up to 180 s (36 x 5 s); the warm-up takes ~35 s.
       - name: Deploy to Cloud Run
         run: |
           gcloud run deploy kabes-maybes-api \
@@ -72,6 +77,7 @@ jobs:
             --region us-central1 \
             --project kabes-maybes \
             --min-instances 1 \
+            --startup-probe=httpGet.path=/health/ready,httpGet.port=8080,periodSeconds=5,timeoutSeconds=3,failureThreshold=36 \
             --quiet
 
       # Old images are removed by an Artifact Registry cleanup policy on the

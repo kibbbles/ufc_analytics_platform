@@ -3,6 +3,7 @@
 Routes (mounted at root, no /api/v1 prefix):
     GET /health        Liveness check — returns env, version, timestamp
     GET /health/db     Readiness check — verifies DB is reachable
+    GET /health/ready  Startup check - 200 once the caches are warm (Cloud Run startup probe)
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from core.config import settings
+from core.readiness import caches_warmed
 from db.database import SessionLocal
 
 logger = logging.getLogger(__name__)
@@ -56,3 +58,15 @@ def health_db():
         )
     finally:
         db.close()
+
+
+@router.get("/health/ready", summary="Startup check")
+def health_ready():
+    """200 once this instance has built its caches, 503 before.
+
+    Cloud Run's startup probe polls this, so a new instance gets no traffic
+    while the style percentiles and betting picks are still building.
+    """
+    if caches_warmed.is_set():
+        return {"status": "ok", "caches": "warm"}
+    return JSONResponse(status_code=503, content={"status": "starting", "caches": "warming"})
