@@ -233,6 +233,20 @@ def _clean_sql(raw: str) -> str:
     return raw
 
 
+def _run_generated_sql(db: Session, sql: str) -> list[dict[str, Any]]:
+    """Run model-written SQL read-only, with a 5 s statement timeout.
+
+    The API engine runs in autocommit, where SET LOCAL would end with its own
+    statement. The timeout needs a real transaction to live in, so this
+    connection runs at READ COMMITTED. Call it before anything else uses the
+    session: the isolation level can only be set as the transaction starts.
+    """
+    conn = db.connection(execution_options={"isolation_level": "READ COMMITTED"})
+    conn.execute(text("SET TRANSACTION READ ONLY"))
+    conn.execute(text("SET LOCAL statement_timeout = '5s'"))
+    return [dict(r) for r in conn.execute(text(sql)).mappings().all()]
+
+
 def _rows_to_text(rows: list[dict[str, Any]]) -> str:
     """Convert DB rows to a compact text block for the LLM."""
     if not rows:
@@ -365,10 +379,7 @@ def chat(request: ChatRequest, db: Session = Depends(get_db)):
     # time-boxed: a prompt that talks the model into DELETE, UPDATE or DROP
     # fails here, as does a query that would tie up the database.
     try:
-        db.execute(text("SET TRANSACTION READ ONLY"))
-        db.execute(text("SET LOCAL statement_timeout = '5s'"))
-        rows = db.execute(text(sql)).mappings().all()
-        rows = [dict(r) for r in rows]
+        rows = _run_generated_sql(db, sql)
     except Exception as e:
         logger.warning("SQL execution failed: %s | SQL: %s", e, sql)
         return ChatResponse(

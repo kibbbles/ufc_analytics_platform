@@ -121,9 +121,9 @@ def _build_now(conn: Connection) -> list[dict]:
 
 def warm() -> None:
     """Build the cache in the background (app startup, and when it goes stale)."""
-    from db.database import engine
+    from db.database import read_engine
     try:
-        with engine.connect() as conn:
+        with read_engine.connect() as conn:
             _rebuild(conn, time.time())
     except Exception:
         logger.exception("betting picks cache rebuild failed")

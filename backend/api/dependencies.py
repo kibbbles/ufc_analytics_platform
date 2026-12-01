@@ -21,12 +21,16 @@ from typing import Generator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from db.database import SessionLocal
+from db.database import ReadSessionLocal
 
 
 def get_db() -> Generator[Session, None, None]:
-    """Yield a database session, guaranteed to close after the request."""
-    db = SessionLocal()
+    """Yield a read-only database session, guaranteed to close after the request.
+
+    Every API route only reads. The session runs on the read-only engine, so a
+    write fails at the database instead of landing.
+    """
+    db = ReadSessionLocal()
     try:
         yield db
     finally:
@@ -42,7 +46,7 @@ def check_db_connectivity() -> bool:
     Raises:
         RuntimeError: with a descriptive message if the connection fails.
     """
-    db = SessionLocal()
+    db = ReadSessionLocal()
     try:
         db.execute(text("SELECT 1"))
         return True

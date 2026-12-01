@@ -54,6 +54,33 @@ engine = create_engine(
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
+
+# Read-only engine for the API. The scrapers write, so they keep `engine`.
+#
+# AUTOCOMMIT drops the BEGIN before a request's first statement and the
+# ROLLBACK when its session closes: a one-query request went from 4 round
+# trips to 2 (pre-ping and the query), measured 2026-12-01. Postgres's default
+# READ COMMITTED already gives every statement its own snapshot, so endpoints
+# that run several queries lose no consistency.
+#
+# default_transaction_read_only is set when the connection opens, so the
+# server refuses a write through this engine, including one in an explicit
+# transaction. A session can still SET it off, so this guards the API's own
+# code. It is no defense against SQL the API did not write (the chatbot's).
+read_engine = create_engine(
+    _db_url or "postgresql://",
+    isolation_level="AUTOCOMMIT",
+    pool_pre_ping=True,
+    pool_size=10,
+    max_overflow=20,
+    connect_args={
+        "connect_timeout": 10,
+        "options": "-c client_encoding=utf8 -c default_transaction_read_only=on",
+    },
+)
+
+ReadSessionLocal = sessionmaker(autoflush=False, bind=read_engine)
+
 Base = declarative_base()
 
 

@@ -93,9 +93,9 @@ def _load(conn: Connection) -> tuple[pd.DataFrame, pd.Series]:
 
 def warm() -> None:
     """Build the cache in the background (app startup, and when it goes stale)."""
-    from db.database import engine
+    from db.database import read_engine
     try:
-        with engine.connect() as conn:
+        with read_engine.connect() as conn:
             _rebuild(conn)
     except Exception:
         import logging
