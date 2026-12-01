@@ -4,7 +4,7 @@ import { money, type Bet } from '@utils/betting'
 interface Props {
   bets: Bet[]
   start: number
-  /** Changes when the line should draw itself again (a new strategy, or Replay). */
+  /** Changes when the line should draw itself again (a new strategy or date range). */
   drawKey: number
 }
 
