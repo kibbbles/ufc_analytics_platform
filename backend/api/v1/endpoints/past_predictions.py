@@ -71,6 +71,8 @@ def _n_features(request: Request) -> int:
 
 from api.dependencies import get_db
 from api.v1.fight_breakdown import build_breakdown
+from api.v1.scorecard_stats import build_stats
+from core.warm_cache import WarmCache
 from schemas.past_prediction import (
     PastPredictionItem,
     PastPredictionSummary,
@@ -79,17 +81,18 @@ from schemas.past_prediction import (
     PastPredictionEventsResponse,
     PastPredictionEventDetail,
     PastPredictionFightsResponse,
-    ConfBucket,
-    WeightClassStat,
-    ModalStatsSection,
     PastPredictionModalStats,
-    VegasComparison,
-    VegasBucketStat,
-    CalibrationBin,
 )
 from schemas.upcoming import FightBreakdown
 
 logger = logging.getLogger(__name__)
+
+# The scorecard only changes when the Sunday pipeline archives results, so
+# /past-predictions and /stats are served from memory. A visitor never waits
+# for a rebuild: past the limit, the old numbers are served while one rebuilds.
+SCORECARD_CACHE_SECONDS = 60 * 60
+# The cached /past-predictions holds this many recent fights; ?limit slices it.
+_RECENT_MAX = 200
 
 router = APIRouter()
 
@@ -101,9 +104,20 @@ router = APIRouter()
 )
 def get_past_predictions(
     request: Request,
-    limit: int = Query(default=20, ge=1, le=200, description="Number of recent predictions to return"),
+    limit: int = Query(default=20, ge=1, le=_RECENT_MAX, description="Number of recent predictions to return"),
     db: Session = Depends(get_db),
 ) -> PastPredictionsResponse:
+    full = _scorecard_cache.get(db.connection)
+    # The feature count comes from the model loaded in this process, so it is
+    # read per request rather than cached with the numbers.
+    summary = full.summary.model_copy(update={"n_features": _n_features(request)})
+    return PastPredictionsResponse(summary=summary, recent=full.recent[:limit])
+
+
+def _build_past_predictions(db) -> PastPredictionsResponse:
+    """The scorecard summary and the _RECENT_MAX most recent predictions.
+    n_features is left at 0; the handler fills it in."""
+    limit = _RECENT_MAX
     # ---- Summary row (test-set only: event_date >= model test start) -------
     test_from = _test_date_from()   # e.g. "2023-12-16" from metrics.json
     summary_row = db.execute(text("""
@@ -261,7 +275,7 @@ def get_past_predictions(
         correct=correct,
         accuracy=accuracy,
         model_name=_best_model(),
-        n_features=_n_features(request),
+        n_features=0,
         test_ece=_test_ece(),
         avg_confidence=avg_confidence,
         high_conf_fights=high_conf_fights,
@@ -337,6 +351,17 @@ def get_past_predictions(
     recent = [PastPredictionItem(**dict(r)) for r in recent_rows]
 
     return PastPredictionsResponse(summary=summary, recent=recent)
+
+
+_scorecard_cache: WarmCache[PastPredictionsResponse] = WarmCache(
+    "scorecard", SCORECARD_CACHE_SECONDS, _build_past_predictions,
+)
+
+
+def warm() -> None:
+    """Build both scorecard caches (app startup, before traffic arrives)."""
+    _scorecard_cache.warm()
+    _stats_cache.warm()
 
 
 @router.get(
@@ -557,499 +582,12 @@ _DEDUP_CTE = """
 def get_past_prediction_stats(
     db: Session = Depends(get_db),
 ) -> PastPredictionModalStats:
-    test_from = _test_date_from()
-    _DATE_FILTER = "AND (:test_from = '' OR event_date >= CAST(:test_from AS date))"
-    _params: dict = {"test_from": test_from}
-    _BUCKET_CASE = """
-        CASE
-            WHEN confidence >= 0.30 THEN '30%+'
-            WHEN confidence >= 0.20 THEN '20-30%'
-            WHEN confidence >= 0.10 THEN '10-20%'
-            ELSE 'Under 10%'
-        END
-    """
+    return _stats_cache.get(db.connection)
 
-    # ── All predictions (dedup) ──────────────────────────────────────────────
-    all_bucket_rows = db.execute(text(f"""
-        WITH best AS (
-            SELECT DISTINCT ON (fight_id) confidence, is_correct, weight_class
-            FROM scored_predictions
-            WHERE TRUE {_DATE_FILTER}
-            ORDER BY fight_id,
-                     CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
-        )
-        SELECT {_BUCKET_CASE} AS bucket,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM best
-        WHERE confidence IS NOT NULL AND is_correct IS NOT NULL
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """), _params).mappings().all()
 
-    _WC_ORDER = """
-        CASE weight_class
-            WHEN 'Heavyweight'            THEN 1
-            WHEN 'Light Heavyweight'      THEN 2
-            WHEN 'Middleweight'           THEN 3
-            WHEN 'Welterweight'           THEN 4
-            WHEN 'Lightweight'            THEN 5
-            WHEN 'Featherweight'          THEN 6
-            WHEN 'Bantamweight'           THEN 7
-            WHEN 'Flyweight'              THEN 8
-            WHEN 'Women''s Featherweight' THEN 9
-            WHEN 'Women''s Bantamweight'  THEN 10
-            WHEN 'Women''s Flyweight'     THEN 11
-            WHEN 'Women''s Strawweight'   THEN 12
-            ELSE 99
-        END ASC
-    """
-
-    all_wc_rows = db.execute(text(f"""
-        WITH best AS (
-            SELECT DISTINCT ON (fight_id) weight_class, is_correct
-            FROM scored_predictions
-            WHERE TRUE {_DATE_FILTER}
-            ORDER BY fight_id,
-                     CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
-        )
-        SELECT weight_class,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM best
-        WHERE weight_class IS NOT NULL AND is_correct IS NOT NULL
-        GROUP BY weight_class
-        ORDER BY {_WC_ORDER}
-    """), _params).mappings().all()
-
-    # ── Pre-fight only ───────────────────────────────────────────────────────
-    pf_bucket_rows = db.execute(text(f"""
-        SELECT {_BUCKET_CASE} AS bucket,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM scored_predictions
-        WHERE prediction_source = 'pre_fight_archive'
-          AND confidence IS NOT NULL AND is_correct IS NOT NULL
-          {_DATE_FILTER}
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """), _params).mappings().all()
-
-    pf_wc_rows = db.execute(text(f"""
-        SELECT weight_class,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM scored_predictions
-        WHERE prediction_source = 'pre_fight_archive'
-          AND weight_class IS NOT NULL AND is_correct IS NOT NULL
-          {_DATE_FILTER}
-        GROUP BY weight_class
-        ORDER BY {_WC_ORDER}
-    """), _params).mappings().all()
-
-    # ── Raw rows for Python-computed metrics (calibration, Brier, ROC-AUC) ────
-    all_raw = db.execute(text("""
-        WITH best AS (
-            SELECT DISTINCT ON (fight_id)
-                confidence, is_correct, win_prob_a, win_prob_b,
-                actual_winner_id, fighter_a_id
-            FROM scored_predictions
-            WHERE (:test_from = '' OR event_date >= CAST(:test_from AS date))
-            ORDER BY fight_id,
-                     CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
-        )
-        SELECT * FROM best
-        WHERE confidence IS NOT NULL AND is_correct IS NOT NULL
-          AND win_prob_a IS NOT NULL AND win_prob_b IS NOT NULL
-          AND actual_winner_id IS NOT NULL AND fighter_a_id IS NOT NULL
-    """), _params).mappings().all()
-
-    pf_raw = db.execute(text("""
-        SELECT confidence, is_correct, win_prob_a, win_prob_b,
-               actual_winner_id, fighter_a_id
-        FROM scored_predictions
-        WHERE prediction_source = 'pre_fight_archive'
-          AND confidence IS NOT NULL AND is_correct IS NOT NULL
-          AND win_prob_a IS NOT NULL AND win_prob_b IS NOT NULL
-          AND actual_winner_id IS NOT NULL AND fighter_a_id IS NOT NULL
-          AND (:test_from = '' OR event_date >= CAST(:test_from AS date))
-    """), _params).mappings().all()
-
-    # ── Backtested only (prediction_source = 'backfill') ─────────────────────
-    bt_bucket_rows = db.execute(text(f"""
-        SELECT {_BUCKET_CASE} AS bucket,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM scored_predictions
-        WHERE prediction_source = 'backfill'
-          AND confidence IS NOT NULL AND is_correct IS NOT NULL
-          {_DATE_FILTER}
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """), _params).mappings().all()
-
-    bt_wc_rows = db.execute(text(f"""
-        SELECT weight_class,
-               COUNT(*) AS fights,
-               SUM(CASE WHEN is_correct THEN 1 ELSE 0 END)::int AS correct
-        FROM scored_predictions
-        WHERE prediction_source = 'backfill'
-          AND weight_class IS NOT NULL AND is_correct IS NOT NULL
-          {_DATE_FILTER}
-        GROUP BY weight_class
-        ORDER BY {_WC_ORDER}
-    """), _params).mappings().all()
-
-    bt_raw = db.execute(text("""
-        SELECT confidence, is_correct, win_prob_a, win_prob_b,
-               actual_winner_id, fighter_a_id
-        FROM scored_predictions
-        WHERE prediction_source = 'backfill'
-          AND confidence IS NOT NULL AND is_correct IS NOT NULL
-          AND win_prob_a IS NOT NULL AND win_prob_b IS NOT NULL
-          AND actual_winner_id IS NOT NULL AND fighter_a_id IS NOT NULL
-          AND (:test_from = '' OR event_date >= CAST(:test_from AS date))
-    """), _params).mappings().all()
-
-    def _roc_auc(y_true: list, y_score: list) -> float | None:
-        n_pos = sum(y_true)
-        n_neg = len(y_true) - n_pos
-        if n_pos == 0 or n_neg == 0:
-            return None
-        pairs = sorted(zip(y_score, y_true), key=lambda x: x[0], reverse=True)
-        auc = 0.0
-        pos_seen = 0
-        i = 0
-        while i < len(pairs):
-            j = i
-            while j < len(pairs) and pairs[j][0] == pairs[i][0]:
-                j += 1
-            group_pos = sum(1 for _, lbl in pairs[i:j] if lbl == 1)
-            group_neg = (j - i) - group_pos
-            auc += group_neg * pos_seen + 0.5 * group_pos * group_neg
-            pos_seen += group_pos
-            i = j
-        return auc / (n_pos * n_neg)
-
-    def _section_metrics(rows) -> tuple:
-        conf_correct, conf_incorrect, brier_vals, y_true, y_score = [], [], [], [], []
-        for r in rows:
-            is_correct = bool(r["is_correct"])
-            conf = float(r["confidence"])
-            (conf_correct if is_correct else conf_incorrect).append(conf)
-            a_won = str(r["actual_winner_id"]) == str(r["fighter_a_id"])
-            y_true.append(1 if a_won else 0)
-            y_score.append(float(r["win_prob_a"]))
-            brier_vals.append((float(r["win_prob_a"]) - (1.0 if a_won else 0.0)) ** 2)
-        avg_correct   = sum(conf_correct)   / len(conf_correct)   if conf_correct   else None
-        avg_incorrect = sum(conf_incorrect) / len(conf_incorrect) if conf_incorrect else None
-        brier = sum(brier_vals) / len(brier_vals) if brier_vals else None
-        auc   = _roc_auc(y_true, y_score)
-        bss = (1.0 - brier / 0.25) if brier is not None else None
-        return avg_correct, avg_incorrect, brier, bss, auc
-
-    def _buckets(rows: list) -> list[ConfBucket]:
-        out = []
-        for r in rows:
-            f = int(r["fights"])
-            c = int(r["correct"])
-            out.append(ConfBucket(label=r["bucket"], fights=f, correct=c,
-                                  accuracy=c / f if f else 0.0))
-        return out
-
-    def _wc(rows: list) -> list[WeightClassStat]:
-        out = []
-        for r in rows:
-            f = int(r["fights"])
-            c = int(r["correct"])
-            out.append(WeightClassStat(weight_class=r["weight_class"], fights=f, correct=c,
-                                       accuracy=c / f if f else 0.0))
-        return out
-
-    all_avg_correct, all_avg_incorrect, all_brier, all_bss, all_auc = _section_metrics(all_raw)
-    pf_avg_correct,  pf_avg_incorrect,  pf_brier,  pf_bss,  pf_auc  = _section_metrics(pf_raw)
-    bt_avg_correct,  bt_avg_incorrect,  bt_brier,  bt_bss,  bt_auc  = _section_metrics(bt_raw)
-
-    # ── Calibration of the live displayed probabilities ──────────────────────
-    # Bin live predictions by the probability shown for the model's PICK
-    # (max of the two win probs). If the displayed number is honest, the actual
-    # hit rate in each bin should track the predicted probability.
-    calib_rows = db.execute(text("""
-        WITH picks AS (
-            SELECT GREATEST(win_prob_a, win_prob_b) AS p, is_correct
-            FROM scored_predictions
-            WHERE prediction_source = 'pre_fight_archive'
-              AND is_correct IS NOT NULL
-              AND win_prob_a IS NOT NULL AND win_prob_b IS NOT NULL
-              AND (:test_from = '' OR event_date >= CAST(:test_from AS date))
-        )
-        SELECT
-            CASE
-                WHEN p >= 0.9 THEN '90-100%'
-                WHEN p >= 0.8 THEN '80-90%'
-                WHEN p >= 0.7 THEN '70-80%'
-                WHEN p >= 0.6 THEN '60-70%'
-                ELSE '50-60%'
-            END AS label,
-            AVG(p)                                       AS predicted,
-            AVG(CASE WHEN is_correct THEN 1.0 ELSE 0.0 END) AS actual,
-            COUNT(*)                                     AS fights
-        FROM picks
-        GROUP BY label
-        ORDER BY MIN(p)
-    """), {"test_from": test_from}).mappings().all()
-
-    calibration_pre_fight = [
-        CalibrationBin(
-            label=r["label"],
-            predicted=float(r["predicted"]),
-            actual=float(r["actual"]),
-            fights=int(r["fights"]),
-        )
-        for r in calib_rows
-    ]
-
-    # ── vs-Vegas comparison ───────────────────────────────────────────────────
-    _VEGAS_CTE = """
-        WITH best AS (
-            SELECT DISTINCT ON (fight_id)
-                implied_prob_a, win_prob_a, actual_winner_id, fighter_a_id, confidence
-            FROM scored_predictions
-            ORDER BY fight_id,
-                     CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
-        )
-    """
-    _VEGAS_COLS = """
-        COUNT(*) AS sample_size,
-        SUM(CASE WHEN
-            (implied_prob_a > 0.5 AND actual_winner_id = fighter_a_id)
-            OR (implied_prob_a <= 0.5 AND actual_winner_id != fighter_a_id)
-            THEN 1 ELSE 0 END) AS vegas_correct,
-        SUM(CASE WHEN
-            (win_prob_a >= 0.5 AND actual_winner_id = fighter_a_id)
-            OR (win_prob_a < 0.5 AND actual_winner_id != fighter_a_id)
-            THEN 1 ELSE 0 END) AS model_correct,
-        SUM(CASE WHEN
-            (win_prob_a >= 0.5) != (implied_prob_a > 0.5)
-            THEN 1 ELSE 0 END) AS disagree_count,
-        SUM(CASE WHEN
-            (win_prob_a >= 0.5) != (implied_prob_a > 0.5)
-            AND ((win_prob_a >= 0.5 AND actual_winner_id = fighter_a_id)
-                 OR (win_prob_a < 0.5 AND actual_winner_id != fighter_a_id))
-            THEN 1 ELSE 0 END) AS disagree_correct
-    """
-    _VEGAS_WHERE = """
-        WHERE implied_prob_a IS NOT NULL
-          AND actual_winner_id IS NOT NULL
-          AND win_prob_a IS NOT NULL
-    """
-    _BUCKET_CASE = """
-        CASE
-            WHEN confidence >= 0.30 THEN '30%+'
-            WHEN confidence >= 0.20 THEN '20-30%'
-            WHEN confidence >= 0.10 THEN '10-20%'
-            ELSE 'Under 10%'
-        END
-    """
-
-    vegas_row = db.execute(text(f"""
-        {_VEGAS_CTE}
-        SELECT {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-    """)).mappings().first()
-
-    vegas_bucket_rows = db.execute(text(f"""
-        {_VEGAS_CTE}
-        SELECT
-            ({_BUCKET_CASE}) AS bucket,
-            {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """)).mappings().all()
-
-    vegas_cmp = None
-    if vegas_row and int(vegas_row["sample_size"]) > 0:
-        n = int(vegas_row["sample_size"])
-        vc = int(vegas_row["vegas_correct"])
-        mc = int(vegas_row["model_correct"])
-        dc = int(vegas_row["disagree_count"])
-        dcc = int(vegas_row["disagree_correct"])
-
-        by_conviction = []
-        for br in vegas_bucket_rows:
-            bn = int(br["sample_size"])
-            bdc = int(br["disagree_count"])
-            bdcc = int(br["disagree_correct"])
-            by_conviction.append(VegasBucketStat(
-                label=br["bucket"],
-                sample_size=bn,
-                model_accuracy=int(br["model_correct"]) / bn if bn else 0.0,
-                vegas_accuracy=int(br["vegas_correct"]) / bn if bn else 0.0,
-                disagree_count=bdc,
-                disagree_accuracy=(bdcc / bdc) if bdc > 0 else None,
-            ))
-
-        vegas_cmp = VegasComparison(
-            sample_size=n,
-            vegas_accuracy=vc / n,
-            model_accuracy=mc / n,
-            disagree_count=dc,
-            disagree_accuracy=(dcc / dc) if dc > 0 else None,
-            by_conviction=by_conviction,
-        )
-
-    # ── vs-Vegas (pre_fight_archive only — genuinely no look-ahead) ──────────
-    _VEGAS_PF_CTE = """
-        WITH best AS (
-            SELECT implied_prob_a, win_prob_a, actual_winner_id, fighter_a_id, confidence
-            FROM scored_predictions
-            WHERE prediction_source = 'pre_fight_archive'
-        )
-    """
-
-    vegas_pf_row = db.execute(text(f"""
-        {_VEGAS_PF_CTE}
-        SELECT {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-    """)).mappings().first()
-
-    vegas_pf_bucket_rows = db.execute(text(f"""
-        {_VEGAS_PF_CTE}
-        SELECT
-            ({_BUCKET_CASE}) AS bucket,
-            {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """)).mappings().all()
-
-    vegas_pf_cmp = None
-    if vegas_pf_row and int(vegas_pf_row["sample_size"]) > 0:
-        n = int(vegas_pf_row["sample_size"])
-        vc = int(vegas_pf_row["vegas_correct"])
-        mc = int(vegas_pf_row["model_correct"])
-        dc = int(vegas_pf_row["disagree_count"])
-        dcc = int(vegas_pf_row["disagree_correct"])
-
-        by_conviction = []
-        for br in vegas_pf_bucket_rows:
-            bn = int(br["sample_size"])
-            bdc = int(br["disagree_count"])
-            bdcc = int(br["disagree_correct"])
-            by_conviction.append(VegasBucketStat(
-                label=br["bucket"],
-                sample_size=bn,
-                model_accuracy=int(br["model_correct"]) / bn if bn else 0.0,
-                vegas_accuracy=int(br["vegas_correct"]) / bn if bn else 0.0,
-                disagree_count=bdc,
-                disagree_accuracy=(bdcc / bdc) if bdc > 0 else None,
-            ))
-
-        vegas_pf_cmp = VegasComparison(
-            sample_size=n,
-            vegas_accuracy=vc / n,
-            model_accuracy=mc / n,
-            disagree_count=dc,
-            disagree_accuracy=(dcc / dc) if dc > 0 else None,
-            by_conviction=by_conviction,
-        )
-
-    # ── vs-Vegas (backfill only — backtested corrected model) ────────────────
-    _VEGAS_BT_CTE = """
-        WITH best AS (
-            SELECT implied_prob_a, win_prob_a, actual_winner_id, fighter_a_id, confidence
-            FROM scored_predictions
-            WHERE prediction_source = 'backfill'
-        )
-    """
-
-    vegas_bt_row = db.execute(text(f"""
-        {_VEGAS_BT_CTE}
-        SELECT {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-    """)).mappings().first()
-
-    vegas_bt_bucket_rows = db.execute(text(f"""
-        {_VEGAS_BT_CTE}
-        SELECT
-            ({_BUCKET_CASE}) AS bucket,
-            {_VEGAS_COLS}
-        FROM best
-        {_VEGAS_WHERE}
-        GROUP BY bucket
-        ORDER BY MIN(confidence) DESC
-    """)).mappings().all()
-
-    vegas_bt_cmp = None
-    if vegas_bt_row and int(vegas_bt_row["sample_size"]) > 0:
-        n = int(vegas_bt_row["sample_size"])
-        vc = int(vegas_bt_row["vegas_correct"])
-        mc = int(vegas_bt_row["model_correct"])
-        dc = int(vegas_bt_row["disagree_count"])
-        dcc = int(vegas_bt_row["disagree_correct"])
-
-        by_conviction = []
-        for br in vegas_bt_bucket_rows:
-            bn = int(br["sample_size"])
-            bdc = int(br["disagree_count"])
-            bdcc = int(br["disagree_correct"])
-            by_conviction.append(VegasBucketStat(
-                label=br["bucket"],
-                sample_size=bn,
-                model_accuracy=int(br["model_correct"]) / bn if bn else 0.0,
-                vegas_accuracy=int(br["vegas_correct"]) / bn if bn else 0.0,
-                disagree_count=bdc,
-                disagree_accuracy=(bdcc / bdc) if bdc > 0 else None,
-            ))
-
-        vegas_bt_cmp = VegasComparison(
-            sample_size=n,
-            vegas_accuracy=vc / n,
-            model_accuracy=mc / n,
-            disagree_count=dc,
-            disagree_accuracy=(dcc / dc) if dc > 0 else None,
-            by_conviction=by_conviction,
-        )
-
-    return PastPredictionModalStats(
-        all=ModalStatsSection(
-            conf_buckets=_buckets(all_bucket_rows),
-            weight_classes=_wc(all_wc_rows),
-            avg_conf_correct=all_avg_correct,
-            avg_conf_incorrect=all_avg_incorrect,
-            brier_score=all_brier,
-            brier_skill_score=all_bss,
-            roc_auc=all_auc,
-        ),
-        pre_fight=ModalStatsSection(
-            conf_buckets=_buckets(pf_bucket_rows),
-            weight_classes=_wc(pf_wc_rows),
-            avg_conf_correct=pf_avg_correct,
-            avg_conf_incorrect=pf_avg_incorrect,
-            brier_score=pf_brier,
-            brier_skill_score=pf_bss,
-            roc_auc=pf_auc,
-        ),
-        backtest=ModalStatsSection(
-            conf_buckets=_buckets(bt_bucket_rows),
-            weight_classes=_wc(bt_wc_rows),
-            avg_conf_correct=bt_avg_correct,
-            avg_conf_incorrect=bt_avg_incorrect,
-            brier_score=bt_brier,
-            brier_skill_score=bt_bss,
-            roc_auc=bt_auc,
-        ),
-        vegas=vegas_cmp,
-        vegas_pre_fight=vegas_pf_cmp,
-        vegas_backtest=vegas_bt_cmp,
-        calibration_pre_fight=calibration_pre_fight,
-    )
+_stats_cache: WarmCache[PastPredictionModalStats] = WarmCache(
+    "scorecard stats", SCORECARD_CACHE_SECONDS, lambda conn: build_stats(conn, _test_date_from()),
+)
 
 
 @router.get(
