@@ -162,46 +162,6 @@ Event detail with full fight card.
 
 ---
 
-## Predictions  `/api/v1/predictions`
-
-### POST /api/v1/predictions/fight-outcome
-Predict the outcome of a matchup.
-
-> **Note:** Returns a stub 50/50 response until the ML model is integrated in Task 6.
-
-**Request:**
-```json
-{
-  "fighter_a_id": "abc123",
-  "fighter_b_id": "def456",
-  "fighter_a_age": 30,
-  "fighter_a_reach_inches": 74.0,
-  "fighter_b_weight_lbs": 155.0
-}
-```
-`fighter_a_id` and `fighter_b_id` are required. All slider override fields are optional.
-
-**Response:**
-```json
-{
-  "fighter_a_id": "abc123",
-  "fighter_b_id": "def456",
-  "predicted_winner_id": "abc123",
-  "win_probability": 0.5,
-  "confidence": 0.0,
-  "method_probabilities": {
-    "ko_tko": 0.33,
-    "submission": 0.33,
-    "decision": 0.34
-  },
-  "similar_fight_ids": []
-}
-```
-
-**404** if either fighter ID is not found.
-
----
-
 ## Analytics  `/api/v1/analytics`
 
 ### GET /api/v1/analytics/style-evolution

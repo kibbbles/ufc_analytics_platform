@@ -24,7 +24,4 @@ export type {
   StyleEvolutionResponse,
   EnduranceRoundData,
   FighterEnduranceResponse,
-  PredictionRequest,
-  MethodProbabilities,
-  PredictionResponse,
 } from './api'
