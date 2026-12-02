@@ -78,9 +78,9 @@ export function BetList({ bets }: { bets: Bet[] }) {
 
   return (
     <section className="mt-8">
-      <h2 ref={head} className="type-section-title scroll-mt-20">Your bets</h2>
+      <h2 ref={head} className="type-section-title scroll-mt-20">The bets it would have made</h2>
       <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-        Every fight this strategy bet on, newest first. Tap one to open the fight.
+        Every past fight this strategy would have bet on, newest first. Tap one to open the fight.
       </p>
       <div className="mt-3 mb-3 flex flex-wrap gap-2">
         <div className="relative flex-1 min-w-[160px]">

@@ -138,7 +138,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
   }
 
   const diff = s.profit - s.favProfit
-  const firstMonth = new Date(first + 'T00:00:00').toLocaleDateString('en-US', { month: 'long' })
+  const firstMonth = new Date(first + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
   return (
     <div className="mx-auto max-w-6xl">
