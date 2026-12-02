@@ -17,6 +17,9 @@ Rotating the password means updating all three, and the GitHub one must keep the
 
 All three authenticate as user `postgres` with the same password. Only the host and port-routing differ.
 
+The chatbot logs in separately, as `chat_reader`, with its own password in one store (`CHAT_DATABASE_URL`, below).
+Rotating the `postgres` password does not touch it.
+
 ## Full inventory of secret stores
 
 ### 1. Local `.env` (developer machine, git-ignored)
@@ -33,7 +36,7 @@ Holds:
 Enumerate with `gh secret list`. Current secrets:
 - `DATABASE_URL` - Supabase, **pooler host**. Used by six workflows: daily-keepalive, weekly-ufc-scraper, post-scrape-clean, feature-engineering, retrain, upcoming-predictions.
 - `GCP_SA_KEY` - Google Cloud service-account JSON key. Used by deploy-backend to authenticate to Google Cloud.
-- `GROQ_API_KEY` - Groq LLM. Used by deploy-backend, which passes it to Cloud Run as an environment variable.
+- `GROQ_API_KEY` - Groq LLM. No workflow reads it since 2026-10-10, when the deployed key moved to Secret Manager; it is a leftover and can be deleted.
 - `ODDS_API_KEY` - betting-odds provider. Used by upcoming-predictions.
 - `GITHUB_TOKEN` - provided automatically by GitHub Actions, not managed by us. Used by retrain to commit model artifacts.
 
@@ -42,10 +45,15 @@ Enumerate with `gh secret list`. Current secrets:
 Referenced by the Cloud Run service `kabes-maybes-api`:
 - `DATABASE_URL` - Supabase, direct host. The service references version `:latest`, so a rotation is applied by adding a new version.
 - `ALLOWED_ORIGINS` - CORS origins for the API. Not a credential, but rotated the same way if the frontend domain changes.
+- `GROQ_API_KEY` - Groq LLM, used by the chat endpoint. In Secret Manager since 2026-10-10 (`383c11c`); deploys keep the reference and never set it.
+- `CHAT_DATABASE_URL` - Supabase, direct host, user `chat_reader`: the chatbot's own login, which can only read nine tables (migration 018, 2026-12-02). Unset, the chatbot would fall back to `DATABASE_URL` and the `postgres` role.
 
-### 4. Google Cloud Run environment variables (set at deploy time)
+All four references are set once on the service, and a deploy keeps them.
+Each one is read as version `:latest`, so a rotation is applied by adding a new version.
 
-- `GROQ_API_KEY` - set on every deploy by `deploy-backend.yml` from the GitHub secret of the same name (`--set-env-vars`). It is NOT in Secret Manager; the deploy workflow removes any old secret binding and sets it as a plain env var. So the source of truth for the deployed value is the GitHub secret.
+### 4. Google Cloud Run environment variables
+
+None hold a credential.
 
 ### 5. Vercel (frontend project)
 
@@ -66,12 +74,34 @@ This is the high-risk one. Update all three stores.
    - Cloud Run: hit `/health/db` and confirm 200.
    - Local: run any script that opens a session, or `python -c "from db.database import SessionLocal; SessionLocal().execute(__import__('sqlalchemy').text('select 1'))"`.
 
+### Rotating the chatbot's `chat_reader` password
+
+One store only. In PowerShell 7, in one window:
+
+```powershell
+$pw = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(24)).ToLower()
+"ALTER ROLE chat_reader PASSWORD '$pw';" | Set-Clipboard
+```
+
+1. Paste into the Supabase SQL editor and run it.
+2. Add a new version of the secret. `WriteAllText` writes no trailing newline; piping a string to `gcloud` from PowerShell adds one, which breaks the login.
+
+```powershell
+$f = New-TemporaryFile
+[IO.File]::WriteAllText($f, "postgresql://chat_reader:${pw}@db.mklpmbqpegbsistkoskm.supabase.co:5432/postgres")
+gcloud secrets versions add CHAT_DATABASE_URL --data-file="$f" --project kabes-maybes
+Remove-Item $f; Remove-Variable pw; Set-Clipboard -Value ' '
+```
+
+3. The running revision keeps the old value until it restarts, and the old password stops working at step 1, so redeploy the same image: `gcloud run services update kabes-maybes-api --region us-central1 --project kabes-maybes --update-secrets CHAT_DATABASE_URL=CHAT_DATABASE_URL:latest`.
+4. Verify: ask the chatbot a question on the site and confirm it answers.
+
 ### Rotating `GROQ_API_KEY`
 
 1. Regenerate the key in the Groq console.
-2. Update the GitHub Actions secret `GROQ_API_KEY`.
+2. Add a new version of the Secret Manager secret `GROQ_API_KEY`, the same way as `CHAT_DATABASE_URL` above.
 3. Update local `.env`.
-4. Redeploy the backend so Cloud Run picks up the new value: push a backend change, or run the deploy-backend workflow via `workflow_dispatch`.
+4. Roll out a new revision so Cloud Run reads the new version (step 3 above, with `GROQ_API_KEY`).
 
 ### Rotating `ODDS_API_KEY`
 
