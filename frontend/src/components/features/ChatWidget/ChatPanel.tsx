@@ -142,7 +142,7 @@ export default function ChatPanel({ onClose }: Props) {
         <button
           onClick={onClose}
           aria-label="Close chat"
-          className="rounded-md p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)] transition-colors"
+          className="-my-2 -mr-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] active:bg-[var(--color-border-light)] dark:active:bg-[var(--color-border)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)] transition-colors"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />

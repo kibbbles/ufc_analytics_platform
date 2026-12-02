@@ -111,7 +111,7 @@ export default function OddsCalculator({
             </span>
             <button
               onClick={() => setOpen(false)}
-              className="text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)]"
+              className="-my-3 -mr-3 inline-flex h-11 w-11 items-center justify-center rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] active:bg-[var(--color-border-light)] dark:hover:text-[var(--color-text-primary)] dark:active:bg-[var(--color-border)]"
               aria-label="Close"
             >
               <svg

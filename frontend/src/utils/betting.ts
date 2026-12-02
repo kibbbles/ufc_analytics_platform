@@ -3,21 +3,35 @@
  * what that bet paid, and the summaries the page shows.
  *
  * Everything runs over the settled live picks with pre-fight odds
- * (GET /analytics/betting-insights/picks). A strategy is a side to back plus
- * filters; a fight the side cannot decide (even odds, equal ages, an unranked
- * fighter) is skipped, never guessed.
+ * (GET /analytics/betting-insights/picks). A strategy is one or more traits of
+ * the fighter to back plus filters; a fight where no one fighter has every
+ * trait (even odds, equal ages, an unranked fighter, or the traits split
+ * between the two) is skipped, never guessed.
  */
 import { americanToPayout } from './odds'
 import type { BettingPick } from '@t/api'
 
-export type Side = 'fav' | 'dog' | 'model' | 'style' | 'young' | 'reach' | 'tall' | 'streak'
-export type Cond = 'plus150' | 'onlyfav' | 'onlydog' | 'agree' | 'gap3' | 'title'
+export type Side = 'fav' | 'dog' | 'model' | 'style' | 'young' | 'reach' | 'tall' | 'streak' | 'fresh'
+export type Cond = 'plus150' | 'gap3' | 'title' | Situation
+export type Situation = 'main' | 'oppko' | 'opprust' | 'oppup' | 'medown' | 'oppdebut'
 export type Range = [number, number]
 
+/** Traits of the fighter to back. A strategy picks one or more; the same fighter must have all of them. */
 export const SIDES: [Side, string][] = [
   ['fav', 'Vegas pick'], ['dog', 'Vegas underdog'], ['model', "Model's pick"], ['style', 'Style edge'],
-  ['young', 'Younger fighter'], ['reach', 'Longer reach'], ['tall', 'Taller'], ['streak', 'Hotter streak'],
+  ['young', 'Younger'], ['reach', 'Longer reach'], ['tall', 'Taller'], ['streak', 'Hotter streak'],
+  ['fresh', 'Fresher (shorter layoff)'],
 ]
+export const sideLabel = (k: Side) => SIDES.find((x) => x[0] === k)![1]
+
+/** Traits no fighter can have together: picking one drops the other. */
+const EXCLUSIVE: Partial<Record<Side, Side>> = { fav: 'dog', dog: 'fav' }
+
+/** The traits after tapping k: off if on (unless it is the last one), on if off. */
+export function toggleSide(sides: Side[], k: Side): Side[] {
+  if (sides.includes(k)) return sides.length > 1 ? sides.filter((x) => x !== k) : sides
+  return [...sides.filter((x) => x !== EXCLUSIVE[k]), k]
+}
 
 /** The fight page's style comparison axes, in its order. */
 export const AXES: [string, string][] = [
@@ -27,9 +41,15 @@ export const AXES: [string, string][] = [
 ]
 
 export const CONDS: [Cond, string][] = [
-  ['plus150', 'Odds +150 or longer'], ['onlyfav', 'Bet is the favorite'], ['onlydog', 'Bet is the underdog'],
-  ['agree', 'Model agrees'], ['gap3', 'Age gap 3+ yrs'], ['title', 'Title fights'],
+  ['plus150', 'Odds +150 or longer'], ['gap3', 'Age gap 3+ yrs'], ['title', 'Title fights'],
 ]
+
+/** Each fighter's situation coming in, seen from the fighter you back. */
+export const SITUATIONS: [Situation, string][] = [
+  ['main', 'Main event (5 rounds)'], ['oppko', 'Opponent off a KO loss'], ['opprust', 'Opponent out 1 year+'],
+  ['oppup', 'Opponent moving up'], ['medown', 'Your fighter moving down'], ['oppdebut', "Opponent's UFC debut"],
+]
+export const condLabel = (k: Cond) => [...CONDS, ...SITUATIONS].find((x) => x[0] === k)![1]
 
 /** Slider bounds. The ends are open: the top means "and above", the bottom "and below". */
 export const CONV: Range = [0, 60]
@@ -39,7 +59,8 @@ export const PCT: Range = [0, 100]
 export const LEAD_MAX = 50
 
 export interface Strategy {
-  side: Side
+  /** Traits of the fighter to back; at least one. */
+  sides: Side[]
   conv: Range
   edge: Range
   /** Style axis keys. With several, the backed fighter must lead on every one. */
@@ -52,31 +73,61 @@ export interface Strategy {
   cond: Cond[]
 }
 
-const BASE: Strategy = { side: 'fav', conv: CONV, edge: EDGE, axes: [], lead: 0, mine: PCT, opp: PCT, cond: [] }
+export const DEFAULT_STRATEGY: Strategy = { sides: ['fav'], conv: CONV, edge: EDGE, axes: [], lead: 0, mine: PCT, opp: PCT, cond: [] }
+const BASE = DEFAULT_STRATEGY
+
+/** The stake a new visitor starts with: $1,000 covers every live fight at $50 even for the Vegas pick. */
+export const DEFAULT_STAKE = 50
+/** The starting bankroll, and so the most one bet can be. */
+export const START = 1000
 
 /** The ribbon and the All strategies table, in no particular order. */
 export const PRESETS: [string, Strategy][] = (
   [
-    ['Always the Vegas pick', { side: 'fav' }],
-    ['Always the underdog', { side: 'dog' }],
-    ["Model's pick", { side: 'model' }],
-    ['Model, 20pp+ conviction', { side: 'model', conv: [20, 60] }],
-    ['Model, 5-15pp edge over Vegas', { side: 'model', edge: [5, 15] }],
-    ['Better striker', { side: 'style', axes: ['striking_offense'] }],
-    ['Top-quarter striker vs bottom half', { side: 'style', axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter wrestler vs bottom half', { side: 'style', axes: ['grappling_offense'], mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter finisher vs bottom half', { side: 'style', axes: ['finishing'], mine: [75, 100], opp: [0, 50] }],
-    ['Vegas pick with top-half striking defense', { side: 'fav', axes: ['striking_defense'], mine: [50, 100] }],
-    ['Model when it disagrees with Vegas', { side: 'model', cond: ['onlydog'] }],
-    ['Dog hunter (+150 or longer)', { side: 'dog', cond: ['plus150'] }],
-    ['Youth movement (3+ yrs younger)', { side: 'young', cond: ['gap3'] }],
-    ['Younger + model agrees', { side: 'young', cond: ['agree'] }],
-    ['Younger fighter', { side: 'young' }],
-    ['Longer reach', { side: 'reach' }],
-    ['Taller', { side: 'tall' }],
-    ['Hotter streak', { side: 'streak' }],
+    ['Always the Vegas pick', { sides: ['fav'] }],
+    ['Always the underdog', { sides: ['dog'] }],
+    ["Model's pick", { sides: ['model'] }],
+    ['Model, 20pp+ conviction', { sides: ['model'], conv: [20, 60] }],
+    ['Model, 5-15pp edge over Vegas', { sides: ['model'], edge: [5, 15] }],
+    ['Better striker', { sides: ['style'], axes: ['striking_offense'] }],
+    ['Top-quarter striker vs bottom half', { sides: ['style'], axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['Top-quarter wrestler vs bottom half', { sides: ['style'], axes: ['grappling_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['Top-quarter finisher vs bottom half', { sides: ['style'], axes: ['finishing'], mine: [75, 100], opp: [0, 50] }],
+    ['Vegas pick with top-half striking defense', { sides: ['fav'], axes: ['striking_defense'], mine: [50, 100] }],
+    ['Model when it disagrees with Vegas', { sides: ['model', 'dog'] }],
+    ['Dog hunter (+150 or longer)', { sides: ['dog'], cond: ['plus150'] }],
+    ['Youth movement (3+ yrs younger)', { sides: ['young'], cond: ['gap3'] }],
+    ['Younger + model agrees', { sides: ['young', 'model'] }],
+    ['Younger fighter', { sides: ['young'] }],
+    ['Longer reach', { sides: ['reach'] }],
+    ['Taller', { sides: ['tall'] }],
+    ['Hotter streak', { sides: ['streak'] }],
+    ['Younger, taller and longer reach', { sides: ['young', 'tall', 'reach'] }],
+    ['Fresher fighter', { sides: ['fresh'] }],
   ] as [string, Partial<Strategy>][]
 ).map(([name, s]) => [name, { ...BASE, ...s }])
+
+const ord = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
+
+/** A conviction or edge range in words, "+5pp or more". */
+export function rangeText([l, h]: Range, [min, max]: Range, signed: boolean) {
+  const f = (v: number) => `${signed && v > 0 ? '+' : ''}${v}pp`
+  if (l <= min && h >= max) return 'Any'
+  if (l <= min) return `${f(h)} or less`
+  if (h >= max) return `${f(l)} or more`
+  return `${f(l)} to ${f(h)}`
+}
+
+/** A percentile range in words, "75th or higher". */
+export function pctText([l, h]: Range) {
+  if (l <= 0 && h >= 100) return 'Any'
+  if (l <= 0) return `${ord(h)} or lower`
+  if (h >= 100) return `${ord(l)} or higher`
+  return `${ord(l)} to ${ord(h)}`
+}
+
+/** True when a slider covers its whole range, i.e. filters nothing. */
+export const isFull = (r: Range, [min, max]: Range) => r[0] <= min && r[1] >= max
 
 /** Fewer bets than this and a return says little; the page flags it. */
 export const SMALL_SAMPLE = 50
@@ -125,10 +176,10 @@ export function styleAheadA(f: BettingPick, s: Pick<Strategy, 'axes' | 'lead'>):
 export const rankedOnAll = (picks: BettingPick[], axes: string[]) =>
   axes.length ? picks.filter((f) => styleGaps(f, axes) != null).length : 0
 
-/** True to back fighter A, false for B, null when the side cannot decide this fight. */
-export function backsA(f: BettingPick, s: Strategy): boolean | null {
+/** True when fighter A has this trait, false when B does, null when it cannot decide this fight. */
+export function traitA(f: BettingPick, side: Side, s: Pick<Strategy, 'axes' | 'lead'>): boolean | null {
   const favA = f.odds_a < f.odds_b, even = f.odds_a === f.odds_b
-  switch (s.side) {
+  switch (side) {
     case 'model': return f.model_picked_a
     case 'style': return styleAheadA(f, s)
     case 'fav': return even ? null : favA
@@ -137,8 +188,36 @@ export function backsA(f: BettingPick, s: Strategy): boolean | null {
     case 'reach': return !f.reach_diff_inches ? null : f.reach_diff_inches > 0
     case 'tall': return !f.height_diff_inches ? null : f.height_diff_inches > 0
     case 'streak': return !f.win_streak_diff ? null : f.win_streak_diff > 0
+    // A debut has no layoff to compare.
+    case 'fresh': return f.layoff_days_a == null || f.layoff_days_b == null || f.layoff_days_a === f.layoff_days_b
+      ? null : f.layoff_days_a < f.layoff_days_b
   }
 }
+
+/** True to back fighter A, false for B, null unless one fighter has every chosen trait. */
+export function backsA(f: BettingPick, s: Strategy): boolean | null {
+  let a: boolean | null = null
+  for (const side of s.sides) {
+    const x = traitA(f, side, s)
+    if (x == null || (a != null && x !== a)) return null
+    a = x
+  }
+  return a
+}
+
+/** Whether the backed fighter (A when a) is in this situation coming in. */
+function inSituation(f: BettingPick, a: boolean, k: Situation): boolean {
+  const opp = a ? 'b' : 'a', me = a ? 'a' : 'b'
+  switch (k) {
+    case 'main': return f.is_main_event
+    case 'oppko': return f[`ko_loss_last_${opp}`]
+    case 'opprust': return (f[`layoff_days_${opp}`] ?? 0) >= 365
+    case 'oppup': return f[`weight_move_${opp}`] === 1
+    case 'medown': return f[`weight_move_${me}`] === -1
+    case 'oppdebut': return f[`ufc_debut_${opp}`]
+  }
+}
+const SITUATION_KEYS = new Set<Cond>(SITUATIONS.map((x) => x[0]))
 
 const inRange = (v: number, [lo, hi]: Range, [min, max]: Range) =>
   (lo <= min || v >= lo - 1e-9) && (hi >= max || v <= hi + 1e-9)
@@ -173,7 +252,7 @@ export function runStrategy(picks: BettingPick[], s: Strategy, { stake, weightCl
     if (weightClass && f.weight_class !== weightClass) continue
     const a = backsA(f, s)
     if (a == null) continue
-    const odds = a ? f.odds_a : f.odds_b, other = a ? f.odds_b : f.odds_a
+    const odds = a ? f.odds_a : f.odds_b
     if (narrowed(s.conv, CONV) && (f.conviction == null || !inRange(f.conviction * 100, s.conv, CONV))) continue
     if (narrowed(s.edge, EDGE)) {
       if (f.win_prob_a == null) continue
@@ -190,9 +269,7 @@ export function runStrategy(picks: BettingPick[], s: Strategy, { stake, weightCl
       if (me < s.mine[0] || me > s.mine[1] || them < s.opp[0] || them > s.opp[1]) continue
     }
     if (cond.has('plus150') && odds < 150) continue
-    if (cond.has('onlyfav') && !(odds < other)) continue
-    if (cond.has('onlydog') && !(odds > other)) continue
-    if (cond.has('agree') && f.model_picked_a !== a) continue
+    if (s.cond.some((k) => SITUATION_KEYS.has(k) && !inSituation(f, a, k as Situation))) continue
     if (cond.has('gap3') && (f.age_diff_years == null || Math.abs(f.age_diff_years) < 3)) continue
     if (cond.has('title') && !f.is_title_fight) continue
     const win = a === f.a_won
@@ -216,10 +293,67 @@ export function summarize(bets: Bet[], stake: number): Summary {
   return { bets: bets.length, wins: bets.filter((b) => b.win).length, profit, roi: bets.length ? profit / (bets.length * stake) : 0 }
 }
 
-/** Every preset over every fight at $100 a bet, best return first. */
+/**
+ * The bets a bankroll could actually place: once it is below the stake,
+ * betting stops and the rest of the fights go unbet.
+ */
+export function affordable(bets: Bet[], stake: number, start = START): Bet[] {
+  let bal = start
+  for (let i = 0; i < bets.length; i++) {
+    if (bal < stake) return bets.slice(0, i)
+    bal += bets[i].pl
+  }
+  return bets
+}
+
+/** Every preset over every fight at the default stake, best return first. */
 export function rankPresets(picks: BettingPick[]): ({ name: string; strategy: Strategy } & Summary)[] {
-  return PRESETS.map(([name, strategy]) => ({ name, strategy, ...summarize(runStrategy(picks, strategy, { stake: 100 }), 100) }))
-    .sort((a, b) => b.roi - a.roi)
+  return PRESETS.map(([name, strategy]) => ({
+    name, strategy, ...summarize(affordable(runStrategy(picks, strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE),
+  })).sort((a, b) => b.roi - a.roi)
+}
+
+/** A small seeded generator (mulberry32), so the band is the same on every render. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/**
+ * The 90% confidence interval for the bankroll after each bet: settle these
+ * exact bets at random, each winning as often as its odds imply with the
+ * bookmaker's margin taken out, many times over, and keep the middle 90% of
+ * bankrolls at every step. A simulated bettor also stops once broke. Returns
+ * [low, high], each with one value per bet plus the start.
+ */
+export function confidenceBand(bets: Bet[], stake: number, start = START, runs = 1000): [number[], number[]] {
+  const rnd = seeded(20261202)
+  const n = bets.length
+  const p = bets.map((b) => {
+    const fairA = b.f.implied_prob_a / (b.f.implied_prob_a + b.f.implied_prob_b)
+    return b.a ? fairA : 1 - fairA
+  })
+  const win = bets.map((b) => payout(b.odds) * stake)
+  const cols = Array.from({ length: n + 1 }, () => new Float64Array(runs))
+  for (let k = 0; k < runs; k++) {
+    let bal = start
+    cols[0][k] = bal
+    for (let i = 0; i < n; i++) {
+      if (bal >= stake) bal += rnd() < p[i] ? win[i] : -stake
+      cols[i + 1][k] = bal
+    }
+  }
+  const lo: number[] = [], hi: number[] = []
+  for (const c of cols) {
+    c.sort()
+    lo.push(c[Math.floor(runs * 0.05)])
+    hi.push(c[Math.ceil(runs * 0.95) - 1])
+  }
+  return [lo, hi]
 }
 
 export interface Stats extends Summary {

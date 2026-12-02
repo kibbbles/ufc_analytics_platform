@@ -7,8 +7,14 @@ Backfilled predictions never appear here; they were written after the fact.
 
 The page runs every strategy in the browser over these rows, so this module
 only gathers them. Each row carries what a strategy can filter on: the model's
-numbers, the odds, the physical gaps the model saw, and both fighters' style
-percentiles in their division as of the day before the bout.
+numbers, the odds, the physical gaps, each fighter's situation coming in (layoff,
+a KO loss last time out, a move between weight classes, a UFC debut), whether
+it was the main event, and both fighters' style percentiles in their division
+as of the day before the bout.
+
+Height, reach and age come from the fighter table, not the archived model
+features: each model version kept only the features it used, so older rows have
+reach but no height and newer ones height but no reach.
 
 Style percentiles take ~15 s for every fight, so the result is cached, built
 at startup, and rebuilt in the background when stale, like style_profile's.
@@ -29,21 +35,56 @@ logger = logging.getLogger(__name__)
 CACHE_SECONDS = 6 * 3600  # new picks settle once a week, after the Sunday scrape
 
 _PICKS_SQL = """
-SELECT DISTINCT ON (s.fight_id)
-       s.fight_id, s.event_name, s.event_date, s.weight_class,
-       COALESCE(fr.is_title_fight, FALSE) AS is_title_fight,
-       s.fighter_a_id, s.fighter_a_name, s.fighter_b_id, s.fighter_b_name,
-       s.actual_winner_id, s.actual_method, s.predicted_winner_id,
-       s.win_prob_a, s.confidence, s.odds_a, s.odds_b, s.implied_prob_a, s.implied_prob_b,
-       s.features_json
-FROM scored_predictions s
-LEFT JOIN fight_results fr ON fr.fight_id = s.fight_id
-WHERE s.prediction_source = 'pre_fight_archive'
-  AND s.actual_winner_id IS NOT NULL
-  AND s.odds_a IS NOT NULL AND s.odds_b IS NOT NULL
-  AND s.implied_prob_a IS NOT NULL AND s.implied_prob_b IS NOT NULL
-ORDER BY s.fight_id
+WITH p AS (
+    SELECT DISTINCT ON (s.fight_id)
+           s.fight_id, s.event_name, s.event_date, s.weight_class,
+           COALESCE(fr.is_title_fight, FALSE) AS is_title_fight,
+           fr.weight_class AS division,
+           s.fighter_a_id, s.fighter_a_name, s.fighter_b_id, s.fighter_b_name,
+           s.actual_winner_id, s.actual_method, s.predicted_winner_id,
+           s.win_prob_a, s.confidence, s.odds_a, s.odds_b, s.implied_prob_a, s.implied_prob_b,
+           s.features_json
+    FROM scored_predictions s
+    LEFT JOIN fight_results fr ON fr.fight_id = s.fight_id
+    WHERE s.prediction_source = 'pre_fight_archive'
+      AND s.actual_winner_id IS NOT NULL
+      AND s.odds_a IS NOT NULL AND s.odds_b IS NOT NULL
+      AND s.implied_prob_a IS NOT NULL AND s.implied_prob_b IS NOT NULL
+    ORDER BY s.fight_id
+)
+SELECT p.*,
+       fd.position = 0 AS is_main_event,
+       ta.height_inches AS height_a, tb.height_inches AS height_b,
+       ta.reach_inches AS reach_a, tb.reach_inches AS reach_b,
+       ta.dob_date AS dob_a, tb.dob_date AS dob_b,
+       la.d AS last_date_a, la.wc AS last_wc_a, la.ko_loss AS ko_loss_a,
+       lb.d AS last_date_b, lb.wc AS last_wc_b, lb.ko_loss AS ko_loss_b
+FROM p
+LEFT JOIN fight_details fd ON fd.id = p.fight_id
+LEFT JOIN fighter_tott ta ON ta.fighter_id = p.fighter_a_id
+LEFT JOIN fighter_tott tb ON tb.fighter_id = p.fighter_b_id
+-- Each fighter's last UFC fight before this one, won or lost (fight_results
+-- has one row per fight: fighter_id won, opponent_id lost).
+LEFT JOIN LATERAL (
+    SELECT e.date_proper AS d, r.weight_class AS wc,
+           (r.opponent_id = p.fighter_a_id AND r."METHOD" LIKE 'KO/TKO%') AS ko_loss
+    FROM fight_results r JOIN event_details e ON e.id = r.event_id
+    WHERE (r.fighter_id = p.fighter_a_id OR r.opponent_id = p.fighter_a_id) AND e.date_proper < p.event_date
+    ORDER BY e.date_proper DESC LIMIT 1
+) la ON TRUE
+LEFT JOIN LATERAL (
+    SELECT e.date_proper AS d, r.weight_class AS wc,
+           (r.opponent_id = p.fighter_b_id AND r."METHOD" LIKE 'KO/TKO%') AS ko_loss
+    FROM fight_results r JOIN event_details e ON e.id = r.event_id
+    WHERE (r.fighter_id = p.fighter_b_id OR r.opponent_id = p.fighter_b_id) AND e.date_proper < p.event_date
+    ORDER BY e.date_proper DESC LIMIT 1
+) lb ON TRUE
 """
+
+# Men's and women's divisions, lightest first. Catch weight, open weight and
+# super heavyweight have no place in the ladder, so a move to or from one is unknown.
+_LADDER = ["Strawweight", "Flyweight", "Bantamweight", "Featherweight", "Lightweight",
+           "Welterweight", "Middleweight", "Light Heavyweight", "Heavyweight"]
 
 _lock = threading.Lock()   # guards _cache
 _build = threading.Lock()  # one build at a time; a cold request waits for the startup build
@@ -55,6 +96,39 @@ def _num(features: dict, key: str) -> float | None:
     return None if v is None else float(v)
 
 
+def _gap(a, b) -> float | None:
+    return None if a is None or b is None else round(float(a) - float(b), 1)
+
+
+def _rung(division: str | None) -> tuple[bool, int] | None:
+    """(women's, place in the ladder), or None for a division off the ladder."""
+    if not division:
+        return None
+    women = division.startswith("Women's ")
+    base = division.removeprefix("Women's ")
+    return (women, _LADDER.index(base)) if base in _LADDER else None
+
+
+def weight_move(now: str | None, before: str | None) -> int | None:
+    """1 moving up, -1 moving down, 0 the same division, None when unknown."""
+    a, b = _rung(now), _rung(before)
+    if a is None or b is None or a[0] != b[0]:
+        return None
+    return (a[1] > b[1]) - (a[1] < b[1])
+
+
+def _situation(r: dict, side: str) -> dict:
+    """One fighter's situation coming in, from their UFC record before the bout."""
+    last = r.get(f"last_date_{side}")
+    debut = last is None
+    return {
+        f"ufc_debut_{side}": debut,
+        f"layoff_days_{side}": None if debut else (r["event_date"] - last).days,
+        f"ko_loss_last_{side}": bool(r.get(f"ko_loss_{side}")),
+        f"weight_move_{side}": None if debut else weight_move(r.get("division"), r.get(f"last_wc_{side}")),
+    }
+
+
 def to_pick(r: dict, style: dict | None) -> dict | None:
     """One settled pick, or None when the result names neither fighter (a bet
     on either side cannot be settled)."""
@@ -63,6 +137,8 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         return None
     f = r["features_json"] or {}
     age_days = _num(f, "diff_age_at_fight")
+    if age_days is None and r.get("dob_a") and r.get("dob_b"):
+        age_days = float((r["dob_b"] - r["dob_a"]).days)   # A's age minus B's
     pred = r["predicted_winner_id"]
     return {
         "fight_id": r["fight_id"],
@@ -70,6 +146,7 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         "event_date": r["event_date"],
         "weight_class": r["weight_class"],
         "is_title_fight": bool(r["is_title_fight"]),
+        "is_main_event": bool(r.get("is_main_event")),
         "fighter_a_id": a,
         "fighter_a_name": r["fighter_a_name"],
         "fighter_b_id": b,
@@ -85,9 +162,11 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         "implied_prob_b": float(r["implied_prob_b"]),
         # Fighter A minus fighter B, as the model saw them before the fight.
         "age_diff_years": None if age_days is None else round(age_days / 365.25, 1),
-        "reach_diff_inches": _num(f, "reach_diff_inches"),
-        "height_diff_inches": _num(f, "height_diff_inches"),
+        "reach_diff_inches": _gap(r.get("reach_a"), r.get("reach_b")),
+        "height_diff_inches": _gap(r.get("height_a"), r.get("height_b")),
         "win_streak_diff": _num(f, "win_streak_diff"),
+        **_situation(r, "a"),
+        **_situation(r, "b"),
         "style": style,
     }
 

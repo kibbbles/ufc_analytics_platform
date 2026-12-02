@@ -168,6 +168,7 @@ class BettingPick(BaseModel):
     event_date: date
     weight_class: Optional[str] = None
     is_title_fight: bool
+    is_main_event: bool = False
     fighter_a_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
     fighter_b_id: Optional[str] = None
@@ -185,6 +186,15 @@ class BettingPick(BaseModel):
     reach_diff_inches: Optional[float] = None
     height_diff_inches: Optional[float] = None
     win_streak_diff: Optional[float] = None
+    # Each fighter coming in, from their UFC record before the bout.
+    ufc_debut_a: bool = False
+    ufc_debut_b: bool = False
+    layoff_days_a: Optional[int] = None  # days since their last UFC fight; null on a debut
+    layoff_days_b: Optional[int] = None
+    ko_loss_last_a: bool = False  # their last fight was a KO/TKO loss
+    ko_loss_last_b: bool = False
+    weight_move_a: Optional[int] = None  # 1 up, -1 down, 0 same division as last time; null unknown
+    weight_move_b: Optional[int] = None
     # Style axis key -> [fighter A percentile, fighter B percentile] in their
     # division as of the day before the bout; null when unranked.
     style: Optional[dict[str, list[Optional[int]]]] = None

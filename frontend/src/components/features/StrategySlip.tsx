@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { RangeSlider } from '@components/common'
-import { AXES, CONDS, CONV, EDGE, LEAD_MAX, PCT, SIDES, rankedOnAll, type Cond, type Range, type Strategy } from '@utils/betting'
+import {
+  AXES, CONDS, CONV, EDGE, LEAD_MAX, PCT, SIDES, SITUATIONS, START, condLabel, isFull, money, pctText, rangeText,
+  rankedOnAll, sideLabel, toggleSide, type Cond, type Side, type Strategy,
+} from '@utils/betting'
 import type { BettingPick } from '@t/api'
 
 export interface Slip extends Strategy {
@@ -12,32 +15,35 @@ export interface Slip extends Strategy {
 interface Props {
   slip: Slip
   onChange: (next: Partial<Slip>) => void
+  /** Back to the default strategy. */
+  onReset: () => void
+  /** Nothing to reset. */
+  isDefault: boolean
+  /** How many bets the slip would make with these changes; 0 greys a choice out. */
+  count: (next: Partial<Slip>) => number
   picks: BettingPick[]
   weightClasses: string[]
   betCount: number
-}
-
-const ord = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
-
-function rangeText([l, h]: Range, [min, max]: Range, signed: boolean) {
-  const f = (v: number) => `${signed && v > 0 ? '+' : ''}${v}pp`
-  if (l <= min && h >= max) return 'Any'
-  if (l <= min) return `${f(h)} or less`
-  if (h >= max) return `${f(l)} or more`
-  return `${f(l)} to ${f(h)}`
-}
-
-function pctText([l, h]: Range) {
-  if (l <= 0 && h >= 100) return 'Any'
-  if (l <= 0) return `${ord(h)} or lower`
-  if (h >= 100) return `${ord(l)} or higher`
-  return `${ord(l)} to ${ord(h)}`
+  /** Profit so far, for the bankroll in the phone sheet's header. */
+  profit: number
+  /** On a phone the slip is a bottom sheet; on wider screens it is always open beside the result. */
+  open: boolean
+  onClose: () => void
 }
 
 const SECTION = 'border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] px-4 py-3 last:border-0'
 const HINT = 'mt-0.5 text-xs text-[var(--color-text-muted)]'
 const FIELD =
   'mt-1 w-full min-h-11 rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-bg)] px-2.5 text-base focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
+const SURFACE = 'bg-[var(--color-surface-light)] dark:bg-[var(--color-surface)]'
+const UP = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+const DOWN = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+
+const X_ICON = (size: number) => (
+  <svg width={size} height={size} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true">
+    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+  </svg>
+)
 
 function Label({ children, value }: { children: ReactNode; value?: string }) {
   return (
@@ -50,16 +56,18 @@ function Label({ children, value }: { children: ReactNode; value?: string }) {
   )
 }
 
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: ReactNode }) {
+/** A choice that would leave no bets is disabled: greyed out and struck through. */
+function Chip({ on, off, onClick, children }: { on: boolean; off?: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
       type="button"
       aria-pressed={on}
+      disabled={off}
       onClick={onClick}
-      className={`min-h-11 rounded-md border px-3 text-sm transition-transform active:scale-[0.97] ${
+      className={`min-h-11 rounded-md border px-3 text-sm transition-transform enabled:active:scale-[0.97] disabled:cursor-not-allowed disabled:line-through disabled:opacity-35 ${
         on
           ? 'border-[var(--color-primary)] bg-[var(--color-primary)] font-semibold text-white'
-          : 'border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-bg)] active:border-[var(--color-primary)]'
+          : 'border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-bg)] enabled:active:border-[var(--color-primary)]'
       }`}
     >
       {children}
@@ -67,46 +75,185 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
   )
 }
 
-/** The left column of the builder: who to back, and when. */
-export default function StrategySlip({ slip, onChange, picks, weightClasses, betCount }: Props) {
+/** One selection, pinned at the top of the slip; the X takes it back out. */
+function Tag({ label, side, onRemove }: { label: string; side?: boolean; onRemove?: () => void }) {
+  const cls = `inline-flex min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[13px] bg-white dark:bg-[var(--color-bg)] ${
+    side ? 'border-[var(--color-primary)]' : 'border-[var(--color-border-light)] dark:border-[var(--color-border)]'
+  }`
+  if (!onRemove) return <span className={cls}>{label}</span>
+  return (
+    <button type="button" onClick={onRemove} aria-label={`Remove ${label}`} className={`${cls} pr-2.5 active:border-[var(--color-primary)]`}>
+      {label}
+      <span className="text-[var(--color-text-muted)]">{X_ICON(14)}</span>
+    </button>
+  )
+}
+
+/** Everything picked, as tags, with what each X resets. */
+function tagsFor(slip: Slip, onChange: (n: Partial<Slip>) => void): { key: string; label: string; side?: boolean; remove?: () => void }[] {
+  const t: { key: string; label: string; side?: boolean; remove?: () => void }[] = []
+  slip.sides.forEach((k, i) => t.push({
+    key: 's' + k, side: true,
+    label: (i ? '' : 'Backing ') + sideLabel(k),
+    // A strategy always backs someone, so the last trait has no X.
+    remove: slip.sides.length > 1 ? () => onChange({ sides: toggleSide(slip.sides, k) }) : undefined,
+  }))
+  if (!isFull(slip.conv, CONV)) t.push({ key: 'conv', label: 'Conviction ' + rangeText(slip.conv, CONV, false), remove: () => onChange({ conv: CONV }) })
+  if (!isFull(slip.edge, EDGE)) t.push({ key: 'edge', label: 'Edge ' + rangeText(slip.edge, EDGE, true), remove: () => onChange({ edge: EDGE }) })
+  if (slip.wc) t.push({ key: 'wc', label: slip.wc, remove: () => onChange({ wc: '' }) })
+  for (const a of slip.axes) {
+    t.push({ key: 'ax' + a, label: AXES.find((x) => x[0] === a)![1], remove: () => onChange({ axes: slip.axes.filter((x) => x !== a) }) })
+  }
+  if (slip.axes.length > 1 && slip.lead) t.push({ key: 'lead', label: `Over ${slip.lead} pts each`, remove: () => onChange({ lead: 0 }) })
+  if (slip.axes.length === 1 && !isFull(slip.mine, PCT)) t.push({ key: 'mine', label: 'Yours ' + pctText(slip.mine), remove: () => onChange({ mine: PCT }) })
+  if (slip.axes.length === 1 && !isFull(slip.opp, PCT)) t.push({ key: 'opp', label: 'Opponent ' + pctText(slip.opp), remove: () => onChange({ opp: PCT }) })
+  for (const k of slip.cond) t.push({ key: 'c' + k, label: condLabel(k), remove: () => onChange({ cond: slip.cond.filter((c) => c !== k) }) })
+  return t
+}
+
+/**
+ * The stake box. While it has focus it shows exactly what was typed, so the
+ * cursor is never fought; otherwise, and after blur, the clamped stake.
+ */
+function StakeInput({ stake, onChange }: { stake: number; onChange: (n: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <input
+      type="number"
+      inputMode="decimal"
+      min={1}
+      max={START}
+      value={draft ?? String(stake)}
+      onFocus={() => setDraft(String(stake))}
+      onBlur={() => setDraft(null)}
+      onChange={(e) => {
+        setDraft(e.target.value)
+        const v = Number(e.target.value)
+        if (v > 0) onChange(Math.min(START, v))
+      }}
+      className={`${FIELD} font-mono tabular-nums`}
+    />
+  )
+}
+
+/** The builder's strategy: who to back, and when. Beside the result on wide screens, a bottom sheet on a phone. */
+export default function StrategySlip({ slip, onChange, onReset, isDefault, count, picks, weightClasses, betCount, profit, open, onClose }: Props) {
   const pool = slip.wc ? picks.filter((f) => f.weight_class === slip.wc) : picks
   const ranked = rankedOnAll(pool, slip.axes)
   const many = slip.axes.length > 1
+  const sheet = useRef<HTMLDivElement>(null)
+  const tagRow = useRef<HTMLDivElement>(null)
+  const [moreTags, setMoreTags] = useState(false)
 
+  const setSides = (sides: Side[]) =>
+    // Style edge needs a skill to compare, so it starts on striking offense.
+    onChange(sides.includes('style') && !slip.axes.length ? { sides, axes: ['striking_offense'] } : { sides })
   const toggleAxis = (k: string) =>
     onChange({ axes: slip.axes.includes(k) ? slip.axes.filter((a) => a !== k) : [...slip.axes, k] })
+  const toggle = (k: Cond) => onChange({ cond: slip.cond.includes(k) ? slip.cond.filter((c) => c !== k) : [...slip.cond, k] })
+  const empty = (next: Partial<Slip>) => count(next) === 0
 
-  const toggle = (k: Cond) => {
-    let cond = slip.cond.includes(k) ? slip.cond.filter((c) => c !== k) : [...slip.cond, k]
-    // Favorite and underdog only exclude each other.
-    if (k === 'onlyfav') cond = cond.filter((c) => c !== 'onlydog')
-    if (k === 'onlydog') cond = cond.filter((c) => c !== 'onlyfav')
-    onChange({ cond })
-  }
+  // Phone sheet: focus moves into it, Escape closes it, and the page behind stops scrolling.
+  useEffect(() => {
+    if (!open) return
+    sheet.current?.focus({ preventScroll: true })
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    const wide = matchMedia('(min-width: 768px)')
+    const grow = () => { if (wide.matches) onClose() }
+    document.addEventListener('keydown', key)
+    wide.addEventListener('change', grow)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', key)
+      wide.removeEventListener('change', grow)
+      document.body.style.overflow = overflow
+    }
+  }, [open, onClose])
 
+  const tags = tagsFor(slip, onChange)
+  // On a phone the tags are one row that scrolls sideways; fade the edge while more are past it.
+  useEffect(() => {
+    const row = tagRow.current
+    if (!row) return
+    const edge = () => setMoreTags(row.scrollWidth > row.clientWidth + row.scrollLeft + 2)
+    edge()
+    row.addEventListener('scroll', edge, { passive: true })
+    const ro = new ResizeObserver(edge)
+    ro.observe(row)
+    return () => { row.removeEventListener('scroll', edge); ro.disconnect() }
+  }, [tags.length])
+
+  // On a phone the sheet turns visible at once on open, so focus can move in, and
+  // hidden only once it has slid away.
   return (
-    <div className="rounded-xl border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-[var(--color-surface-light)] dark:bg-[var(--color-surface)]">
-      <h2 className="flex justify-between border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] px-4 py-3 text-md font-semibold">
-        <span>Strategy slip</span>
-        <span className="font-mono font-medium tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-          {betCount} {betCount === 1 ? 'bet' : 'bets'}
-        </span>
-      </h2>
+    <div
+      id="strategy-slip"
+      ref={sheet}
+      tabIndex={-1}
+      role={open ? 'dialog' : undefined}
+      aria-modal={open || undefined}
+      aria-label="Strategy slip"
+      className={`${SURFACE} border-[var(--color-border-light)] outline-none dark:border-[var(--color-border)]
+        fixed inset-x-0 bottom-0 z-[60] max-h-[85dvh] overflow-y-auto overscroll-contain rounded-t-2xl border border-b-0 motion-reduce:transition-none
+        ${open
+          ? 'visible translate-y-0 [transition:transform_.25s_ease,visibility_0s]'
+          : 'invisible translate-y-full [transition:transform_.25s_ease,visibility_0s_.25s]'}
+        md:visible md:static md:z-auto md:max-h-none md:translate-y-0 md:overflow-visible md:rounded-xl md:border-b md:transition-none`}
+    >
+      <div className={`${SURFACE} sticky top-0 z-10 rounded-t-2xl border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] md:static md:rounded-t-xl`}>
+        <div className="mx-auto mt-2 h-1 w-9 rounded-full bg-[var(--color-border-light)] dark:bg-[var(--color-border)] md:hidden" aria-hidden="true" />
+        <h2 className="flex items-center justify-between gap-2.5 px-4 py-3 text-md font-semibold">
+          <span>Strategy slip</span>
+          <span className="flex items-center gap-2.5">
+            <span className="font-mono font-medium tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+              {betCount} {betCount === 1 ? 'bet' : 'bets'}
+            </span>
+            <span className={`font-mono font-bold tabular-nums md:hidden ${profit >= 0 ? UP : DOWN}`}>{money(START + profit)}</span>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close strategy slip"
+              className="-my-2 -mr-3 inline-flex h-11 w-11 items-center justify-center rounded-md text-[var(--color-text-muted)] active:bg-[var(--color-border-light)] active:text-[var(--color-text-primary-light)] dark:active:bg-[var(--color-border)] dark:active:text-[var(--color-text-primary)] md:hidden"
+            >
+              {X_ICON(20)}
+            </button>
+          </span>
+        </h2>
+        <div
+          ref={tagRow}
+          aria-label="Your selections"
+          style={moreTags ? { maskImage: 'linear-gradient(to right, #000 85%, transparent)', WebkitMaskImage: 'linear-gradient(to right, #000 85%, transparent)' } : undefined}
+          className="flex gap-1.5 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:[mask-image:none]"
+        >
+          {tags.map((t) => <Tag key={t.key} label={t.label} side={t.side} onRemove={t.remove} />)}
+          {tags.length > 1 && (
+            // Wider screens have Reset in the pinned summary above.
+            <button
+              type="button"
+              onClick={onReset}
+              className="min-h-10 shrink-0 whitespace-nowrap rounded-md px-2.5 text-sm font-semibold text-[var(--color-text-secondary-light)] active:bg-[var(--color-border-light)] dark:text-[var(--color-text-secondary)] dark:active:bg-[var(--color-border)] md:hidden"
+            >
+              Clear all
+            </button>
+          )}
+        </div>
+      </div>
 
       <div className={SECTION}>
         <Label>Back the</Label>
         <div className="flex flex-wrap gap-1.5">
-          {SIDES.map(([k, l]) => (
-            <Chip
-              key={k}
-              on={slip.side === k}
-              // Style edge needs a skill to compare, so it starts on striking offense.
-              onClick={() => onChange(k === 'style' && !slip.axes.length ? { side: k, axes: ['striking_offense'] } : { side: k })}
-            >
-              {l}
-            </Chip>
-          ))}
+          {SIDES.map(([k, l]) => {
+            const on = slip.sides.includes(k)
+            const next = toggleSide(slip.sides, k)
+            return (
+              <Chip key={k} on={on} off={!on && empty({ sides: next, axes: k === 'style' && !slip.axes.length ? ['striking_offense'] : slip.axes })} onClick={() => setSides(next)}>
+                {l}
+              </Chip>
+            )
+          })}
         </div>
+        <p className={HINT}>Pick one or more. With several, you only bet when one fighter is all of them, like younger, taller and the Vegas pick.</p>
       </div>
 
       <div className={SECTION}>
@@ -124,7 +271,7 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
         <Label>Weight class</Label>
         <select value={slip.wc} onChange={(e) => onChange({ wc: e.target.value })} aria-label="Weight class" className={FIELD}>
           <option value="">All</option>
-          {weightClasses.map((w) => <option key={w}>{w}</option>)}
+          {weightClasses.map((w) => <option key={w} disabled={w !== slip.wc && empty({ wc: w })}>{w}</option>)}
         </select>
         <p className={HINT}>Percentiles rank a fighter against active fighters in their own division.</p>
 
@@ -132,9 +279,10 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
           <Label value={many ? `${slip.axes.length} skills` : undefined}>Style matchup</Label>
         </div>
         <div className="flex flex-wrap gap-1.5">
-          {AXES.map(([k, l]) => (
-            <Chip key={k} on={slip.axes.includes(k)} onClick={() => toggleAxis(k)}>{l}</Chip>
-          ))}
+          {AXES.map(([k, l]) => {
+            const on = slip.axes.includes(k)
+            return <Chip key={k} on={on} off={!on && empty({ axes: [...slip.axes, k] })} onClick={() => toggleAxis(k)}>{l}</Chip>
+          })}
         </div>
         <p className={HINT}>Pick one or more. With more than one, your fighter has to be ahead on every one.</p>
         {many && (
@@ -172,7 +320,7 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
             </p>
           </>
         )}
-        {slip.side === 'style' && !slip.axes.length ? (
+        {slip.sides.includes('style') && !slip.axes.length ? (
           <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">Style edge backs the higher-ranked fighter. Pick a skill to use it.</p>
         ) : slip.axes.length ? (
           <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
@@ -185,25 +333,51 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
       <div className={SECTION}>
         <Label>Only when</Label>
         <div className="flex flex-wrap gap-1.5">
-          {CONDS.map(([k, l]) => (
-            <Chip key={k} on={slip.cond.includes(k)} onClick={() => toggle(k)}>{l}</Chip>
-          ))}
+          {CONDS.map(([k, l]) => {
+            const on = slip.cond.includes(k)
+            return <Chip key={k} on={on} off={!on && empty({ cond: [...slip.cond, k] })} onClick={() => toggle(k)}>{l}</Chip>
+          })}
         </div>
+      </div>
+
+      <div className={SECTION}>
+        <Label>Fighter situation</Label>
+        <div className="flex flex-wrap gap-1.5">
+          {SITUATIONS.map(([k, l]) => {
+            const on = slip.cond.includes(k)
+            return <Chip key={k} on={on} off={!on && empty({ cond: [...slip.cond, k] })} onClick={() => toggle(k)}>{l}</Chip>
+          })}
+        </div>
+        <p className={HINT}>
+          From each fighter&apos;s UFC record before the bout. Moving up or down compares this fight&apos;s weight class with
+          their last one. Each one fits fewer than a third of the fights, so a few results swing the total a lot.
+        </p>
       </div>
 
       <div className={SECTION}>
         <label className="block max-w-[50%] text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           Stake per fight ($)
-          <input
-            type="number"
-            inputMode="decimal"
-            min={1}
-            defaultValue={slip.stake}
-            onChange={(e) => onChange({ stake: Math.max(1, Number(e.target.value) || 100) })}
-            className={`${FIELD} font-mono tabular-nums`}
-          />
+          <StakeInput stake={slip.stake} onChange={(stake) => onChange({ stake })} />
         </label>
+        <p className={HINT}>Up to $1,000, the whole starting bankroll. Once the bankroll can&apos;t cover a stake, betting stops.</p>
+      </div>
+
+      <div className={SECTION}>
+        <ResetButton onReset={onReset} disabled={isDefault} />
       </div>
     </div>
+  )
+}
+
+function ResetButton({ onReset, disabled }: { onReset: () => void; disabled: boolean }) {
+  return (
+    <button
+      type="button"
+      onClick={onReset}
+      disabled={disabled}
+      className="min-h-11 w-full rounded-md border border-[var(--color-border-light)] bg-white text-sm font-semibold enabled:active:border-[var(--color-primary)] disabled:opacity-40 dark:border-[var(--color-border)] dark:bg-[var(--color-bg)]"
+    >
+      Reset filters
+    </button>
   )
 }

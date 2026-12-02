@@ -12,7 +12,7 @@ ML-powered UFC fight analytics. Scrapes every UFC event from UFCStats.com, train
 - **Completed Events** — browse all historical UFC events and fight cards
 - **Style Evolution** — interactive timeline of how UFC fighting styles have changed since 1994; finish rates, fighter output metrics, physical stat trends by weight class, and a year-by-weight-class heatmap
 - **Fighter Endurance** — round-by-round performance profiles and cardio prediction for individual fighters
-- **Betting Insights** - a strategy builder over every live pick with a pre-fight Vegas line: choose who to back and when, and watch a $1,000 bankroll move against always betting the Vegas favorite; plus a ranked list of strategies, calibration of the model and the odds, and every underdog who won
+- **Betting Insights** - a strategy builder over every live pick with a pre-fight Vegas line: stack traits of the fighter to back (Vegas pick, younger, taller, fresher and more), narrow it by odds, style matchup or each fighter's situation (layoff, KO loss, weight move, debut, main event), and watch a $1,000 bankroll move inside a 90% confidence interval and against always betting the Vegas favorite; plus a ranked list of strategies, calibration of the model and the odds, and every underdog who won
 - **UFC Stats Assistant** — floating chat widget on every page; ask natural-language questions about any fighter or fight and get answers powered by live SQL queries against the full database (e.g. "What is Khabib's UFC record?", "Who has the most KO wins at lightweight?", "How did the Adesanya vs Pyfer fight end?")
 
 ## Tech Stack
@@ -54,7 +54,7 @@ All endpoints versioned under `/api/v1`. Swagger docs at `/docs`.
 | POST | `/api/v1/chat` | Natural-language Q&A — converts question to SQL, executes, returns formatted answer (Groq/gpt-oss-120b) |
 | GET | `/api/v1/analytics/style-evolution` | Finish rates, output metrics, and physical stats by year (`?weight_class=`) |
 | GET | `/api/v1/analytics/fighter-endurance/{id}` | Round-by-round performance profile |
-| GET | `/api/v1/analytics/betting-insights/picks` | Every settled live pick with pre-fight odds and style percentiles; the Betting Insights page builds strategies, calibration and upsets from it |
+| GET | `/api/v1/analytics/betting-insights/picks` | Every settled live pick with pre-fight odds, physical gaps, each fighter's situation coming in, and style percentiles; the Betting Insights page builds strategies, calibration and upsets from it |
 | GET | `/api/v1/upcoming/events` | Upcoming UFC events ordered by date |
 | GET | `/api/v1/upcoming/events/{id}` | Upcoming event card + pre-computed predictions |
 | GET | `/api/v1/upcoming/fights/{id}` | Single upcoming fight + full feature differentials |

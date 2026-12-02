@@ -75,3 +75,57 @@ def test_style_percentiles_match_the_fight_page_as_of_the_day_before():
 def test_a_result_naming_neither_fighter_is_left_out():
     row = {"fighter_a_id": "A", "fighter_b_id": "B", "actual_winner_id": "C"}
     assert betting_picks.to_pick(row, None) is None
+
+
+def test_height_reach_and_age_cover_every_pick():
+    """These come from the fighter table, so they never depend on which
+    features an archived model version happened to keep."""
+    picks = _picks()
+    with engine.connect() as c:
+        tott = {fid: (h, r) for fid, h, r in c.execute(text(
+            "SELECT fighter_id, height_inches, reach_inches FROM fighter_tott"))}
+    for p in picks:
+        a, b = tott.get(p["fighter_a_id"]), tott.get(p["fighter_b_id"])
+        if a and b and a[0] is not None and b[0] is not None:
+            assert p["height_diff_inches"] == round(float(a[0]) - float(b[0]), 1)
+        if a and b and a[1] is not None and b[1] is not None:
+            assert p["reach_diff_inches"] == round(float(a[1]) - float(b[1]), 1)
+    assert sum(p["height_diff_inches"] is not None for p in picks) > 0.9 * len(picks)
+    assert sum(p["reach_diff_inches"] is not None for p in picks) > 0.9 * len(picks)
+    assert sum(p["age_diff_years"] is not None for p in picks) > 0.9 * len(picks)
+
+
+def test_each_fighters_situation_matches_their_previous_fight():
+    """Layoff, KO loss and debut agree with the fighter's last UFC fight before
+    the bout, found with the wins-and-losses OR pattern."""
+    picks = _picks()
+    last_fight = text("""
+        SELECT e.date_proper, fr."METHOD", (fr.fighter_id = :f) AS won
+        FROM fight_results fr JOIN event_details e ON e.id = fr.event_id
+        WHERE (fr.fighter_id = :f OR fr.opponent_id = :f) AND e.date_proper < :d
+        ORDER BY e.date_proper DESC LIMIT 1
+    """)
+    with engine.connect() as c:
+        for p in picks[::15]:
+            for side in "ab":
+                row = c.execute(last_fight, {"f": p[f"fighter_{side}_id"], "d": p["event_date"]}).first()
+                if row is None:
+                    assert p[f"ufc_debut_{side}"] and p[f"layoff_days_{side}"] is None
+                    continue
+                assert not p[f"ufc_debut_{side}"]
+                assert p[f"layoff_days_{side}"] == (date.fromisoformat(p["event_date"]) - row[0]).days
+                assert p[f"ko_loss_last_{side}"] == (not row[2] and (row[1] or "").startswith("KO/TKO"))
+    assert any(p["is_main_event"] for p in picks) and not all(p["is_main_event"] for p in picks)
+
+
+def test_weight_moves_compare_divisions_on_one_ladder():
+    move = betting_picks.weight_move
+    assert move("Welterweight", "Lightweight") == 1
+    assert move("Lightweight", "Welterweight") == -1
+    assert move("Lightweight", "Lightweight") == 0
+    assert move("Women's Bantamweight", "Women's Flyweight") == 1
+    # Off the ladder, or across men's and women's divisions: unknown, never a guess.
+    assert move("Catch Weight", "Lightweight") is None
+    assert move("Lightweight", "Open Weight") is None
+    assert move("Women's Flyweight", "Flyweight") is None
+    assert move(None, "Lightweight") is None

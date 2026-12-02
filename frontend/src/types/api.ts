@@ -306,6 +306,7 @@ export interface BettingPick {
   event_date: string
   weight_class: string | null
   is_title_fight: boolean
+  is_main_event: boolean
   fighter_a_id: string | null
   fighter_a_name: string | null
   fighter_b_id: string | null
@@ -323,6 +324,18 @@ export interface BettingPick {
   reach_diff_inches: number | null
   height_diff_inches: number | null
   win_streak_diff: number | null
+  /** Each fighter coming in, from their UFC record before the bout. */
+  ufc_debut_a: boolean
+  ufc_debut_b: boolean
+  /** Days since their last UFC fight; null on a debut. */
+  layoff_days_a: number | null
+  layoff_days_b: number | null
+  /** Their last fight was a KO/TKO loss. */
+  ko_loss_last_a: boolean
+  ko_loss_last_b: boolean
+  /** 1 moving up, -1 down, 0 same division as last time, null unknown. */
+  weight_move_a: number | null
+  weight_move_b: number | null
   style: StylePercentiles | null
 }
 
