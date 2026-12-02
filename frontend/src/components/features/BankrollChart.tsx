@@ -6,6 +6,8 @@ interface Props {
   start: number
   /** Changes when the line should draw itself again (a new strategy or date range). */
   drawKey: number
+  /** The 90% confidence interval, [low, high], one value per bet plus the start. */
+  band?: [number[], number[]]
 }
 
 const md = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -15,9 +17,10 @@ const STEPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000]
 /**
  * The bankroll after each bet, against betting the Vegas favorite on the same
  * fights. The dashed line is where it started. The line is green above the
- * start and red below it.
+ * start and red below it. The shaded band is where 90% of bankrolls land when
+ * each bet wins only as often as its odds say.
  */
-export default function BankrollChart({ bets, start, drawKey }: Props) {
+export default function BankrollChart({ bets, start, drawKey, band }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const reveal = useRef<SVGRectElement>(null)
   const clipId = 'bankroll-' + useId().replace(/[^a-zA-Z0-9]/g, '') // a plain id, safe inside url(#...)
@@ -64,7 +67,8 @@ export default function BankrollChart({ bets, start, drawKey }: Props) {
   if (bets.length && W > 0) {
     const me = [start], fv = [start]
     for (const b of bets) { me.push(me.at(-1)! + b.pl); fv.push(fv.at(-1)! + b.fav) }
-    let lo = Math.min(...me, ...fv), hi = Math.max(...me, ...fv)
+    const [bandLo, bandHi] = band && band[0].length === me.length ? band : [[], []]
+    let lo = Math.min(...me, ...fv, ...bandLo), hi = Math.max(...me, ...fv, ...bandHi)
     const pad = Math.max(50, (hi - lo) * 0.08)
     lo -= pad; hi += pad
     const x = (i: number) => L + (i / (me.length - 1)) * (W - L - R)
@@ -74,9 +78,13 @@ export default function BankrollChart({ bets, start, drawKey }: Props) {
     const ticks: number[] = []
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v)
     const end = me.at(-1)!
+    const area = bandHi.length
+      ? path(bandHi) + bandLo.map((v, i) => `L${x(i).toFixed(1)} ${y(v).toFixed(1)}`).reverse().join('') + 'Z'
+      : ''
     const col = end >= start ? 'var(--bk-up)' : 'var(--bk-down)'
     chart = (
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" role="img" aria-label={`Bankroll over ${bets.length} bets, ending at ${money(end)}`}>
+        {area && <path d={area} fill="var(--color-text-muted)" fillOpacity={0.18} />}
         {ticks.map((v) => (
           <g key={v}>
             <line
