@@ -35,7 +35,7 @@ export const CONDS: [Cond, string][] = [
 export const CONV: Range = [0, 60]
 export const EDGE: Range = [-30, 30]
 export const PCT: Range = [0, 100]
-/** Top of "Lead by at least", in percentile points on each chosen skill. */
+/** Top of "Minimum lead on each skill", in percentile points. */
 export const LEAD_MAX = 50
 
 export interface Strategy {

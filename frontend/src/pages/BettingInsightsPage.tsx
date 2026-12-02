@@ -218,7 +218,14 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                 <BankrollChart bets={bets} start={START} drawKey={drawKey} />
                 <div className={`mt-1.5 flex flex-wrap gap-4 text-xs ${SUB}`}>
                   <span>
-                    <i className="mr-1.5 inline-block h-[3px] w-[18px] rounded-sm bg-[var(--color-success-light)] align-middle dark:bg-[var(--color-success)]" />
+                    {/* Same colour as the line: green when it ends at or above the start, red below. */}
+                    <i
+                      className={`mr-1.5 inline-block h-[3px] w-[18px] rounded-sm align-middle ${
+                        s.profit >= 0
+                          ? 'bg-[var(--color-success-light)] dark:bg-[var(--color-success)]'
+                          : 'bg-[var(--color-error-light)] dark:bg-[var(--color-error)]'
+                      }`}
+                    />
                     Your strategy
                   </span>
                   <span>

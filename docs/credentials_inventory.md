@@ -36,7 +36,6 @@ Holds:
 Enumerate with `gh secret list`. Current secrets:
 - `DATABASE_URL` - Supabase, **pooler host**. Used by six workflows: daily-keepalive, weekly-ufc-scraper, post-scrape-clean, feature-engineering, retrain, upcoming-predictions.
 - `GCP_SA_KEY` - Google Cloud service-account JSON key. Used by deploy-backend to authenticate to Google Cloud.
-- `GROQ_API_KEY` - Groq LLM. No workflow reads it since 2026-10-10, when the deployed key moved to Secret Manager; it is a leftover and can be deleted.
 - `ODDS_API_KEY` - betting-odds provider. Used by upcoming-predictions.
 - `GITHUB_TOKEN` - provided automatically by GitHub Actions, not managed by us. Used by retrain to commit model artifacts.
 

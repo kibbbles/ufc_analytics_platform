@@ -140,7 +140,7 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
         {many && (
           <>
             <div className="mt-3">
-              <Label value={slip.lead ? `${slip.lead} pts` : 'Any lead'}>Lead by at least</Label>
+              <Label value={slip.lead ? `Over ${slip.lead} pts` : 'Any'}>Minimum lead on each skill</Label>
             </div>
             <RangeSlider
               min={0}
@@ -151,7 +151,10 @@ export default function StrategySlip({ slip, onChange, picks, weightClasses, bet
               label="Lead on each skill"
               minOnly
             />
-            <p className={HINT}>Percentile points on each skill, so near-ties are left out.</p>
+            <p className={HINT}>
+              Your fighter has to be ahead by more than this on every skill, not in total. 80th against 40th on striking
+              offense is a 40-point lead there.
+            </p>
           </>
         )}
         {slip.axes.length === 1 && (
