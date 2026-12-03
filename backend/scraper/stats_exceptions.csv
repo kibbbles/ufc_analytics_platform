@@ -1,4 +1,4 @@
-fight_id,check,reason,detail
+id,check,reason,detail
 0982OF,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
 0BX92Y,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
 1YHUGE,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
@@ -241,3 +241,8 @@ d93c8c77,round-labels,ufcstats-no-round-data,UFCStats has no round stats for thi
 e4fe9508,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
 f59b1215,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
 2750ac58,round-labels,ufcstats-rematch-ids,"Sakuraba vs. Silveira rematch, UFC Ultimate Japan 1997-12-21: both bouts' results point at ec1bda9a and both bouts' round-1 stats sit under 2750ac58; see issue #50"
+d776b581,dob,ufcstats-dob-text-wrong,"Ethyn Ewing: UFCStats text Feb 19, 1996; dob_date 1998-02-16 matches ESPN and UFC.com (checked 2026-12-03)"
+849c5d99,dob,ufcstats-dob-text-wrong,"Mateusz Rebecki: UFCStats text Oct 03, 1992; dob_date 1992-11-03 matches ESPN and UFC.com (checked 2026-12-03)"
+14056789,dob,sources-disagree,"Robelis Despaigne: text Aug 09, 1988 matches UFC.com; dob_date 1988-09-09 matches ESPN (checked 2026-12-03)"
+4a574b85,dob,sources-disagree,"Javier Reyes: text Oct 13, 1993 matches UFC.com; dob_date 1993-10-10 matches ESPN (checked 2026-12-03)"
+9211aae0,dob,namesake-overwrite,Jean Silva b. 1977: profile text overwritten with the 1996 Jean Silva (52ef95b5); dob_date 1977-10-08 verified in migration 007

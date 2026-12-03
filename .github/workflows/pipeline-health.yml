@@ -76,12 +76,14 @@ jobs:
           done
           exit $failed
 
-      # Round labels, and fights with a result but no stats, are checked here
-      # rather than by failing the Sunday ETL: features never read a label, so a
-      # bad one must not stop retraining and deploys. They get their own issue so
-      # "Weekly pipeline is failing" still means a pipeline broke.
+      # Round labels, fights with a result but no stats, and dates of birth that
+      # don't match their DOB text are checked here rather than by failing the
+      # Sunday ETL: each needs a person to settle it, and failing the run would
+      # only stop retraining and deploys and leave predictions a week stale. They
+      # get their own issue so "Weekly pipeline is failing" still means a
+      # pipeline broke.
       # Exit codes: 0 clean, 1 problems found, 2 the check broke.
-      - name: Check round labels and missing stats
+      - name: Check round labels, missing stats and dates of birth
         id: labels
         continue-on-error: true
         env:
@@ -122,8 +124,9 @@ jobs:
             echo "@${{ github.repository_owner }} round labels need attention ($RUN_URL)."
             echo
             echo "Each fighter's fight_stats ROUND labels should be exactly 1 to the fight's finish round,"
-            echo "and every fight with a result should have stats. This does not block the pipeline."
-            echo "Fix the rows, or add the fight to \`backend/scraper/stats_exceptions.csv\` with a reason."
+            echo "every fight with a result should have stats, and every fighter_tott.dob_date should be"
+            echo "its parsed DOB text. This does not block the pipeline. Fix the rows, or add the fight or"
+            echo "fighter to \`backend/scraper/stats_exceptions.csv\` with a reason."
             echo
             cat labels.md
           } > labels_body.md

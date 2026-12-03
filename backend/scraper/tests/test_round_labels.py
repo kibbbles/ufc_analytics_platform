@@ -1,9 +1,11 @@
 """
-Tests for the round-label check in validate_etl.py.
+Tests for the round-label, missing-stats and dob checks in validate_etl.py.
 
 Each fighter's ROUND labels must be exactly 1 to the recorded finish round, once
-each. A mismatch is a WARN that pipeline-health turns into its own issue; it never
-fails the ETL run, so it never stops feature engineering, retraining or deploys.
+each; every fight with a result must have stats; every dob_date must be its
+parsed DOB text. A problem is a WARN that pipeline-health turns into its own
+issue; it never fails the ETL run, so it never stops feature engineering,
+retraining or deploys.
 
 Run from backend/:
     pytest scraper/tests/test_round_labels.py -v
@@ -16,7 +18,8 @@ import pytest
 
 import scraper.validate_etl as v
 from scraper.validate_etl import (
-    CheckResult, load_stats_exceptions, round_label_mismatches, stats_status,
+    CheckResult, dob_mismatches, load_stats_exceptions, parse_dob_text, round_label_mismatches,
+    stats_status,
 )
 
 A, B = 'Allen Frye Jr.', 'Guilherme Pat'
@@ -89,18 +92,22 @@ def test_the_line_names_the_fight_its_labels_and_its_finish_round():
 class _Conn:
     """fight_stats rows, plus fights as {fight_id: finish round}; a None finish means no result row."""
 
-    def __init__(self, stat_rows, fights):
+    def __init__(self, stat_rows, fights, tott_rows=()):
         self.stat_rows = stat_rows
+        self.tott_rows = list(tott_rows)
         self.meta = [SimpleNamespace(fight_id=f, finish_round=r, has_result=r is not None,
                                      bout='X vs. Y', date_proper=date(2026, 1, 1))
                      for f, r in fights.items()]
 
     def execute(self, sql):
-        rows = self.stat_rows if 'FROM fight_stats' in sql.text else self.meta
+        if 'FROM fighter_tott' in sql.text:
+            rows = self.tott_rows
+        else:
+            rows = self.stat_rows if 'FROM fight_stats' in sql.text else self.meta
         return SimpleNamespace(fetchall=lambda: rows)
 
 
-HEADER = 'fight_id,check,reason,detail\n'
+HEADER = 'id,check,reason,detail\n'
 
 
 @pytest.fixture()
@@ -231,6 +238,91 @@ def test_the_committed_exceptions_file_is_well_formed():
     assert set(exc['missing-stats'].values()) == {'short-rounds-repair', 'ufcstats-rematch-ids'}
     assert '2CR5W0' in exc['round-labels'] and 'a1db4c91' in exc['round-labels']
     assert '0982OF' in exc['missing-stats'] and 'ec1bda9a' in exc['missing-stats']
+    assert set(exc['dob'].values()) == {'ufcstats-dob-text-wrong', 'sources-disagree', 'namesake-overwrite'}
+    assert set(exc['dob']) == {'d776b581', '849c5d99', '14056789', '4a574b85', '9211aae0'}
+
+
+# ---------------------------------------------------------------------------
+# dob: dob_date must be its parsed DOB text
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize('raw, want', [
+    ('May 04, 1992', date(1992, 5, 4)),
+    ('  Apr  01,   1988 ', date(1988, 4, 1)),    # phase 3 collapses whitespace too
+    (None, None), ('', None), ('--', None), (' -- ', None),
+])
+def test_dob_text_parses_the_way_phase_3_does(raw, want):
+    assert parse_dob_text(raw) == want
+
+
+@pytest.mark.parametrize('raw', ['1992-05-04', 'May 4 1992', 'Feb 30, 1992'])
+def test_dob_text_that_is_not_a_date_raises(raw):
+    with pytest.raises(ValueError):
+        parse_dob_text(raw)
+
+
+@pytest.mark.parametrize('raw, stored, problem', [
+    ('May 04, 1992', date(1991, 5, 4), 'the text parses to 1992-05-04'),    # Kopylov before the fix
+    ('May 04, 1992', None, 'the text parses to 1992-05-04 but dob_date is NULL'),
+    ('--', date(1991, 5, 4), 'a date with no DOB text'),
+    (None, date(1991, 5, 4), 'a date with no DOB text'),
+    ('sometime in 1992', None, 'the text is not a date'),
+])
+def test_a_dob_mismatch_is_reported_with_its_problem(raw, stored, problem):
+    [m] = dob_mismatches([('9d83f6da', 'Roman Kopylov', raw, stored)])
+    assert m.problem == problem and m.fighter_id == '9d83f6da'
+
+
+@pytest.mark.parametrize('raw, stored', [
+    ('May 04, 1992', date(1992, 5, 4)), ('--', None), (None, None), ('', None),
+])
+def test_a_matching_or_empty_dob_is_not_reported(raw, stored):
+    assert dob_mismatches([('F', 'X', raw, stored)]) == []
+
+
+def test_a_dob_line_names_the_fighter_both_values_and_the_parse():
+    [m] = dob_mismatches([('9d83f6da', 'Roman Kopylov', 'May 04, 1992', date(1991, 5, 4))])
+    assert m.line() == ("`9d83f6da` Roman Kopylov - DOB text 'May 04, 1992', "
+                        "dob_date 1991-05-04: the text parses to 1992-05-04")
+
+
+def _tott(*rows):
+    return [(fid, 'X', raw, stored) for fid, raw, stored in rows]
+
+
+def test_a_dob_mismatch_warns_until_excused(exceptions):
+    conn = _Conn([], {}, _tott(('NEW', 'May 04, 1992', date(1991, 5, 4)),
+                               ('OLD', 'Oct 03, 1992', date(1992, 11, 3)),
+                               ('OK', 'Jan 01, 1990', date(1990, 1, 1))))
+    st = stats_status(conn, exceptions('OLD,dob,ufcstats-dob-text-wrong,x\n'))
+    assert _ids(st.dob_unexpected) == ['NEW'] and _ids(st.dob_excused) == ['OLD']
+    assert st.dob_now_ok == [] and not st.clean
+
+
+def test_a_settled_dob_exception_is_listed_for_removal(exceptions):
+    conn = _Conn([], {}, _tott(('FIXED', 'May 04, 1992', date(1992, 5, 4))))
+    st = stats_status(conn, exceptions('FIXED,dob,sources-disagree,x\nGONE,dob,namesake-overwrite,x\n'))
+    assert st.dob_unexpected == [] and st.dob_now_ok == ['FIXED', 'GONE'] and st.clean
+
+
+def test_a_dob_exception_does_not_excuse_the_fight_checks(exceptions):
+    # The id column holds fighter ids for dob and fight ids for the others.
+    conn = _Conn(_fight('F', ['2']), {'F': '1'}, _tott(('F', 'May 04, 1992', date(1991, 5, 4))))
+    st = stats_status(conn, exceptions('F,dob,sources-disagree,x\n'))
+    assert _ids(st.labels_unexpected) == ['F'] and _ids(st.dob_excused) == ['F']
+
+
+def test_a_broken_exceptions_file_excuses_no_dob_either(exceptions):
+    conn = _Conn([], {}, _tott(('F', 'May 04, 1992', date(1991, 5, 4))))
+    st = stats_status(conn, exceptions('F,dob,,x\n'))
+    assert st.error and _ids(st.dob_unexpected) == ['F']
+
+
+def test_dob_is_a_warning_and_never_fails_the_run():
+    conn = _Conn([], {}, _tott(('F', 'May 04, 1992', date(1991, 5, 4))))
+    results = {r.name: r for r in v.check_round_labels(conn)}
+    r = results['dob: dob_date not the parsed DOB text (not in exceptions file)']
+    assert r.status == 'WARN' and r.value == 1 and r.threshold_type == 'warn_max_count'
 
 
 def test_a_crash_exits_2_so_it_is_not_read_as_mismatches(monkeypatch):
