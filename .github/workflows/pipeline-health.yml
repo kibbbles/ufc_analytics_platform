@@ -76,11 +76,12 @@ jobs:
           done
           exit $failed
 
-      # Round labels are checked here, not by failing the Sunday ETL: features
-      # never read a label, so a bad one must not stop retraining and deploys.
-      # It gets its own issue so "Weekly pipeline is failing" still means a
-      # pipeline broke. Exit codes: 0 clean, 1 mismatches, 2 the check broke.
-      - name: Check round labels
+      # Round labels, and fights with a result but no stats, are checked here
+      # rather than by failing the Sunday ETL: features never read a label, so a
+      # bad one must not stop retraining and deploys. They get their own issue so
+      # "Weekly pipeline is failing" still means a pipeline broke.
+      # Exit codes: 0 clean, 1 problems found, 2 the check broke.
+      - name: Check round labels and missing stats
         id: labels
         continue-on-error: true
         env:
@@ -120,9 +121,9 @@ jobs:
           {
             echo "@${{ github.repository_owner }} round labels need attention ($RUN_URL)."
             echo
-            echo "Each fighter's fight_stats ROUND labels should be exactly 1 to the fight's finish round."
-            echo "This does not block the pipeline. Fix the rows, or add the fight to"
-            echo "\`backend/scraper/round_label_exceptions.csv\` with a reason."
+            echo "Each fighter's fight_stats ROUND labels should be exactly 1 to the fight's finish round,"
+            echo "and every fight with a result should have stats. This does not block the pipeline."
+            echo "Fix the rows, or add the fight to \`backend/scraper/stats_exceptions.csv\` with a reason."
             echo
             cat labels.md
           } > labels_body.md

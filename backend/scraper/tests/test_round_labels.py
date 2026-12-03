@@ -16,7 +16,7 @@ import pytest
 
 import scraper.validate_etl as v
 from scraper.validate_etl import (
-    CheckResult, load_round_label_exceptions, round_label_mismatches, round_label_status,
+    CheckResult, load_stats_exceptions, round_label_mismatches, stats_status,
 )
 
 A, B = 'Allen Frye Jr.', 'Guilherme Pat'
@@ -83,68 +83,113 @@ def test_the_line_names_the_fight_its_labels_and_its_finish_round():
 
 
 # ---------------------------------------------------------------------------
-# round_label_status: the shared check, against a fake connection
+# stats_status: the shared check, against a fake connection
 # ---------------------------------------------------------------------------
 
 class _Conn:
-    def __init__(self, stat_rows, finishes):
+    """fight_stats rows, plus fights as {fight_id: finish round}; a None finish means no result row."""
+
+    def __init__(self, stat_rows, fights):
         self.stat_rows = stat_rows
-        self.meta = [SimpleNamespace(fight_id=f, finish_round=r, bout='X vs. Y', date_proper=date(2026, 1, 1))
-                     for f, r in finishes.items()]
+        self.meta = [SimpleNamespace(fight_id=f, finish_round=r, has_result=r is not None,
+                                     bout='X vs. Y', date_proper=date(2026, 1, 1))
+                     for f, r in fights.items()]
 
     def execute(self, sql):
         rows = self.stat_rows if 'FROM fight_stats' in sql.text else self.meta
         return SimpleNamespace(fetchall=lambda: rows)
 
 
+HEADER = 'fight_id,check,reason,detail\n'
+
+
 @pytest.fixture()
 def exceptions(tmp_path):
-    def write(text):
+    def write(body):
         p = tmp_path / 'exceptions.csv'
-        p.write_text(text, encoding='utf-8')
+        p.write_text(HEADER + body, encoding='utf-8')
         return str(p)
     return write
+
+
+def _ids(items):
+    return [m.fight_id for m in items]
 
 
 def test_the_exceptions_file_excuses_listed_fights_only(exceptions):
     conn = _Conn(_fight('SHORT', ['1', '2']) + _fight('NEW', ['2', '4']) + _fight('OK', ['1']),
                  {'SHORT': '3', 'NEW': '2', 'OK': '1'})
-    unexpected, excused, now_matching, error = round_label_status(
-        conn, exceptions('fight_id,reason,detail\nSHORT,short-rounds-repair,x\n'))
-    assert [m.fight_id for m in unexpected] == ['NEW']
-    assert [m.fight_id for m in excused] == ['SHORT']
-    assert now_matching == [] and error is None
+    st = stats_status(conn, exceptions('SHORT,round-labels,short-rounds-repair,x\n'))
+    assert _ids(st.labels_unexpected) == ['NEW'] and _ids(st.labels_excused) == ['SHORT']
+    assert st.labels_now_ok == [] and st.error is None and not st.clean
 
 
 def test_the_early_null_rows_are_excused_without_error(exceptions):
     conn = _Conn([('a1db4c91', None, None), ('a1db4c91', None, None)], {'a1db4c91': '1'})
-    unexpected, excused, now_matching, error = round_label_status(
-        conn, exceptions('fight_id,reason,detail\na1db4c91,ufcstats-no-round-data,x\n'))
-    assert unexpected == [] and [m.fight_id for m in excused] == ['a1db4c91'] and error is None
+    st = stats_status(conn, exceptions('a1db4c91,round-labels,ufcstats-no-round-data,x\n'))
+    assert st.labels_unexpected == [] and _ids(st.labels_excused) == ['a1db4c91']
+    assert st.error is None and st.clean
 
 
-def test_a_repaired_exception_is_listed_for_removal(exceptions):
-    conn = _Conn(_fight('FIXED', ['1', '2', '3']), {'FIXED': '3', 'NOSTATS': '1'})
-    unexpected, excused, now_matching, error = round_label_status(
-        conn, exceptions('fight_id,reason,detail\nFIXED,short-rounds-repair,x\nNOSTATS,short-rounds-repair,x\n'))
-    assert now_matching == ['FIXED']          # an exception with no stats yet is not "now matching"
-    assert unexpected == [] and excused == []
+def test_a_repaired_label_exception_is_listed_for_removal(exceptions):
+    conn = _Conn(_fight('FIXED', ['1', '2', '3']), {'FIXED': '3'})
+    st = stats_status(conn, exceptions('FIXED,round-labels,short-rounds-repair,x\n'))
+    assert st.labels_now_ok == ['FIXED'] and st.clean
 
 
-@pytest.mark.parametrize('text, why', [
-    ('fight_id,reason\nF,\n', 'required'),
-    ('fight_id,reason\nF,a\nF,b\n', 'twice'),
+# Missing stats -------------------------------------------------------------
+
+def test_a_fight_with_a_result_and_no_stats_warns(exceptions):
+    conn = _Conn(_fight('OK', ['1']), {'OK': '1', 'EMPTY': '3'})
+    st = stats_status(conn, exceptions(''))
+    assert _ids(st.missing_unexpected) == ['EMPTY'] and not st.clean
+    assert st.missing_unexpected[0].line() == '`EMPTY` 2026-01-01 X vs. Y - a result but no fight_stats rows'
+
+
+def test_a_fight_without_a_result_is_not_missing_stats(exceptions):
+    # A card listed but not yet fought, or the rematch whose result points elsewhere.
+    st = stats_status(_Conn([], {'NORESULT': None}), exceptions(''))
+    assert st.missing_unexpected == [] and st.clean
+
+
+def test_missing_stats_exceptions_excuse_and_then_ask_to_be_removed(exceptions):
+    conn = _Conn(_fight('FILLED', ['1']), {'EMPTY': '1', 'FILLED': '1'})
+    st = stats_status(conn, exceptions('EMPTY,missing-stats,short-rounds-repair,x\n'
+                                       'FILLED,missing-stats,short-rounds-repair,x\n'))
+    assert _ids(st.missing_excused) == ['EMPTY'] and st.missing_now_ok == ['FILLED'] and st.clean
+
+
+def test_an_exception_excuses_only_its_own_check(exceptions):
+    # Excused for missing stats, but once rows arrive they must still be labelled right.
+    conn = _Conn(_fight('F', ['2', '4']), {'F': '2'})
+    st = stats_status(conn, exceptions('F,missing-stats,short-rounds-repair,x\n'))
+    assert _ids(st.labels_unexpected) == ['F'] and st.missing_now_ok == ['F']
+
+
+# A broken exceptions file --------------------------------------------------
+
+@pytest.mark.parametrize('body, why', [
+    ('F,round-labels,,x\n', 'required'),
+    ('F,round-labels,a,x\nF,round-labels,b,x\n', 'twice'),
+    ('F,labels,a,x\n', 'unknown check'),
 ])
-def test_a_broken_exceptions_file_excuses_nothing_and_says_why(exceptions, text, why):
-    conn = _Conn(_fight('F', ['1', '2']), {'F': '3'})
-    unexpected, excused, _, error = round_label_status(conn, exceptions(text))
-    assert why in error and [m.fight_id for m in unexpected] == ['F'] and excused == []
+def test_a_broken_exceptions_file_excuses_nothing_and_says_why(exceptions, body, why):
+    conn = _Conn(_fight('F', ['1', '2']), {'F': '3', 'EMPTY': '1'})
+    st = stats_status(conn, exceptions(body))
+    assert why in st.error and not st.clean
+    assert _ids(st.labels_unexpected) == ['F'] and _ids(st.missing_unexpected) == ['EMPTY']
+
+
+def test_the_same_fight_may_be_listed_once_per_check(exceptions):
+    conn = _Conn([], {'F': '1'})
+    st = stats_status(conn, exceptions('F,round-labels,a,x\nF,missing-stats,a,x\n'))
+    assert st.error is None and _ids(st.missing_excused) == ['F']
 
 
 def test_a_missing_exceptions_file_excuses_nothing(tmp_path):
     conn = _Conn(_fight('F', ['1', '2']), {'F': '3'})
-    unexpected, _, _, error = round_label_status(conn, str(tmp_path / 'absent.csv'))
-    assert error and len(unexpected) == 1
+    st = stats_status(conn, str(tmp_path / 'absent.csv'))
+    assert st.error and len(st.labels_unexpected) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -181,9 +226,11 @@ def test_a_real_failure_still_fails_the_run(monkeypatch):
 # ---------------------------------------------------------------------------
 
 def test_the_committed_exceptions_file_is_well_formed():
-    exc = load_round_label_exceptions()
-    assert set(exc.values()) == {'short-rounds-repair', 'ufcstats-no-round-data', 'ufcstats-rematch-ids'}
-    assert '2CR5W0' in exc and 'a1db4c91' in exc
+    exc = load_stats_exceptions()
+    assert set(exc['round-labels'].values()) == {'short-rounds-repair', 'ufcstats-no-round-data', 'ufcstats-rematch-ids'}
+    assert set(exc['missing-stats'].values()) == {'short-rounds-repair', 'ufcstats-rematch-ids'}
+    assert '2CR5W0' in exc['round-labels'] and 'a1db4c91' in exc['round-labels']
+    assert '0982OF' in exc['missing-stats'] and 'ec1bda9a' in exc['missing-stats']
 
 
 def test_a_crash_exits_2_so_it_is_not_read_as_mismatches(monkeypatch):

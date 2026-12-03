@@ -13,7 +13,7 @@ of stopping feature engineering, retraining and deploys.
 Usage:
     python backend/scraper/validate_etl.py
     python backend/scraper/validate_etl.py --report-dir /custom/path
-    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: label check only
+    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: labels + missing stats only
 """
 
 import sys
@@ -777,21 +777,28 @@ def check_identity_integrity(conn):
 # Round labels
 # ---------------------------------------------------------------------------
 #
-# Each fighter's fight_stats ROUND labels must be exactly 1 to the fight's
-# recorded finish round, once each. The parser has got this wrong twice: it
-# dropped round 1 and relabelled the rest on every card from Dec 2025 to May
-# 2026, and when UFCStats changed its page shape in Nov 2026 it labelled UFC 1's
-# rounds '2'.
+# Two per-fight checks on fight_stats, both WARN, never FAIL:
 #
-# This is a WARN, never a FAIL. Features sum the rounds and never read the
-# label, so failing the run would only stop retraining and deploys and leave
-# predictions a week stale. pipeline-health runs it daily (--round-labels) and
-# opens its own "Round labels need attention" issue instead.
+#   round labels   each fighter's ROUND labels are exactly 1 to the fight's
+#                  recorded finish round, once each. The parser broke this twice:
+#                  it dropped round 1 and relabelled the rest on every card from
+#                  Dec 2025 to May 2026, and after UFCStats changed its page shape
+#                  in Nov 2026 it stored UFC 1's rounds as '2'.
+#   missing stats  every fight with a result has at least one fight_stats row.
+#                  13 events went in with none in May 2026 while every workflow
+#                  was green. check_stat_ingestion still FAILs a recent event with
+#                  no stats at all; this catches single fights, at any date.
 #
-# Known gaps are excused by ROUND_LABEL_EXCEPTIONS, one row per fight with a
-# reason. An exception whose fight now matches is listed so it can be removed.
+# Features sum the rounds and never read a label, so failing the run would only
+# stop retraining and deploys and leave predictions a week stale. pipeline-health
+# runs both daily (--round-labels) and opens its own "Round labels need
+# attention" issue instead.
+#
+# Known gaps are excused by STATS_EXCEPTIONS: one row per fight and check, with
+# a reason. An exception that no longer applies is listed so it can be removed.
 
-ROUND_LABEL_EXCEPTIONS = os.path.join(_HERE, "round_label_exceptions.csv")
+STATS_EXCEPTIONS = os.path.join(_HERE, "stats_exceptions.csv")
+EXCEPTION_CHECKS = ("round-labels", "missing-stats")
 _ROUND_RE = re.compile(r"^(?:Round\s+)?(\d+)$")
 
 
@@ -849,108 +856,162 @@ def round_label_mismatches(stat_rows, finish_rounds):
     return sorted(out, key=lambda m: m.fight_id)
 
 
-def load_round_label_exceptions(path=ROUND_LABEL_EXCEPTIONS):
-    """{fight_id: reason}. Raises ValueError on a missing reason or a duplicate id."""
-    out = {}
+def load_stats_exceptions(path=STATS_EXCEPTIONS):
+    """{check: {fight_id: reason}} for each of EXCEPTION_CHECKS.
+
+    Raises ValueError on a missing field, an unknown check or a duplicate row.
+    """
+    out = {c: {} for c in EXCEPTION_CHECKS}
+    name = os.path.basename(path)
     with open(path, newline="", encoding="utf-8") as f:
         for i, row in enumerate(csv.DictReader(f), start=2):
-            fid, reason = (row.get("fight_id") or "").strip(), (row.get("reason") or "").strip()
-            if not fid or not reason:
-                raise ValueError(f"{os.path.basename(path)} line {i}: fight_id and reason are required")
-            if fid in out:
-                raise ValueError(f"{os.path.basename(path)} line {i}: {fid} is listed twice")
-            out[fid] = reason
+            fid, check, reason = ((row.get(k) or "").strip() for k in ("fight_id", "check", "reason"))
+            if not fid or not check or not reason:
+                raise ValueError(f"{name} line {i}: fight_id, check and reason are required")
+            if check not in out:
+                raise ValueError(f"{name} line {i}: unknown check {check!r}, expected one of {EXCEPTION_CHECKS}")
+            if fid in out[check]:
+                raise ValueError(f"{name} line {i}: {fid} is listed twice for {check}")
+            out[check][fid] = reason
     return out
 
 
-def round_label_status(conn, exceptions_path=ROUND_LABEL_EXCEPTIONS):
-    """
-    The shared check. Returns (unexpected, excused, now_matching, exceptions_error):
-      unexpected       mismatches not in the exceptions file
-      excused          mismatches the file covers
-      now_matching     excepted fights that have stats and now match - remove them
-      exceptions_error why the file could not be read (then nothing is excused), or None
-    """
+@dataclass
+class MissingStats:
+    fight_id: str
+    bout: str = ""
+    event_date: object = None
+
+    def line(self):
+        where = " ".join(str(x) for x in (self.event_date, self.bout) if x)
+        return f"`{self.fight_id}`{' ' + where if where else ''} - a result but no fight_stats rows"
+
+
+@dataclass
+class StatsStatus:
+    labels_unexpected: list      # LabelMismatch not excused
+    labels_excused: list
+    labels_now_ok: list          # excepted fight ids whose labels now match
+    missing_unexpected: list     # MissingStats not excused
+    missing_excused: list
+    missing_now_ok: list         # excepted fight ids that now have stats
+    error: object = None         # why the exceptions file could not be read
+
+    @property
+    def clean(self):
+        return not (self.labels_unexpected or self.missing_unexpected or self.error)
+
+
+def stats_status(conn, exceptions_path=STATS_EXCEPTIONS):
+    """The shared check behind validate_etl and pipeline-health. Reads only."""
     rows = conn.execute(text(
         'SELECT fight_id, "FIGHTER", "ROUND" FROM fight_stats')).fetchall()
     # From fight_details, so a fight with stats but no result row still shows its bout.
     meta = {r.fight_id: r for r in conn.execute(text("""
-        SELECT fd.id AS fight_id, fr."ROUND" AS finish_round, fd."BOUT" AS bout, e.date_proper
+        SELECT fd.id AS fight_id, fr."ROUND" AS finish_round, fd."BOUT" AS bout, e.date_proper,
+               (fr.fight_id IS NOT NULL) AS has_result
         FROM fight_details fd
         LEFT JOIN fight_results fr ON fr.fight_id = fd.id
         LEFT JOIN event_details e  ON e.id = fd.event_id
     """)).fetchall()}
+
     mismatches = round_label_mismatches(
         rows, {fid: m.finish_round for fid, m in meta.items()})
     for m in mismatches:
         if m.fight_id in meta:
             m.bout, m.event_date = meta[m.fight_id].bout, meta[m.fight_id].date_proper
+    with_stats = {r[0] for r in rows}
+    missing = [MissingStats(fid, m.bout, m.date_proper) for fid, m in sorted(meta.items())
+               if m.has_result and fid not in with_stats]
 
     try:
-        exceptions, error = load_round_label_exceptions(exceptions_path), None
-    except (OSError, ValueError) as exc:
-        exceptions, error = {}, str(exc)
-
+        exc, error = load_stats_exceptions(exceptions_path), None
+    except (OSError, ValueError) as e:
+        exc, error = {c: {} for c in EXCEPTION_CHECKS}, str(e)
+    lab, mis = exc["round-labels"], exc["missing-stats"]
     bad = {m.fight_id for m in mismatches}
-    with_stats = {r[0] for r in rows}
-    unexpected = [m for m in mismatches if m.fight_id not in exceptions]
-    excused = [m for m in mismatches if m.fight_id in exceptions]
-    now_matching = sorted(f for f in exceptions if f in with_stats and f not in bad)
-    return unexpected, excused, now_matching, error
+    return StatsStatus(
+        labels_unexpected=[m for m in mismatches if m.fight_id not in lab],
+        labels_excused=[m for m in mismatches if m.fight_id in lab],
+        labels_now_ok=sorted(f for f in lab if f in with_stats and f not in bad),
+        missing_unexpected=[m for m in missing if m.fight_id not in mis],
+        missing_excused=[m for m in missing if m.fight_id in mis],
+        missing_now_ok=sorted(f for f in mis if f in with_stats),
+        error=error,
+    )
+
+
+def _ids(ids, n=20):
+    return ", ".join(ids[:n]) + (" ..." if len(ids) > n else "")
 
 
 def check_round_labels(conn):
     results = []
-    log.info("\n  [Round Labels]")
-    unexpected, excused, now_matching, error = round_label_status(conn)
+    log.info("\n  [Round Labels and Missing Stats]")
+    st = stats_status(conn)
 
-    if error:
-        r = CheckResult("round labels: exceptions file unreadable", 1, 0, "warn_max_count",
-                        f"{error}; nothing is excused until it is fixed")
+    def add(name, value, ttype, detail):
+        r = CheckResult(name, value, 0 if ttype == "warn_max_count" else None, ttype, detail)
         r.log(); results.append(r)
 
-    r = CheckResult(
-        "round labels: fights not 1 to finish round (not in exceptions file)",
-        len(unexpected), 0, "warn_max_count",
-        "; ".join(m.line() for m in unexpected[:5]) + (" ..." if len(unexpected) > 5 else "")
+    if st.error:
+        add("stats exceptions: file unreadable", 1, "warn_max_count",
+            f"{st.error}; nothing is excused until it is fixed")
+    add("round labels: fights not 1 to finish round (not in exceptions file)",
+        len(st.labels_unexpected), "warn_max_count",
+        "; ".join(m.line() for m in st.labels_unexpected[:5])
+        + (" ..." if len(st.labels_unexpected) > 5 else "")
         or "every fight with stats is labelled 1 to its finish round")
-    r.log(); results.append(r)
-
-    r = CheckResult("round labels: mismatches excused by exceptions file", len(excused), None, "info",
-                    os.path.basename(ROUND_LABEL_EXCEPTIONS))
-    r.log(); results.append(r)
-
-    r = CheckResult("round labels: exceptions that now match (remove them)", len(now_matching), None, "info",
-                    ", ".join(now_matching[:20]) + (" ..." if len(now_matching) > 20 else ""))
-    r.log(); results.append(r)
+    add("round labels: mismatches excused by exceptions file", len(st.labels_excused), "info",
+        os.path.basename(STATS_EXCEPTIONS))
+    add("round labels: exceptions that now match (remove them)", len(st.labels_now_ok), "info",
+        _ids(st.labels_now_ok))
+    add("missing stats: fights with a result and no stats (not in exceptions file)",
+        len(st.missing_unexpected), "warn_max_count",
+        "; ".join(m.line() for m in st.missing_unexpected[:5])
+        + (" ..." if len(st.missing_unexpected) > 5 else "")
+        or "every fight with a result has round stats")
+    add("missing stats: fights excused by exceptions file", len(st.missing_excused), "info",
+        os.path.basename(STATS_EXCEPTIONS))
+    add("missing stats: exceptions that now have stats (remove them)", len(st.missing_now_ok), "info",
+        _ids(st.missing_now_ok))
     return results
 
 
-ISSUE_LINE_LIMIT = 300  # a GitHub comment holds 65,536 characters
+ISSUE_LINE_LIMIT = 300  # per section; a GitHub comment holds 65,536 characters
 
 
-def round_labels_report():
-    """--round-labels: Markdown for the pipeline-health issue. Exit 0 clean, 1 mismatches."""
-    with engine.connect() as conn:
-        unexpected, excused, now_matching, error = round_label_status(conn)
-    if error:
-        print(f"**Exceptions file unreadable:** {error}. Nothing is excused until it is fixed.\n")
-    if unexpected:
-        print(f"**{len(unexpected)} fight(s) whose round labels are not exactly 1 to the finish round**, "
-              f"not in `{os.path.basename(ROUND_LABEL_EXCEPTIONS)}`:\n")
-        for m in unexpected[:ISSUE_LINE_LIMIT]:
+def _section(title, problems, excused, now_ok, ok_text, now_ok_text):
+    print(f"### {title}\n")
+    if problems:
+        print(f"**{len(problems)} fight(s)** not in `{os.path.basename(STATS_EXCEPTIONS)}`:\n")
+        for m in problems[:ISSUE_LINE_LIMIT]:
             print(f"- {m.line()}")
-        if len(unexpected) > ISSUE_LINE_LIMIT:
-            print(f"- ... and {len(unexpected) - ISSUE_LINE_LIMIT} more")
+        if len(problems) > ISSUE_LINE_LIMIT:
+            print(f"- ... and {len(problems) - ISSUE_LINE_LIMIT} more")
         print()
     else:
-        print("Every fight with stats is labelled 1 to its finish round, apart from the exceptions file.\n")
-    print(f"{len(excused)} mismatch(es) excused by the exceptions file.")
-    if now_matching:
-        print(f"{len(now_matching)} exception(s) now match and can be removed: "
-              + ", ".join(f"`{f}`" for f in now_matching[:50]) + (" ..." if len(now_matching) > 50 else ""))
-    return 1 if (unexpected or error) else 0
+        print(f"{ok_text}\n")
+    print(f"{len(excused)} excused by the exceptions file.")
+    if now_ok:
+        print(f"{len(now_ok)} exception(s) {now_ok_text} and can be removed: "
+              + ", ".join(f"`{f}`" for f in now_ok[:50]) + (" ..." if len(now_ok) > 50 else ""))
+    print()
 
+
+def round_labels_report(exceptions_path=STATS_EXCEPTIONS):
+    """--round-labels: Markdown for the pipeline-health issue. Exit 0 clean, 1 problems."""
+    with engine.connect() as conn:
+        st = stats_status(conn, exceptions_path)
+    if st.error:
+        print(f"**Exceptions file unreadable:** {st.error}. Nothing is excused until it is fixed.\n")
+    _section("Round labels not exactly 1 to the finish round",
+             st.labels_unexpected, st.labels_excused, st.labels_now_ok,
+             "Every fight with stats is labelled 1 to its finish round.", "now match")
+    _section("Fights with a result but no stats",
+             st.missing_unexpected, st.missing_excused, st.missing_now_ok,
+             "Every fight with a result has round stats.", "now have stats")
+    return 0 if st.clean else 1
 
 # ---------------------------------------------------------------------------
 # Main validation runner
@@ -1052,8 +1113,13 @@ def parse_args():
     parser.add_argument(
         "--round-labels",
         action="store_true",
-        help="Run only the round-label check and print it as Markdown for the "
-             "pipeline-health issue. Exit 0 clean, 1 mismatches, 2 the check broke.",
+        help="Run only the round-label and missing-stats checks and print them as "
+             "Markdown for the pipeline-health issue. Exit 0 clean, 1 problems, 2 the check broke.",
+    )
+    parser.add_argument(
+        "--exceptions",
+        default=STATS_EXCEPTIONS,
+        help="With --round-labels: the exceptions file to use (default: stats_exceptions.csv)",
     )
     return parser.parse_args()
 
@@ -1064,7 +1130,7 @@ def main():
         # 2, not 1, when the check itself breaks: pipeline-health opens the
         # labels issue on 1 and must not file a database outage as bad labels.
         try:
-            code = round_labels_report()
+            code = round_labels_report(args.exceptions)
         except Exception:
             log.exception("round-label check could not run")
             code = 2
