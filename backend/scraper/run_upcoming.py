@@ -2,6 +2,9 @@
 
 CLI entry point for the full upcoming pipeline:
   1. Scrape UFCStats upcoming events + fights  (upcoming_scraper.py)
+     If that fails, refresh the cards we already list from ESPN
+     (espn_upcoming.py) and carry on, then exit 1 so the UFCStats
+     failure is still reported.
   2. Store each bout's section start time       (refresh_section_starts.py)
   3. Compute ML predictions for matched fights  (compute_predictions.py)
 
@@ -24,6 +27,7 @@ backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 sys.path.insert(0, backend_dir)
 
 from scraper.upcoming_scraper import UpcomingScraper
+from scraper.espn_upcoming import run as espn_fallback_run
 from scraper.compute_predictions import run as compute_run
 from scraper.refresh_section_starts import run as sections_run
 
@@ -49,12 +53,17 @@ def main():
     logger.info('STEP 1/3 - Scraping upcoming events and fights')
     logger.info('=' * 60)
 
-    scraper = UpcomingScraper()
-    scrape_ok = scraper.run(dry_run=args.dry_run)
+    try:
+        scrape_ok = UpcomingScraper().run(dry_run=args.dry_run)
+    except Exception:
+        logger.exception('UFCStats scraper could not start')
+        scrape_ok = False
 
     if not scrape_ok:
-        logger.error('Scraper step failed — aborting pipeline')
-        sys.exit(1)
+        logger.error('UFCStats scrape failed - refreshing our cards from ESPN instead')
+        if not espn_fallback_run(dry_run=args.dry_run):
+            logger.error('ESPN fallback failed too - aborting pipeline')
+            sys.exit(1)
 
     logger.info('=' * 60)
     logger.info('STEP 2/3 - Storing section start times from UFC.com')
@@ -76,6 +85,10 @@ def main():
         sys.exit(1)
 
     if not sections_ok:
+        sys.exit(1)
+
+    if not scrape_ok:
+        logger.error('Pipeline ran on the ESPN fallback; the UFCStats scrape failed (see step 1)')
         sys.exit(1)
 
     logger.info('Pipeline complete.')
