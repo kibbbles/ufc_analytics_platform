@@ -171,6 +171,7 @@ ufc_analytics_platform/
 │   │   ├── live_scraper.py            # Weekly scraper — all 6 core tables
 │   │   ├── upcoming_scraper.py        # Upcoming events + fighter matching
 │   │   ├── run_upcoming.py            # Entry point for upcoming scraper
+│   │   ├── espn_upcoming.py           # ESPN fallback when the UFCStats upcoming scrape fails
 │   │   ├── compute_past_predictions.py # Retroactive scorecard backfill
 │   │   ├── archive_completed_predictions.py # Freeze pre-fight snapshots (Task 26)
 │   │   ├── post_scrape_clean.py       # ETL orchestrator (4 phases)

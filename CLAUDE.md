@@ -151,6 +151,8 @@ python backend/scraper/validate_etl.py                # standalone validation
 - `backend/scraper/live_scraper.py` — Active scraper; writes to all 6 tables (events, fights, results, stats, fighter profiles, tott)
 - `backend/scraper/upcoming_scraper.py` — Scrapes UFCStats /upcoming, stores in upcoming_events/upcoming_fights/upcoming_predictions tables
 - `backend/scraper/run_upcoming.py` — Entry point for upcoming scraper
+- `backend/scraper/espn_upcoming.py` - ESPN fallback, run by run_upcoming.py only when the UFCStats upcoming scrape fails.
+  It refreshes the cards we already list (never creates an event), matches fighters at run time on exact name plus date of birth, stores no link, and the run still exits 1.
 - `backend/scraper/compute_past_predictions.py` — Retroactive scorecard backfill (prediction_source='backfill')
 - `backend/scraper/archive_completed_predictions.py` — Freezes pre-fight prediction snapshots before ETL runs (prediction_source='pre_fight_archive')
 - `backend/scraper/bulk_scrape_career_stats.py` — Career stats scraper (manual use)
@@ -285,6 +287,8 @@ Fallback: fuzzy FIRST+LAST name match, only when the card gives no URL.
 A URL with no match is a fighter not in the DB yet (usually a debut), never a name match - two fighters can share a name.
 If no match: store fight with fighter_a_id/b_id = NULL, skip prediction.
 Past-dated cards are purged only once archived; an unarchived prediction is kept 30 days (`PURGE_GRACE_DAYS`).
+The ESPN fallback (`espn_upcoming.py`) never matches on a name alone either: exact name plus date of birth, decided at run time.
+It writes a new bout with both fighters' stored UFCStats URLs in ESPN's corner order (the same as UFCStats' A/B order), so the next UFCStats run updates the row instead of deleting it.
 
 ### Relationship Status
 - ✅ event_details ↔ fight_details via event_id (100%)
