@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { upcomingService } from '@services/upcomingService'
 import type { CalcBout } from '@store/calculatorContextValue'
-import { boutFromFight } from '@utils/calculatorBout'
+import { boutFromListing } from '@utils/calculatorBout'
 
 export interface BoutGroup {
   eventId: string
@@ -9,23 +9,25 @@ export interface BoutGroup {
   bouts: CalcBout[]
 }
 
-// One fetch of every upcoming card per page load, shared by every calculator that asks.
+// One request per page load, shared by every calculator that asks.
 let cache: Promise<BoutGroup[]> | null = null
 
-async function loadAll(): Promise<BoutGroup[]> {
-  const { data: events } = await upcomingService.getEvents()
-  const cards = await Promise.all(events.map(e => upcomingService.getEventWithFights(e.id)))
-  return cards
-    .map(c => ({
-      eventId: c.id,
-      eventName: c.event_name ?? 'Upcoming event',
-      // The calculator prices against the model, so only bouts with a prediction.
-      bouts: c.fights.filter(f => f.prediction != null).map(boutFromFight),
-    }))
-    .filter(g => g.bouts.length > 0)
+async function load(): Promise<BoutGroup[]> {
+  const { data } = await upcomingService.getBouts()
+  // The API returns bouts in event then card order, so grouping keeps that order.
+  const groups: BoutGroup[] = []
+  for (const b of data) {
+    let g = groups[groups.length - 1]
+    if (!g || g.eventId !== b.event_id) {
+      g = { eventId: b.event_id, eventName: b.event_name ?? 'Upcoming event', bouts: [] }
+      groups.push(g)
+    }
+    g.bouts.push(boutFromListing(b))
+  }
+  return groups
 }
 
-/** Every upcoming bout with a prediction, grouped by event in card order; fetched once `enabled`. */
+/** Every predicted upcoming bout, grouped by event in card order; fetched once `enabled`. */
 export function useUpcomingBouts(enabled: boolean) {
   const [groups, setGroups] = useState<BoutGroup[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -33,11 +35,11 @@ export function useUpcomingBouts(enabled: boolean) {
   useEffect(() => {
     if (!enabled || groups) return
     let live = true
-    cache ??= loadAll()
+    cache ??= load()
     cache.then(
       g => live && setGroups(g),
       () => {
-        cache = null // let the next open try again
+        cache = null // let the next try go out again
         if (live) setError('Could not load the upcoming bouts.')
       },
     )

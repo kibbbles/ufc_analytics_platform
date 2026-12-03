@@ -1,4 +1,4 @@
-import type { UpcomingFight } from '@t/api'
+import type { UpcomingBout, UpcomingFight } from '@t/api'
 import type { CalcBout } from '@store/calculatorContextValue'
 import { EMPTY } from '@utils/format'
 
@@ -12,5 +12,18 @@ export function boutFromFight(f: UpcomingFight): CalcBout {
     modelProbB: f.prediction?.win_prob_b ?? null,
     oddsA: f.odds_a,
     oddsB: f.odds_b,
+  }
+}
+
+/** The same, from the light list the Upcoming page's calculator loads. */
+export function boutFromListing(b: UpcomingBout): CalcBout {
+  return {
+    fightId: b.id,
+    nameA: b.fighter_a_name ?? EMPTY,
+    nameB: b.fighter_b_name ?? EMPTY,
+    modelProbA: b.win_prob_a,
+    modelProbB: b.win_prob_b,
+    oddsA: b.odds_a,
+    oddsB: b.odds_b,
   }
 }

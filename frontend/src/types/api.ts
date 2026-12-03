@@ -355,6 +355,23 @@ export interface UpcomingEventListItem {
   fight_count: number
 }
 
+/** One predicted upcoming bout, with only what the odds calculator needs. */
+export interface UpcomingBout {
+  id: string
+  event_id: string
+  event_name: string | null
+  fighter_a_name: string | null
+  fighter_b_name: string | null
+  odds_a: number | null
+  odds_b: number | null
+  win_prob_a: number
+  win_prob_b: number
+}
+
+export interface UpcomingBoutListResponse {
+  data: UpcomingBout[]
+}
+
 export interface UpcomingEventListResponse {
   data: UpcomingEventListItem[]
 }

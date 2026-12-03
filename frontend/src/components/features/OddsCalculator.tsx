@@ -25,8 +25,7 @@ import { surname } from '@utils/fightSides'
 export default function OddsCalculator({ picker = false }: { picker?: boolean }) {
   const { bout, open, setOpen, show, lastFightId } = useCalculator()
   const containerRef = useRef<HTMLDivElement>(null)
-  // Loaded when the page opens, not when the calculator does: each card takes
-  // seconds to fetch, so waiting for the tap left the dropdown empty for a while.
+  // One small request when the page opens, so the dropdown is ready by the first tap.
   const { groups, error } = useUpcomingBouts(picker)
 
   // Close on click outside

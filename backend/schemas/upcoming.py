@@ -57,6 +57,26 @@ class UpcomingEventWithFightsResponse(UpcomingEventResponse):
     fights: list[UpcomingFightResponse] = []
 
 
+class UpcomingBout(BaseModel):
+    """One predicted bout, with only what the odds calculator needs."""
+
+    id:             str
+    event_id:       str
+    event_name:     Optional[str]   = None
+    fighter_a_name: Optional[str]   = None
+    fighter_b_name: Optional[str]   = None
+    odds_a:         Optional[int]   = None
+    odds_b:         Optional[int]   = None
+    win_prob_a:     float
+    win_prob_b:     float
+
+
+class UpcomingBoutListResponse(BaseModel):
+    """Every predicted bout on every upcoming card, by event date then card order."""
+
+    data: list[UpcomingBout]
+
+
 class UpcomingEventListResponse(BaseModel):
     model_config = ConfigDict(from_attributes=False)
 
