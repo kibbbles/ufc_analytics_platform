@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react'
-import { Pagination } from '@components/common'
+import { Badge, Pagination } from '@components/common'
 import { formatDate, formatPct } from '@utils/format'
 import { money, oddsLabel, payout, type Bet } from '@utils/betting'
 import type { BettingPick } from '@t/api'
@@ -20,6 +20,14 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
       markClass={ok ? UP : DOWN}
       title={`${f.fighter_a_name ?? '-'} vs ${f.fighter_b_name ?? '-'}`}
       meta={[f.event_name, formatDate(f.event_date), f.weight_class].filter(Boolean).join(' · ')}
+      badges={
+        (f.is_title_fight || f.is_main_event) && (
+          <>
+            {f.is_title_fight && <Badge variant="warning" className="shrink-0">{f.is_interim_title ? 'Interim' : 'Title'}</Badge>}
+            {f.is_main_event && <Badge className="shrink-0">Main event</Badge>}
+          </>
+        )
+      }
       rows={[
         { label: 'Predicted', value: <span className={f.model_picked_a === f.a_won ? RESULT_EMPHASIS : ''}>{pick ?? '-'}</span> },
         {

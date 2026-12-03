@@ -46,7 +46,7 @@ export const CONDS: [Cond, string][] = [
 
 /** Each fighter's situation coming in, seen from the fighter you back. */
 export const SITUATIONS: [Situation, string][] = [
-  ['main', 'Main event (5 rounds)'], ['oppko', 'Opponent off a KO loss'], ['opprust', 'Opponent out 1 year+'],
+  ['main', 'Main event'], ['oppko', 'Opponent off a KO loss'], ['opprust', 'Opponent out 1 year+'],
   ['oppup', 'Opponent moving up'], ['medown', 'Your fighter moving down'], ['oppdebut', "Opponent's UFC debut"],
 ]
 export const condLabel = (k: Cond) => [...CONDS, ...SITUATIONS].find((x) => x[0] === k)![1]

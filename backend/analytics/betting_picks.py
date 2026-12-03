@@ -2,7 +2,8 @@
 
 One row per fight the model picked before it started, with the Vegas line
 captured before the fight's section began and a settled result: the
-pre_fight_archive rows of scored_predictions that have odds and a winner.
+pre_fight_archive rows of scored_predictions that have a prediction, odds and
+a winner. The home page's model-vs-Vegas baseline counts the same fights.
 Backfilled predictions never appear here; they were written after the fact.
 
 The page runs every strategy in the browser over these rows, so this module
@@ -39,6 +40,7 @@ WITH p AS (
     SELECT DISTINCT ON (s.fight_id)
            s.fight_id, s.event_name, s.event_date, s.weight_class,
            COALESCE(fr.is_title_fight, FALSE) AS is_title_fight,
+           COALESCE(fr.is_interim_title, FALSE) AS is_interim_title,
            fr.weight_class AS division,
            s.fighter_a_id, s.fighter_a_name, s.fighter_b_id, s.fighter_b_name,
            s.actual_winner_id, s.actual_method, s.predicted_winner_id,
@@ -50,6 +52,7 @@ WITH p AS (
       AND s.actual_winner_id IS NOT NULL
       AND s.odds_a IS NOT NULL AND s.odds_b IS NOT NULL
       AND s.implied_prob_a IS NOT NULL AND s.implied_prob_b IS NOT NULL
+      AND s.win_prob_a IS NOT NULL
     ORDER BY s.fight_id
 )
 SELECT p.*,
@@ -146,6 +149,7 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         "event_date": r["event_date"],
         "weight_class": r["weight_class"],
         "is_title_fight": bool(r["is_title_fight"]),
+        "is_interim_title": bool(r.get("is_interim_title")),
         "is_main_event": bool(r.get("is_main_event")),
         "fighter_a_id": a,
         "fighter_a_name": r["fighter_a_name"],

@@ -306,6 +306,7 @@ export interface BettingPick {
   event_date: string
   weight_class: string | null
   is_title_fight: boolean
+  is_interim_title: boolean
   is_main_event: boolean
   fighter_a_id: string | null
   fighter_a_name: string | null

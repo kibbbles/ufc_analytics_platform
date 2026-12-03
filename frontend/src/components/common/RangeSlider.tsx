@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties, type PointerEvent } from 'react'
 
 interface Props {
   min: number
@@ -31,6 +31,9 @@ const THUMB =
  * A two-handle range: two native range inputs over one rail, so keyboard,
  * touch and screen readers work as they do on any slider. The handles cannot
  * cross: a handle dragged past the other stops where the other one is.
+ *
+ * The filled bar between the handles drags too: it slides the whole range,
+ * keeping its width, and stops at either end of the rail.
  */
 export default function RangeSlider({ min, max, step, value: [lo, hi], onChange, label, minOnly = false }: Props) {
   const at = (v: number) => (v - min) / (max - min)
@@ -38,6 +41,26 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
     left: `calc(10px + (100% - 20px) * ${at(lo)})`,
     width: `calc((100% - 20px) * ${at(hi) - at(lo)})`,
   }
+  // The bar's grab area stops short of each handle, so the handles keep their own drags.
+  const grab: CSSProperties = {
+    left: `calc(10px + (100% - 20px) * ${at(lo)} + 12px)`,
+    width: `calc((100% - 20px) * ${at(hi) - at(lo)} - 24px)`,
+  }
+  const drag = useRef<{ x: number; lo: number; hi: number; px: number } | null>(null)
+  const canSlide = !minOnly && (lo > min || hi < max)
+  const onDown = (e: PointerEvent<HTMLDivElement>) => {
+    const rail = e.currentTarget.parentElement!.getBoundingClientRect().width - 20
+    drag.current = { x: e.clientX, lo, hi, px: rail }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    const raw = ((e.clientX - d.x) / d.px) * (max - min)
+    const shift = Math.max(min - d.lo, Math.min(max - d.hi, Math.round(raw / step) * step))
+    if (d.lo + shift !== lo) onChange([d.lo + shift, d.hi + shift])
+  }
+  const onUp = () => { drag.current = null }
   const input = (which: 'lo' | 'hi') => (
     <input
       type="range"
@@ -57,6 +80,17 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
     <div className="relative my-0.5 h-9">
       <div className="absolute left-2.5 right-2.5 top-4 h-1 rounded-sm bg-[var(--color-border-light)] dark:bg-[var(--color-border)]" />
       <div className="absolute top-4 h-1 rounded-sm bg-[var(--color-primary)]" style={fill} />
+      {canSlide && (
+        <div
+          aria-hidden="true"
+          style={grab}
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          className="absolute inset-y-0 z-[1] cursor-grab touch-none active:cursor-grabbing"
+        />
+      )}
       {input('lo')}
       {!minOnly && input('hi')}
     </div>
