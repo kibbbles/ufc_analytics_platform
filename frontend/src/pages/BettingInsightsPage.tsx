@@ -148,6 +148,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     [picks],
   )
   const first = picks[0].event_date
+  const pickems = picks.filter((f) => f.odds_a === f.odds_b).length
   const last = picks[picks.length - 1].event_date
 
   const since = useMemo(() => {
@@ -206,6 +207,8 @@ function Insights({ picks }: { picks: BettingPick[] }) {
       <p className="mt-1 text-xs text-[var(--color-text-muted)]">
         Real results from the {picks.length} live picks with odds, {shortDate(first)} to {shortDate(last, true)}. Never a
         backfilled pick.
+        {pickems > 0 &&
+          ` ${pickems} ${pickems === 1 ? "was a pick'em" : "were pick'ems"}, with the same odds on both fighters, so the Vegas pick and underdog skip ${pickems === 1 ? 'it' : 'them'}.`}
       </p>
 
       <div className="mt-5">

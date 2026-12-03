@@ -11,7 +11,7 @@ function pick(over: Partial<BettingPick> = {}): BettingPick {
     fighter_b_name: 'Bravo Two', a_won: true, actual_method: 'KO/TKO', model_picked_a: true,
     win_prob_a: 0.6, conviction: 0.2, odds_a: -200, odds_b: 170, implied_prob_a: 0.667,
     implied_prob_b: 0.37, age_diff_years: -4, reach_diff_inches: 2, height_diff_inches: 1,
-    win_streak_diff: 1, is_main_event: false, ufc_debut_a: false, ufc_debut_b: false, layoff_days_a: 120,
+    win_streak_diff: 1, is_main_event: false, is_interim_title: false, ufc_debut_a: false, ufc_debut_b: false, layoff_days_a: 120,
     layoff_days_b: 200, ko_loss_last_a: false, ko_loss_last_b: false, weight_move_a: 0, weight_move_b: 0,
     style: null, ...over,
   }

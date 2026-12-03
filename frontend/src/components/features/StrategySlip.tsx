@@ -264,7 +264,11 @@ export default function StrategySlip({ slip, onChange, onReset, isDefault, count
           <Label value={rangeText(slip.edge, EDGE, true)}>Model edge over Vegas</Label>
         </div>
         <RangeSlider min={EDGE[0]} max={EDGE[1]} step={5} value={slip.edge} onChange={(edge) => onChange({ edge })} label="Model edge over Vegas" />
-        <p className={HINT}>The model&apos;s chance for your fighter minus the chance the odds imply.</p>
+        <p className={HINT}>
+          How much more the model likes your fighter than the odds do: the model&apos;s win chance minus the odds&apos;
+          chance, with the bookmaker&apos;s cut taken out. If the odds give your fighter 40% and the model 50%, the edge is
+          +10pp. Below zero, the odds like them more than the model does.
+        </p>
       </div>
 
       <div className={SECTION}>
@@ -349,7 +353,8 @@ export default function StrategySlip({ slip, onChange, onReset, isDefault, count
           })}
         </div>
         <p className={HINT}>
-          From each fighter&apos;s UFC record before the bout. Moving up or down compares this fight&apos;s weight class with
+          From each fighter&apos;s UFC record before the bout. Every main event is 5 rounds, title or not, and title
+          fights lower on the card are 5 rounds too. Moving up or down compares this fight&apos;s weight class with
           their last one. Each one fits fewer than a third of the fights, so a few results swing the total a lot.
         </p>
       </div>

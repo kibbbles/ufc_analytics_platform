@@ -9,7 +9,7 @@ interface BadgeProps {
 }
 
 const variantClasses: Record<BadgeVariant, string> = {
-  default: 'bg-[var(--color-surface-high)] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]',
+  default: 'bg-[var(--color-surface-high-light)] dark:bg-[var(--color-surface-high)] text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]',
   primary: 'bg-[var(--color-primary)]/15 text-[var(--color-primary)]',
   success: 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]',
   warning: 'bg-[var(--color-warning)]/15 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]',

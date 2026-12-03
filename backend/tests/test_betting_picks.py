@@ -2,7 +2,7 @@
 Betting picks, checked against the live database.
 
 The betting page computes every strategy from these rows, so they must be
-exactly the settled live picks with pre-fight odds: no backfill, no fight
+exactly the settled live picks with pre-fight odds and a prediction: no backfill, no fight
 twice, nothing missing, and the style percentiles must use only fights before
 the bout.
 
@@ -37,6 +37,7 @@ def test_picks_are_exactly_the_settled_live_picks_with_odds():
               AND actual_winner_id IN (fighter_a_id, fighter_b_id)
               AND odds_a IS NOT NULL AND odds_b IS NOT NULL
               AND implied_prob_a IS NOT NULL AND implied_prob_b IS NOT NULL
+              AND win_prob_a IS NOT NULL
         """))}
         backfill_only = {fid for (fid,) in c.execute(text("""
             SELECT fight_id FROM scored_predictions GROUP BY fight_id
@@ -129,3 +130,11 @@ def test_weight_moves_compare_divisions_on_one_ladder():
     assert move("Lightweight", "Open Weight") is None
     assert move("Women's Flyweight", "Flyweight") is None
     assert move(None, "Lightweight") is None
+
+
+def test_picks_count_the_same_fights_as_the_home_page_baseline():
+    """The home page compares the model with Vegas on "N live fights with odds"; the betting page must use the same N."""
+    summary = TestClient(app).get("/api/v1/past-predictions").json()["summary"]
+    picks = _picks()
+    assert len(picks) == summary["baseline_sample"]
+    assert all(p["win_prob_a"] is not None and p["model_picked_a"] is not None for p in picks)
