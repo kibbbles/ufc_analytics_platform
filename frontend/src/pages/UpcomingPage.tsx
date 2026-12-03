@@ -68,7 +68,7 @@ export default function UpcomingPage() {
         </div>
       )}
 
-      <OddsCalculator />
+      <OddsCalculator picker />
     </div>
   )
 }

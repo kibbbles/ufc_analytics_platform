@@ -21,6 +21,8 @@ export interface CalculatorContextValue {
   bout: CalcBout | null
   open: boolean
   stake: string
+  /** The bout last priced, kept across reloads; null before any. */
+  lastFightId: string | null
   /** What the visitor typed for this bout, if anything; otherwise the line is shown. */
   entryFor: (fightId: string) => CalcEntry | undefined
   /** Point the calculator at a bout, and open it when asked. */

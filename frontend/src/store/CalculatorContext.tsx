@@ -8,6 +8,8 @@ const MAX_ENTRIES = 100
 interface Stored {
   stake: string
   entries: Record<string, CalcEntry>
+  /** The bout last priced, so the Upcoming page's dropdown reopens on it. */
+  last?: string
 }
 
 const line = (odds: number | null) => (odds == null ? '' : String(odds))
@@ -20,7 +22,7 @@ const line = (odds: number | null) => (odds == null ? '' : String(odds))
 export function CalculatorProvider({ children }: { children: ReactNode }) {
   const [stored, setStored] = useState<Stored>(() => {
     const s = getStoredItem<Partial<Stored>>(STORAGE_KEYS.CALCULATOR)
-    return { stake: s?.stake ?? '100', entries: s?.entries ?? {} }
+    return { stake: s?.stake ?? '100', entries: s?.entries ?? {}, last: s?.last }
   })
   const [bout, setBout] = useState<CalcBout | null>(null)
   const [open, setOpen] = useState(false)
@@ -29,6 +31,7 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
 
   const show = useCallback((b: CalcBout, openIt?: boolean) => {
     setBout(b)
+    setStored(s => (s.last === b.fightId ? s : { ...s, last: b.fightId }))
     if (openIt) setOpen(true)
   }, [])
 
@@ -51,8 +54,18 @@ export function CalculatorProvider({ children }: { children: ReactNode }) {
   const entryFor = useCallback((fightId: string) => stored.entries[fightId], [stored.entries])
 
   const value = useMemo(
-    () => ({ bout, open, stake: stored.stake, entryFor, show, setOpen, setStake, setOdds }),
-    [bout, open, stored.stake, entryFor, show, setStake, setOdds],
+    () => ({
+      bout,
+      open,
+      stake: stored.stake,
+      lastFightId: stored.last ?? null,
+      entryFor,
+      show,
+      setOpen,
+      setStake,
+      setOdds,
+    }),
+    [bout, open, stored.stake, stored.last, entryFor, show, setStake, setOdds],
   )
   return <CalculatorContext.Provider value={value}>{children}</CalculatorContext.Provider>
 }
