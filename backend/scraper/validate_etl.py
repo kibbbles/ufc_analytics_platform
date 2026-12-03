@@ -6,18 +6,24 @@ ETL phases completed correctly and data quality thresholds are met.
 
 Outputs a timestamped JSON report to backend/scraper/reports/.
 Exits with code 0 if all checks pass, 1 if any check fails.
-INFO-only checks never contribute to a failure.
+INFO and WARN checks never contribute to a failure: a WARN is a data problem
+that does not touch the model, so it is reported (see --round-labels) instead
+of stopping feature engineering, retraining and deploys.
 
 Usage:
     python backend/scraper/validate_etl.py
     python backend/scraper/validate_etl.py --report-dir /custom/path
+    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: label check only
 """
 
 import sys
 import os
+import csv
 import json
+import re
 import logging
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 _HERE    = os.path.dirname(os.path.abspath(__file__))
@@ -141,6 +147,7 @@ class CheckResult:
             min_pct   — value (percentage) must be >= threshold to pass
             min_count — value (integer)    must be >= threshold to pass
             max_count — value (integer)    must be <= threshold to pass
+            warn_max_count — value above threshold is WARN, never FAIL
             info      — informational only, never fails
         """
         self.name           = name
@@ -157,6 +164,8 @@ class CheckResult:
             return "PASS" if self.value >= self.threshold else "FAIL"
         if self.threshold_type == "max_count":
             return "PASS" if self.value <= self.threshold else "FAIL"
+        if self.threshold_type == "warn_max_count":
+            return "PASS" if self.value <= self.threshold else "WARN"
         return "UNKNOWN"
 
     def log(self):
@@ -765,6 +774,185 @@ def check_identity_integrity(conn):
 
 
 # ---------------------------------------------------------------------------
+# Round labels
+# ---------------------------------------------------------------------------
+#
+# Each fighter's fight_stats ROUND labels must be exactly 1 to the fight's
+# recorded finish round, once each. The parser has got this wrong twice: it
+# dropped round 1 and relabelled the rest on every card from Dec 2025 to May
+# 2026, and when UFCStats changed its page shape in Nov 2026 it labelled UFC 1's
+# rounds '2'.
+#
+# This is a WARN, never a FAIL. Features sum the rounds and never read the
+# label, so failing the run would only stop retraining and deploys and leave
+# predictions a week stale. pipeline-health runs it daily (--round-labels) and
+# opens its own "Round labels need attention" issue instead.
+#
+# Known gaps are excused by ROUND_LABEL_EXCEPTIONS, one row per fight with a
+# reason. An exception whose fight now matches is listed so it can be removed.
+
+ROUND_LABEL_EXCEPTIONS = os.path.join(_HERE, "round_label_exceptions.csv")
+_ROUND_RE = re.compile(r"^(?:Round\s+)?(\d+)$")
+
+
+@dataclass
+class LabelMismatch:
+    fight_id: str
+    finish_round: object          # int, or the raw value when it is not a number
+    labels: dict                  # fighter name (or "(no fighter)") -> sorted labels as text
+    bout: str = ""
+    event_date: object = None
+
+    def line(self):
+        who = "; ".join(f"{name}: {', '.join(lbls) or '-'}" for name, lbls in sorted(self.labels.items()))
+        where = " ".join(str(x) for x in (self.event_date, self.bout) if x)
+        finish = "no recorded result" if self.finish_round in (None, "") else f"finish round {self.finish_round}"
+        return f"`{self.fight_id}`{' ' + where if where else ''} - {finish}; {who}"
+
+
+def _label_key(raw):
+    """Sort key and display text for one stored ROUND value, NULL included."""
+    if raw is None:
+        return (2, 0, "NULL")
+    m = _ROUND_RE.match(str(raw).strip())
+    return (0, int(m.group(1)), m.group(1)) if m else (1, 0, str(raw))
+
+
+def round_label_mismatches(stat_rows, finish_rounds):
+    """
+    stat_rows:     iterable of (fight_id, fighter, round) - fighter and round may be None.
+    finish_rounds: {fight_id: recorded finish round, as stored}.
+    Returns a LabelMismatch for every fight with rows whose labels are not
+    exactly 1..finish round, once each, for exactly two fighters.
+    """
+    by_fight = {}
+    for fight_id, fighter, rnd in stat_rows:
+        if fight_id is None:
+            continue
+        name = fighter if fighter else "(no fighter)"
+        by_fight.setdefault(fight_id, {}).setdefault(name, []).append(_label_key(rnd))
+
+    out = []
+    for fight_id, fighters in by_fight.items():
+        raw_finish = finish_rounds.get(fight_id)
+        try:
+            finish = int(str(raw_finish).strip())
+        except (TypeError, ValueError):
+            finish = None
+        want = [(0, n, str(n)) for n in range(1, finish + 1)] if finish else None
+        ok = (want is not None and len(fighters) == 2 and "(no fighter)" not in fighters
+              and all(sorted(keys) == want for keys in fighters.values()))
+        if not ok:
+            out.append(LabelMismatch(
+                fight_id, finish if finish else raw_finish,
+                {name: [k[2] for k in sorted(keys)] for name, keys in fighters.items()}))
+    return sorted(out, key=lambda m: m.fight_id)
+
+
+def load_round_label_exceptions(path=ROUND_LABEL_EXCEPTIONS):
+    """{fight_id: reason}. Raises ValueError on a missing reason or a duplicate id."""
+    out = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for i, row in enumerate(csv.DictReader(f), start=2):
+            fid, reason = (row.get("fight_id") or "").strip(), (row.get("reason") or "").strip()
+            if not fid or not reason:
+                raise ValueError(f"{os.path.basename(path)} line {i}: fight_id and reason are required")
+            if fid in out:
+                raise ValueError(f"{os.path.basename(path)} line {i}: {fid} is listed twice")
+            out[fid] = reason
+    return out
+
+
+def round_label_status(conn, exceptions_path=ROUND_LABEL_EXCEPTIONS):
+    """
+    The shared check. Returns (unexpected, excused, now_matching, exceptions_error):
+      unexpected       mismatches not in the exceptions file
+      excused          mismatches the file covers
+      now_matching     excepted fights that have stats and now match - remove them
+      exceptions_error why the file could not be read (then nothing is excused), or None
+    """
+    rows = conn.execute(text(
+        'SELECT fight_id, "FIGHTER", "ROUND" FROM fight_stats')).fetchall()
+    # From fight_details, so a fight with stats but no result row still shows its bout.
+    meta = {r.fight_id: r for r in conn.execute(text("""
+        SELECT fd.id AS fight_id, fr."ROUND" AS finish_round, fd."BOUT" AS bout, e.date_proper
+        FROM fight_details fd
+        LEFT JOIN fight_results fr ON fr.fight_id = fd.id
+        LEFT JOIN event_details e  ON e.id = fd.event_id
+    """)).fetchall()}
+    mismatches = round_label_mismatches(
+        rows, {fid: m.finish_round for fid, m in meta.items()})
+    for m in mismatches:
+        if m.fight_id in meta:
+            m.bout, m.event_date = meta[m.fight_id].bout, meta[m.fight_id].date_proper
+
+    try:
+        exceptions, error = load_round_label_exceptions(exceptions_path), None
+    except (OSError, ValueError) as exc:
+        exceptions, error = {}, str(exc)
+
+    bad = {m.fight_id for m in mismatches}
+    with_stats = {r[0] for r in rows}
+    unexpected = [m for m in mismatches if m.fight_id not in exceptions]
+    excused = [m for m in mismatches if m.fight_id in exceptions]
+    now_matching = sorted(f for f in exceptions if f in with_stats and f not in bad)
+    return unexpected, excused, now_matching, error
+
+
+def check_round_labels(conn):
+    results = []
+    log.info("\n  [Round Labels]")
+    unexpected, excused, now_matching, error = round_label_status(conn)
+
+    if error:
+        r = CheckResult("round labels: exceptions file unreadable", 1, 0, "warn_max_count",
+                        f"{error}; nothing is excused until it is fixed")
+        r.log(); results.append(r)
+
+    r = CheckResult(
+        "round labels: fights not 1 to finish round (not in exceptions file)",
+        len(unexpected), 0, "warn_max_count",
+        "; ".join(m.line() for m in unexpected[:5]) + (" ..." if len(unexpected) > 5 else "")
+        or "every fight with stats is labelled 1 to its finish round")
+    r.log(); results.append(r)
+
+    r = CheckResult("round labels: mismatches excused by exceptions file", len(excused), None, "info",
+                    os.path.basename(ROUND_LABEL_EXCEPTIONS))
+    r.log(); results.append(r)
+
+    r = CheckResult("round labels: exceptions that now match (remove them)", len(now_matching), None, "info",
+                    ", ".join(now_matching[:20]) + (" ..." if len(now_matching) > 20 else ""))
+    r.log(); results.append(r)
+    return results
+
+
+ISSUE_LINE_LIMIT = 300  # a GitHub comment holds 65,536 characters
+
+
+def round_labels_report():
+    """--round-labels: Markdown for the pipeline-health issue. Exit 0 clean, 1 mismatches."""
+    with engine.connect() as conn:
+        unexpected, excused, now_matching, error = round_label_status(conn)
+    if error:
+        print(f"**Exceptions file unreadable:** {error}. Nothing is excused until it is fixed.\n")
+    if unexpected:
+        print(f"**{len(unexpected)} fight(s) whose round labels are not exactly 1 to the finish round**, "
+              f"not in `{os.path.basename(ROUND_LABEL_EXCEPTIONS)}`:\n")
+        for m in unexpected[:ISSUE_LINE_LIMIT]:
+            print(f"- {m.line()}")
+        if len(unexpected) > ISSUE_LINE_LIMIT:
+            print(f"- ... and {len(unexpected) - ISSUE_LINE_LIMIT} more")
+        print()
+    else:
+        print("Every fight with stats is labelled 1 to its finish round, apart from the exceptions file.\n")
+    print(f"{len(excused)} mismatch(es) excused by the exceptions file.")
+    if now_matching:
+        print(f"{len(now_matching)} exception(s) now match and can be removed: "
+              + ", ".join(f"`{f}`" for f in now_matching[:50]) + (" ..." if len(now_matching) > 50 else ""))
+    return 1 if (unexpected or error) else 0
+
+
+# ---------------------------------------------------------------------------
 # Main validation runner
 # ---------------------------------------------------------------------------
 
@@ -784,9 +972,11 @@ def run_validation():
         all_results += check_row_counts(conn)
         all_results += check_identity_integrity(conn)
         all_results += check_stat_ingestion(conn)
+        all_results += check_round_labels(conn)
 
     passed  = sum(1 for r in all_results if r.status == "PASS")
     failed  = sum(1 for r in all_results if r.status == "FAIL")
+    warned  = sum(1 for r in all_results if r.status == "WARN")
     info    = sum(1 for r in all_results if r.status == "INFO")
     overall = "PASS" if failed == 0 else "FAIL"
 
@@ -796,6 +986,7 @@ def run_validation():
     log.info("=" * 70)
     log.info(f"  Passed:       {passed}")
     log.info(f"  Failed:       {failed}")
+    log.info(f"  Warnings:     {warned}  (never fail the run; pipeline-health opens an issue)")
     log.info(f"  Informational:{info}")
     log.info(f"  Overall:      {overall}")
 
@@ -808,6 +999,10 @@ def run_validation():
                     "whether it is two people or one):")
         for r in identity:
             log.warning(f"    !  {r.name}: {r.value}")
+
+    for r in all_results:
+        if r.status == "WARN":
+            log.warning(f"    ⚠  {r.name}: {r.value}  - {r.detail}")
 
     if failed:
         log.error("\n  FAILED checks:")
@@ -829,6 +1024,7 @@ def write_report(all_results, overall, report_dir):
         "overall":   overall,
         "passed":    sum(1 for r in all_results if r.status == "PASS"),
         "failed":    sum(1 for r in all_results if r.status == "FAIL"),
+        "warned":    sum(1 for r in all_results if r.status == "WARN"),
         "info":      sum(1 for r in all_results if r.status == "INFO"),
         "checks":    [r.to_dict() for r in all_results],
     }
@@ -853,11 +1049,26 @@ def parse_args():
         default=os.path.join(_HERE, "reports"),
         help="Directory to write JSON report (default: backend/scraper/reports/)",
     )
+    parser.add_argument(
+        "--round-labels",
+        action="store_true",
+        help="Run only the round-label check and print it as Markdown for the "
+             "pipeline-health issue. Exit 0 clean, 1 mismatches, 2 the check broke.",
+    )
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+    if args.round_labels:
+        # 2, not 1, when the check itself breaks: pipeline-health opens the
+        # labels issue on 1 and must not file a database outage as bad labels.
+        try:
+            code = round_labels_report()
+        except Exception:
+            log.exception("round-label check could not run")
+            code = 2
+        sys.exit(code)
     all_results, overall = run_validation()
     write_report(all_results, overall, args.report_dir)
     sys.exit(0 if overall == "PASS" else 1)
