@@ -14,12 +14,15 @@ import './index.css'
 import App from './App.tsx'
 import { ThemeProvider } from '@components/layout'
 import { AppProvider } from '@store/AppContext'
+import { CalculatorProvider } from '@store/CalculatorContext'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider>
       <AppProvider>
-        <App />
+        <CalculatorProvider>
+          <App />
+        </CalculatorProvider>
       </AppProvider>
     </ThemeProvider>
   </StrictMode>,

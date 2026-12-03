@@ -2,6 +2,9 @@ import { Link } from 'react-router-dom'
 import type { UpcomingFight } from '@t/api'
 import { Badge } from '@components/common'
 import { EMPTY } from '@utils/format'
+import { useCalculator } from '@hooks/useCalculator'
+import { boutFromFight } from '@utils/calculatorBout'
+import { CalculatorIcon } from './OddsCalculator'
 
 interface Props {
   fight: UpcomingFight
@@ -40,6 +43,8 @@ export default function UpcomingFightCard({ fight }: Props) {
   const conviction = hasPrediction ? (Math.max(probA, probB) - 0.5) * 2 : null
   const hasLine = implied_prob_a != null
   const hasOdds = odds_a != null && odds_b != null
+  const calc = useCalculator()
+  const typed = calc.entryFor(fight.id) != null
 
   return (
     // The whole row is the link: the Link's ::after stretches over the row.
@@ -51,11 +56,25 @@ export default function UpcomingFightCard({ fight }: Props) {
           {is_interim_title && <Badge variant="warning">Interim</Badge>}
           <span className={`truncate text-xs ${MUTED_TEXT}`}>{weight_class ?? EMPTY}</span>
         </span>
-        {conviction != null && (
-          <span className={`shrink-0 text-xs ${SECONDARY_TEXT}`}>
-            Conviction <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(conviction)}</span>
-          </span>
-        )}
+        <span className="flex shrink-0 items-center gap-1">
+          {conviction != null && (
+            <span className={`text-xs ${SECONDARY_TEXT}`}>
+              Conviction <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(conviction)}</span>
+            </span>
+          )}
+          {/* Above the row's stretched link, so it opens the calculator instead of the bout.
+              Red once odds were typed for this bout, since the calculator keeps them. */}
+          {hasPrediction && (
+            <button
+              type="button"
+              onClick={() => calc.show(boutFromFight(fight), true)}
+              aria-label={`EV calculator for ${fighter_a_name ?? EMPTY} vs ${fighter_b_name ?? EMPTY}${typed ? ', with your odds' : ''}`}
+              className={`relative z-10 -my-3 -mr-1 inline-flex h-11 w-11 touch-manipulation items-center justify-center rounded-md transition-colors hover:text-[var(--color-primary)] active:scale-95 active:bg-[var(--color-border)]/40 active:text-[var(--color-primary)] ${typed ? 'text-[var(--color-primary)]' : MUTED_TEXT}`}
+            >
+              <CalculatorIcon className="h-4 w-4" />
+            </button>
+          )}
+        </span>
       </div>
 
       {/* Names, win probabilities and odds. Both names stay full strength; the pick is shown by weight. */}

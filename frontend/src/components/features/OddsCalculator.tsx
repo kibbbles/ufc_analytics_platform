@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react'
+import { useEffect, useRef, type SVGProps } from 'react'
+import { useCalculator } from '@hooks/useCalculator'
 import {
   EDGE_THRESHOLD,
   americanToImplied,
@@ -13,44 +14,14 @@ import {
 import { EMPTY } from '@utils/format'
 import { surname } from '@utils/fightSides'
 
-interface Props {
-  nameA: string
-  nameB: string
-  modelProbA: number | null
-  modelProbB: number | null
-  initialOddsA?: number | null
-  initialOddsB?: number | null
-}
-
-// ── Component ─────────────────────────────────────────────────────────────────
-
-export default function OddsCalculator({
-  nameA,
-  nameB,
-  modelProbA,
-  modelProbB,
-  initialOddsA,
-  initialOddsB,
-}: Props) {
-  const [open, setOpen] = useState(false)
-  const [oddsAStr, setOddsAStr] = useState('')
-  const [oddsBStr, setOddsBStr] = useState('')
-  const [betStr, setBetStr] = useState('100')
+/**
+ * The EV calculator for whichever upcoming bout was last picked: a bout's own page
+ * picks itself, and every card row on the Upcoming page has a button that picks
+ * that bout and opens it. Typed odds are kept per bout (see CalculatorProvider).
+ */
+export default function OddsCalculator() {
+  const { bout, open, setOpen, stake: betStr, setStake: setBetStr, entryFor, setOdds } = useCalculator()
   const containerRef = useRef<HTMLDivElement>(null)
-
-  // Pre-fill from DB odds once available (don't overwrite user edits).
-  // Adjust-during-render keyed on the incoming prop, so no effect is needed.
-  const [prevInitialOddsA, setPrevInitialOddsA] = useState(initialOddsA)
-  if (initialOddsA !== prevInitialOddsA) {
-    setPrevInitialOddsA(initialOddsA)
-    if (initialOddsA != null && oddsAStr === '') setOddsAStr(String(initialOddsA))
-  }
-
-  const [prevInitialOddsB, setPrevInitialOddsB] = useState(initialOddsB)
-  if (initialOddsB !== prevInitialOddsB) {
-    setPrevInitialOddsB(initialOddsB)
-    if (initialOddsB != null && oddsBStr === '') setOddsBStr(String(initialOddsB))
-  }
 
   // Close on click outside
   useEffect(() => {
@@ -62,7 +33,15 @@ export default function OddsCalculator({
     }
     document.addEventListener('mousedown', handleClick)
     return () => document.removeEventListener('mousedown', handleClick)
-  }, [open])
+  }, [open, setOpen])
+
+  if (!bout) return null
+  const { nameA, nameB, modelProbA, modelProbB } = bout
+  const entry = entryFor(bout.fightId)
+  const oddsAStr = entry?.a ?? (bout.oddsA == null ? '' : String(bout.oddsA))
+  const oddsBStr = entry?.b ?? (bout.oddsB == null ? '' : String(bout.oddsB))
+  const setOddsAStr = (v: string) => setOdds(bout, 'a', v)
+  const setOddsBStr = (v: string) => setOdds(bout, 'b', v)
 
   const oddsA = parseOdds(oddsAStr)
   const oddsB = parseOdds(oddsBStr)
@@ -103,11 +82,14 @@ export default function OddsCalculator({
     <div ref={containerRef} className="fixed bottom-4 left-4 z-40 flex flex-col items-start">
       {/* ── Expanded panel ── */}
       {open && (
-        <div className="mb-2 w-72 rounded-xl border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] shadow-2xl">
+        <div className="mb-2 max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto rounded-xl border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-[var(--color-border)] px-4 py-3">
-            <span className="type-label text-[var(--color-text-muted)]">
-              EV Calculator
+            <span className="min-w-0">
+              <span className="type-label block text-[var(--color-text-muted)]">EV Calculator</span>
+              <span className="block truncate text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+                {lastA} vs {lastB}
+              </span>
             </span>
             <button
               onClick={() => setOpen(false)}
@@ -163,7 +145,7 @@ export default function OddsCalculator({
             ).map(({ label, oddsStr, setOdds, result, modelProb, parsedOdds }) => (
               <div key={label} className="rounded-lg border border-[var(--color-border)] p-3">
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="w-16 shrink-0 truncate text-xs font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+                  <span className="w-20 shrink-0 truncate text-xs font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
                     {label}
                   </span>
                   {/* touch-manipulation opts out of any residual double-tap delay.
@@ -277,30 +259,36 @@ export default function OddsCalculator({
 
       {/* ── Toggle button: calculator icon ── */}
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => setOpen(!open)}
         className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] shadow-lg transition-colors hover:border-[var(--color-primary)] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)]"
         aria-label="Toggle EV calculator"
       >
-        {/* Calculator SVG icon */}
-        <svg
-          className="h-5 w-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.75}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <rect x="4" y="2" width="16" height="20" rx="2" />
-          <rect x="7" y="5" width="10" height="4" rx="1" />
-          <circle cx="8" cy="13" r="1" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none" />
-          <circle cx="16" cy="13" r="1" fill="currentColor" stroke="none" />
-          <circle cx="8" cy="17" r="1" fill="currentColor" stroke="none" />
-          <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
-          <circle cx="16" cy="17" r="1" fill="currentColor" stroke="none" />
-        </svg>
+        <CalculatorIcon className="h-5 w-5" />
       </button>
     </div>
+  )
+}
+
+export function CalculatorIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <rect x="4" y="2" width="16" height="20" rx="2" />
+      <rect x="7" y="5" width="10" height="4" rx="1" />
+      <circle cx="8" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="13" r="1" fill="currentColor" stroke="none" />
+      <circle cx="8" cy="17" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
+      <circle cx="16" cy="17" r="1" fill="currentColor" stroke="none" />
+    </svg>
   )
 }
