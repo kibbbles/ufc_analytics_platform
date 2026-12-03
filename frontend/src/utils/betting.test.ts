@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick } from '@t/api'
 import {
-  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, runStrategy, strategyStats, toggleSide, upsets, type Strategy,
+  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, runStrategy, SMALL_SAMPLE, strategyStats, toggleSide, upsets, type Strategy,
 } from './betting'
 
 function pick(over: Partial<BettingPick> = {}): BettingPick {
@@ -176,5 +176,19 @@ describe('confidenceBand', () => {
     expect(confidenceBand(bets, 50)).toEqual([lo, hi])
     // Never below zero: a simulated bettor stops once broke.
     expect(Math.min(...confidenceBand(runStrategy(picks, strat({}), { stake: 500 }), 500)[0])).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('rankPresets ordering', () => {
+  it('ranks strategies with too few bets after every other strategy', () => {
+    // 60 fights: the Vegas pick bets all of them, narrow strategies only a few.
+    const picks = Array.from({ length: 60 }, (_, i) =>
+      pick({ fight_id: `F${i}`, event_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`, a_won: i % 3 !== 0, is_main_event: i < 5 }),
+    )
+    const ranked = rankPresets(picks)
+    const firstSmall = ranked.findIndex((r) => r.bets < SMALL_SAMPLE)
+    expect(firstSmall).toBeGreaterThan(0)
+    expect(ranked.slice(firstSmall).every((r) => r.bets < SMALL_SAMPLE)).toBe(true)
+    expect(ranked.slice(firstSmall).some((r) => r.roi > ranked[0].roi)).toBe(true) // a lucky small one would have topped it
   })
 })

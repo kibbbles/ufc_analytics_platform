@@ -81,7 +81,10 @@ export const DEFAULT_STAKE = 50
 /** The starting bankroll, and so the most one bet can be. */
 export const START = 1000
 
-/** The ribbon and the All strategies table, in no particular order. */
+/**
+ * The ribbon and the Ranked strategies table, in no particular order. Chosen as
+ * common ideas, not by their results: the ranking would otherwise be mostly luck.
+ */
 export const PRESETS: [string, Strategy][] = (
   [
     ['Always the Vegas pick', { sides: ['fav'] }],
@@ -337,10 +340,15 @@ export function affordable(bets: Bet[], stake: number, start = START): Bet[] {
 }
 
 /** Every preset over every fight at the default stake, best return first. */
+/**
+ * The presets by return, best first. Strategies with fewer than SMALL_SAMPLE
+ * bets come after all the others, so a handful of lucky bets never tops the list.
+ */
 export function rankPresets(picks: BettingPick[]): ({ name: string; strategy: Strategy } & Summary)[] {
+  const small = (bets: number) => (bets < SMALL_SAMPLE ? 1 : 0)
   return PRESETS.map(([name, strategy]) => ({
     name, strategy, ...summarize(affordable(runStrategy(picks, strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE),
-  })).sort((a, b) => b.roi - a.roi)
+  })).sort((a, b) => small(a.bets) - small(b.bets) || b.roi - a.roi)
 }
 
 /** A small seeded generator (mulberry32), so the band is the same on every render. */
