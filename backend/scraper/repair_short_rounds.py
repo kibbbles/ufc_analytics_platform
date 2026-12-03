@@ -14,10 +14,16 @@ Before anything is written, every fight's rows must:
   - name the same two fighters already stored for the fight, or, when it has
     none, the two in its BOUT
 
-DRY RUN BY DEFAULT: the checks run and the plan is printed, nothing is written.
-With apply=True each fight is one transaction: lock and count the fight's rows,
-delete them, insert the new ones, confirm the count, commit. Any failure rolls
-that fight back and leaves the others untouched.
+Three modes:
+
+    Repair(apply=False)                 dry run (default): the checks only, nothing written
+    Repair(apply=True, rehearse=True)   the full write path, then rolled back
+    Repair(apply=True)                  real: each fight committed
+
+With apply, each fight is one transaction: lock and count the fight's rows,
+delete them, insert the new ones, confirm the count, then commit - or, when
+rehearsing, roll back. Any failure rolls that fight back and leaves the others
+untouched. A rehearsal logs every fight and the summary as "rolled back".
 
 The typed columns and fighter_id are filled by the ETL, not here. Run
 post_scrape_clean.py afterwards, then validate_short_rounds.py.
@@ -32,7 +38,8 @@ Use from the re-scrape:
 
 Or from a file of already-parsed rows, {fight_id: [round dicts]}:
 
-    python scraper/repair_short_rounds.py --rows parsed.json            # dry run
+    python scraper/repair_short_rounds.py --rows parsed.json                     # dry run
+    python scraper/repair_short_rounds.py --rows parsed.json --apply --rehearse  # rolled back
     python scraper/repair_short_rounds.py --rows parsed.json --apply
 """
 
@@ -97,8 +104,11 @@ def check(fight_id, rows, finish_round, stored_fighters, bout):
 
 
 class Repair:
-    def __init__(self, apply=False):
+    def __init__(self, apply=False, rehearse=False):
+        if rehearse and not apply:
+            raise ValueError('rehearse runs the write path; pass apply=True with it')
         self.apply = apply
+        self.rehearse = rehearse
         self.listed = pd.read_csv(FIGHTS_CSV, dtype=str).set_index('fight_id')
         self.done, self.failed = [], []
         with engine.connect() as conn:
@@ -144,8 +154,12 @@ class Repair:
                 now = conn.execute(text('SELECT count(*) FROM fight_stats WHERE fight_id = :f'), {'f': fight_id}).scalar()
                 if now != len(rows):
                     raise RepairError(f'{now} rows after insert, expected {len(rows)}')
-                conn.commit()
-                log.info('REPAIRED %s %s: %s', fight_id, f.BOUT, plan)
+                if self.rehearse:
+                    conn.rollback()
+                    log.info('REHEARSED %s %s: %s, rolled back', fight_id, f.BOUT, plan)
+                else:
+                    conn.commit()
+                    log.info('REPAIRED %s %s: %s', fight_id, f.BOUT, plan)
                 self.done.append(fight_id)
                 return True
         except Exception as e:  # the connection context rolls back whatever this fight wrote
@@ -155,11 +169,12 @@ class Repair:
 
     def summary(self):
         """Log the outcome; return the exit code (1 if any fight failed)."""
-        verb = 'repaired' if self.apply else 'would repair (dry run)'
+        verb = ('rehearsed and rolled back - nothing written' if self.rehearse
+                else 'repaired' if self.apply else 'would repair (dry run)')
         log.info('%d %s, %d skipped', len(self.done), verb, len(self.failed))
         for fid, why in self.failed:
             log.info('  skipped %s: %s', fid, why)
-        if self.done and self.apply:
+        if self.done and self.apply and not self.rehearse:
             log.info('next: python scraper/post_scrape_clean.py, then python scraper/validate_short_rounds.py')
         return 1 if self.failed else 0
 
@@ -169,8 +184,11 @@ def main():
     ap = argparse.ArgumentParser(description='Replace round stats for listed fights from parsed rows.')
     ap.add_argument('--rows', required=True, help='JSON file: {fight_id: [round dicts]}')
     ap.add_argument('--apply', action='store_true', help='write to the database (default: dry run)')
+    ap.add_argument('--rehearse', action='store_true', help='with --apply: run every write, then roll back')
     args = ap.parse_args()
-    repair = Repair(apply=args.apply)
+    if args.rehearse and not args.apply:
+        ap.error('--rehearse needs --apply')
+    repair = Repair(apply=args.apply, rehearse=args.rehearse)
     for fight_id, rows in json.loads(Path(args.rows).read_text(encoding='utf-8')).items():
         repair.fight(fight_id, rows)
     sys.exit(repair.summary())
