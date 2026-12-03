@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { analyticsService } from '@services/analyticsService'
@@ -15,7 +15,7 @@ import type { BettingPick } from '@t/api'
 
 const TABS = [
   { id: 'build', label: 'Build a strategy' },
-  { id: 'board', label: 'All strategies' },
+  { id: 'board', label: 'Ranked strategies' },
   { id: 'calibration', label: 'Calibration' },
   { id: 'upsets', label: 'Upsets' },
 ] as const
@@ -212,7 +212,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
       </p>
 
       <div className="mt-5">
-        <StrategyTicker ranked={ranked} onSelect={load} />
+        <StrategyTicker ranked={ranked.filter((r) => r.bets >= SMALL_SAMPLE)} onSelect={load} />
       </div>
 
       <div
@@ -406,8 +406,10 @@ function Insights({ picks }: { picks: BettingPick[] }) {
         {tab === 'board' && (
           <>
             <p className={`mb-2.5 text-sm ${SUB}`}>
-              Every strategy over all {picks.length} fights at ${DEFAULT_STAKE} a bet from $1,000, best return first. A strategy
-              that runs out of money stops betting. Tap a strategy to open it in the builder.
+              {PRESETS.length} common strategies, chosen before looking at any results, not every combination. Each runs over all{' '}
+              {picks.length} fights at ${DEFAULT_STAKE} a bet from $1,000, best return first, and stops betting if it runs out of
+              money. Only strategies with {SMALL_SAMPLE}+ bets are ranked. With this many, a few land near the top by luck alone.
+              Tap a strategy to open it in the builder.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
@@ -421,23 +423,31 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {ranked.map((r) => (
-                    <tr key={r.name} className={`border-b ${BORDER}`}>
-                      <td className="text-left">
-                        <button
-                          type="button"
-                          onClick={() => load(r.name)}
-                          className="min-h-11 w-full px-1 py-2 text-left hover:underline active:underline sm:px-2"
-                        >
-                          {r.name}
-                          {r.bets < SMALL_SAMPLE && <span className="ml-1.5 text-xs text-[var(--color-text-muted)]">small sample</span>}
-                        </button>
-                      </td>
-                      <td className="px-1 py-2 text-right font-mono tabular-nums sm:px-2">{r.bets}</td>
-                      <td className="hidden px-2 py-2 text-right font-mono tabular-nums sm:table-cell">{r.wins}-{r.bets - r.wins}</td>
-                      <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.profit >= 0 ? UP : DOWN}`}>{money(r.profit, true)}</td>
-                      <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.roi >= 0 ? UP : DOWN}`}>{roiLabel(r.roi)}</td>
-                    </tr>
+                  {ranked.map((r, i) => (
+                    <Fragment key={r.name}>
+                      {r.bets < SMALL_SAMPLE && (i === 0 || ranked[i - 1].bets >= SMALL_SAMPLE) && (
+                        <tr>
+                          <th colSpan={5} scope="colgroup" className={`px-1 pt-6 pb-2 text-left text-xs font-semibold sm:px-2 border-b ${BORDER} ${SUB}`}>
+                            Fewer than {SMALL_SAMPLE} bets: too few to rank, by return
+                          </th>
+                        </tr>
+                      )}
+                      <tr className={`border-b ${BORDER}`}>
+                        <td className="text-left">
+                          <button
+                            type="button"
+                            onClick={() => load(r.name)}
+                            className="min-h-11 w-full px-1 py-2 text-left hover:underline active:underline sm:px-2"
+                          >
+                            {r.name}
+                          </button>
+                        </td>
+                        <td className="px-1 py-2 text-right font-mono tabular-nums sm:px-2">{r.bets}</td>
+                        <td className="hidden px-2 py-2 text-right font-mono tabular-nums sm:table-cell">{r.wins}-{r.bets - r.wins}</td>
+                        <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.profit >= 0 ? UP : DOWN}`}>{money(r.profit, true)}</td>
+                        <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.roi >= 0 ? UP : DOWN}`}>{roiLabel(r.roi)}</td>
+                      </tr>
+                    </Fragment>
                   ))}
                 </tbody>
               </table>

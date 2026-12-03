@@ -81,7 +81,10 @@ export const DEFAULT_STAKE = 50
 /** The starting bankroll, and so the most one bet can be. */
 export const START = 1000
 
-/** The ribbon and the All strategies table, in no particular order. */
+/**
+ * The ribbon and the Ranked strategies table, in no particular order. Chosen as
+ * common ideas, not by their results: the ranking would otherwise be mostly luck.
+ */
 export const PRESETS: [string, Strategy][] = (
   [
     ['Always the Vegas pick', { sides: ['fav'] }],
@@ -104,6 +107,36 @@ export const PRESETS: [string, Strategy][] = (
     ['Hotter streak', { sides: ['streak'] }],
     ['Younger, taller and longer reach', { sides: ['young', 'tall', 'reach'] }],
     ['Fresher fighter', { sides: ['fresh'] }],
+    ['Vegas pick in main events', { sides: ['fav'], cond: ['main'] }],
+    ['Underdog in main events', { sides: ['dog'], cond: ['main'] }],
+    ['Vegas pick in title fights', { sides: ['fav'], cond: ['title'] }],
+    ['Underdog in title fights', { sides: ['dog'], cond: ['title'] }],
+    ['Vegas pick vs opponent off a KO loss', { sides: ['fav'], cond: ['oppko'] }],
+    ['Underdog vs opponent off a KO loss', { sides: ['dog'], cond: ['oppko'] }],
+    ['Vegas pick vs opponent out 1 year+', { sides: ['fav'], cond: ['opprust'] }],
+    ['Underdog vs opponent out 1 year+', { sides: ['dog'], cond: ['opprust'] }],
+    ['Vegas pick vs opponent moving up', { sides: ['fav'], cond: ['oppup'] }],
+    ['Underdog vs opponent moving up', { sides: ['dog'], cond: ['oppup'] }],
+    ['Vegas pick moving down', { sides: ['fav'], cond: ['medown'] }],
+    ['Underdog moving down', { sides: ['dog'], cond: ['medown'] }],
+    ['Vegas pick vs UFC debut', { sides: ['fav'], cond: ['oppdebut'] }],
+    ['Underdog vs UFC debut', { sides: ['dog'], cond: ['oppdebut'] }],
+    ["Model's pick in main events", { sides: ['model'], cond: ['main'] }],
+    ['Model, 10pp+ conviction', { sides: ['model'], conv: [10, 60] }],
+    ['Model, 30pp+ conviction', { sides: ['model'], conv: [30, 60] }],
+    ["Model's underdog at +150 or longer", { sides: ['model', 'dog'], cond: ['plus150'] }],
+    ['Model, 5pp+ edge over Vegas', { sides: ['model'], edge: [5, 30] }],
+    ['Model, 10pp+ edge over Vegas', { sides: ['model'], edge: [10, 30] }],
+    ['Vegas pick + model agrees', { sides: ['fav', 'model'] }],
+    ['Vegas pick + younger', { sides: ['fav', 'young'] }],
+    ['Underdog + younger', { sides: ['dog', 'young'] }],
+    ['Vegas pick + longer reach', { sides: ['fav', 'reach'] }],
+    ['Underdog + longer reach', { sides: ['dog', 'reach'] }],
+    ['Vegas pick + hotter streak', { sides: ['fav', 'streak'] }],
+    ['Underdog + hotter streak', { sides: ['dog', 'streak'] }],
+    ['Vegas pick + fresher', { sides: ['fav', 'fresh'] }],
+    ['Better wrestler', { sides: ['style'], axes: ['grappling_offense'] }],
+    ['Better finisher', { sides: ['style'], axes: ['finishing'] }],
   ] as [string, Partial<Strategy>][]
 ).map(([name, s]) => [name, { ...BASE, ...s }])
 
@@ -307,10 +340,15 @@ export function affordable(bets: Bet[], stake: number, start = START): Bet[] {
 }
 
 /** Every preset over every fight at the default stake, best return first. */
+/**
+ * The presets by return, best first. Strategies with fewer than SMALL_SAMPLE
+ * bets come after all the others, so a handful of lucky bets never tops the list.
+ */
 export function rankPresets(picks: BettingPick[]): ({ name: string; strategy: Strategy } & Summary)[] {
+  const small = (bets: number) => (bets < SMALL_SAMPLE ? 1 : 0)
   return PRESETS.map(([name, strategy]) => ({
     name, strategy, ...summarize(affordable(runStrategy(picks, strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE),
-  })).sort((a, b) => b.roi - a.roi)
+  })).sort((a, b) => small(a.bets) - small(b.bets) || b.roi - a.roi)
 }
 
 /** A small seeded generator (mulberry32), so the band is the same on every render. */
