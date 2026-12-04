@@ -1,9 +1,21 @@
-import { Outlet } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
 import { ToastContainer } from '@components/common'
 import ChatWidget from '@components/features/ChatWidget/ChatWidget'
+import { useCalculator } from '@hooks/useCalculator'
+import { isCalculatorPath, isDesktop } from '@utils/calculatorPaths'
 
 export default function Layout() {
+  const { pathname } = useLocation()
+  const { setOpen: setCalculatorOpen } = useCalculator()
+
+  // On desktop the odds calculator stays open across the Upcoming page and its
+  // fights' pages (see OddsCalculator), so close it on the way anywhere else.
+  useEffect(() => {
+    if (isDesktop() && !isCalculatorPath(pathname)) setCalculatorOpen(false)
+  }, [pathname, setCalculatorOpen])
+
   return (
     <div className="min-h-screen bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)] text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
       <Header />

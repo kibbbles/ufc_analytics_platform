@@ -15,6 +15,7 @@ import {
 } from '@utils/odds'
 import { EMPTY } from '@utils/format'
 import { surname } from '@utils/fightSides'
+import { isDesktop, keepsCalculatorOpen } from '@utils/calculatorPaths'
 
 /**
  * The EV calculator, a button at the bottom left. On a bout's page it prices that
@@ -28,16 +29,25 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
   // One small request when the page opens, so the dropdown is ready by the first tap.
   const { groups, error } = useUpcomingBouts(picker)
 
-  // Close on click outside
+  // Close on a click outside, or Escape. On desktop, clicks that move between
+  // the Upcoming page and its fights (an event's header, a fight's link, the
+  // way back) keep it open; Layout closes it when you go anywhere else.
   useEffect(() => {
     if (!open) return
     function handleClick(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
+      if (containerRef.current?.contains(e.target as Node)) return
+      if (isDesktop() && keepsCalculatorOpen(e.target)) return
+      setOpen(false)
+    }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
     }
     document.addEventListener('mousedown', handleClick)
-    return () => document.removeEventListener('mousedown', handleClick)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('mousedown', handleClick)
+      document.removeEventListener('keydown', handleKey)
+    }
   }, [open, setOpen])
 
   // With the picker, keep the bout last used, even across a reload (refreshed to
