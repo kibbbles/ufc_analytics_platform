@@ -25,10 +25,13 @@ from db.database import engine
 
 
 # ---------------------------------------------------------------------------
-# Shared fixture — one connection per test session
+# Shared fixture — a connection per test, returned to the pool after it
 # ---------------------------------------------------------------------------
 
-@pytest.fixture(scope="session")
+# Per test, not per session: with the pipeline-check pool of one connection
+# per engine, a connection held for the whole session would leave every
+# other test that asks the engine for one waiting until it times out.
+@pytest.fixture
 def conn():
     with engine.connect() as c:
         yield c

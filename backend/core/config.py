@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     # The chatbot's login, a role that can only SELECT. Unset, the chatbot
     # uses database_url.
     chat_database_url: str = ""
+    # DB_MINIMAL_POOL=1 gives each engine one connection and no overflow,
+    # instead of up to 30, so a process holds at most two. Set by
+    # scripts/check-pipeline.sh and backend/tests, whose runs share the
+    # Supabase pooler's 15-client session limit with each other and with
+    # production. Production leaves it unset.
+    db_minimal_pool: bool = False
+    # SKIP_CACHE_WARMUP=1 skips the startup cache warm-up; each cache is then
+    # built on its first request instead, as after a failed warm-up. Set by
+    # scripts/check-pipeline.sh and backend/tests, so the warm-up's queries never
+    # run beside a test's. Production leaves it unset.
+    skip_cache_warmup: bool = False
 
     # Supabase REST API
     supabase_url: str = ""
