@@ -7,13 +7,14 @@ ETL phases completed correctly and data quality thresholds are met.
 Outputs a timestamped JSON report to backend/scraper/reports/.
 Exits with code 0 if all checks pass, 1 if any check fails.
 INFO and WARN checks never contribute to a failure: a WARN is a data problem
-that does not touch the model, so it is reported (see --round-labels) instead
-of stopping feature engineering, retraining and deploys.
+that a person has to settle, so it is reported (see --round-labels) instead of
+stopping feature engineering, retraining and deploys and leaving every
+prediction a week stale.
 
 Usage:
     python backend/scraper/validate_etl.py
     python backend/scraper/validate_etl.py --report-dir /custom/path
-    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: labels + missing stats only
+    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: labels, missing stats and dob only
 """
 
 import sys
@@ -777,7 +778,7 @@ def check_identity_integrity(conn):
 # Round labels
 # ---------------------------------------------------------------------------
 #
-# Two per-fight checks on fight_stats, both WARN, never FAIL:
+# Three data checks, all WARN, never FAIL:
 #
 #   round labels   each fighter's ROUND labels are exactly 1 to the fight's
 #                  recorded finish round, once each. The parser broke this twice:
@@ -788,17 +789,24 @@ def check_identity_integrity(conn):
 #                  13 events went in with none in May 2026 while every workflow
 #                  was green. check_stat_ingestion still FAILs a recent event with
 #                  no stats at all; this catches single fights, at any date.
+#   dob            fighter_tott.dob_date equals its parsed "DOB" text. Phase 3
+#                  parses the text only into a NULL date, while the scraper
+#                  rewrites the text on every profile scrape, so a date UFCStats
+#                  corrects never reaches dob_date. Kopylov and Nicoll sat a year
+#                  or more off that way until Dec 2026, and age is the model's
+#                  top feature. The text is not always the right side, so a
+#                  mismatch is for a person to settle against other sources.
 #
-# Features sum the rounds and never read a label, so failing the run would only
-# stop retraining and deploys and leave predictions a week stale. pipeline-health
-# runs both daily (--round-labels) and opens its own "Round labels need
-# attention" issue instead.
+# Failing the run would only stop retraining and deploys and leave predictions a
+# week stale. pipeline-health runs all three daily (--round-labels) and opens
+# its own "Round labels need attention" issue instead.
 #
-# Known gaps are excused by STATS_EXCEPTIONS: one row per fight and check, with
-# a reason. An exception that no longer applies is listed so it can be removed.
+# Known gaps are excused by STATS_EXCEPTIONS: one row per id and check, with a
+# reason. The id is a fight id for the fight checks and a fighter id for dob. An
+# exception that no longer applies is listed so it can be removed.
 
 STATS_EXCEPTIONS = os.path.join(_HERE, "stats_exceptions.csv")
-EXCEPTION_CHECKS = ("round-labels", "missing-stats")
+EXCEPTION_CHECKS = ("round-labels", "missing-stats", "dob")
 _ROUND_RE = re.compile(r"^(?:Round\s+)?(\d+)$")
 
 
@@ -857,7 +865,7 @@ def round_label_mismatches(stat_rows, finish_rounds):
 
 
 def load_stats_exceptions(path=STATS_EXCEPTIONS):
-    """{check: {fight_id: reason}} for each of EXCEPTION_CHECKS.
+    """{check: {id: reason}} for each of EXCEPTION_CHECKS.
 
     Raises ValueError on a missing field, an unknown check or a duplicate row.
     """
@@ -865,9 +873,9 @@ def load_stats_exceptions(path=STATS_EXCEPTIONS):
     name = os.path.basename(path)
     with open(path, newline="", encoding="utf-8") as f:
         for i, row in enumerate(csv.DictReader(f), start=2):
-            fid, check, reason = ((row.get(k) or "").strip() for k in ("fight_id", "check", "reason"))
+            fid, check, reason = ((row.get(k) or "").strip() for k in ("id", "check", "reason"))
             if not fid or not check or not reason:
-                raise ValueError(f"{name} line {i}: fight_id, check and reason are required")
+                raise ValueError(f"{name} line {i}: id, check and reason are required")
             if check not in out:
                 raise ValueError(f"{name} line {i}: unknown check {check!r}, expected one of {EXCEPTION_CHECKS}")
             if fid in out[check]:
@@ -887,6 +895,55 @@ class MissingStats:
         return f"`{self.fight_id}`{' ' + where if where else ''} - a result but no fight_stats rows"
 
 
+def parse_dob_text(raw):
+    """The date phase 3 parses from a "DOB" value ("Apr 01, 1988"); None when blank or '--'.
+
+    Raises ValueError when the text is present but not a date.
+    """
+    if raw is None or not raw.strip() or raw.strip() == "--":
+        return None
+    return datetime.strptime(" ".join(raw.split()), "%b %d, %Y").date()
+
+
+@dataclass
+class DobMismatch:
+    fighter_id: str
+    fighter: str
+    dob_text: object
+    dob_date: object
+    problem: str
+
+    @property
+    def fight_id(self):           # the id the exceptions file and _section key on
+        return self.fighter_id
+
+    def line(self):
+        return (f"`{self.fighter_id}` {self.fighter or '(no name)'} - DOB text {self.dob_text!r}, "
+                f"dob_date {self.dob_date or 'NULL'}: {self.problem}")
+
+
+def dob_mismatches(tott_rows):
+    """tott_rows: (fighter_id, fighter, DOB text, dob_date). A DobMismatch per row whose
+    dob_date is not exactly the date its text parses to, NULL with no text included."""
+    out = []
+    for fighter_id, fighter, raw, stored in tott_rows:
+        try:
+            parsed = parse_dob_text(raw)
+        except ValueError:
+            out.append(DobMismatch(fighter_id, fighter, raw, stored, "the text is not a date"))
+            continue
+        if parsed == stored:
+            continue
+        if parsed is None:
+            problem = "a date with no DOB text"
+        elif stored is None:
+            problem = f"the text parses to {parsed} but dob_date is NULL"
+        else:
+            problem = f"the text parses to {parsed}"
+        out.append(DobMismatch(fighter_id, fighter, raw, stored, problem))
+    return sorted(out, key=lambda m: m.fighter_id)
+
+
 @dataclass
 class StatsStatus:
     labels_unexpected: list      # LabelMismatch not excused
@@ -895,11 +952,19 @@ class StatsStatus:
     missing_unexpected: list     # MissingStats not excused
     missing_excused: list
     missing_now_ok: list         # excepted fight ids that now have stats
+    dob_unexpected: list = None  # DobMismatch not excused
+    dob_excused: list = None
+    dob_now_ok: list = None      # excepted fighter ids whose date now matches
     error: object = None         # why the exceptions file could not be read
+
+    def __post_init__(self):
+        for f in ("dob_unexpected", "dob_excused", "dob_now_ok"):
+            if getattr(self, f) is None:
+                setattr(self, f, [])
 
     @property
     def clean(self):
-        return not (self.labels_unexpected or self.missing_unexpected or self.error)
+        return not (self.labels_unexpected or self.missing_unexpected or self.dob_unexpected or self.error)
 
 
 def stats_status(conn, exceptions_path=STATS_EXCEPTIONS):
@@ -923,13 +988,17 @@ def stats_status(conn, exceptions_path=STATS_EXCEPTIONS):
     with_stats = {r[0] for r in rows}
     missing = [MissingStats(fid, m.bout, m.date_proper) for fid, m in sorted(meta.items())
                if m.has_result and fid not in with_stats]
+    # Keyed by fighter_id, the id the features join on; a row with none keeps its own id.
+    dobs = dob_mismatches(conn.execute(text(
+        'SELECT COALESCE(fighter_id, id), "FIGHTER", "DOB", dob_date FROM fighter_tott')).fetchall())
 
     try:
         exc, error = load_stats_exceptions(exceptions_path), None
     except (OSError, ValueError) as e:
         exc, error = {c: {} for c in EXCEPTION_CHECKS}, str(e)
-    lab, mis = exc["round-labels"], exc["missing-stats"]
+    lab, mis, dob = exc["round-labels"], exc["missing-stats"], exc["dob"]
     bad = {m.fight_id for m in mismatches}
+    bad_dob = {m.fighter_id for m in dobs}
     return StatsStatus(
         labels_unexpected=[m for m in mismatches if m.fight_id not in lab],
         labels_excused=[m for m in mismatches if m.fight_id in lab],
@@ -937,6 +1006,9 @@ def stats_status(conn, exceptions_path=STATS_EXCEPTIONS):
         missing_unexpected=[m for m in missing if m.fight_id not in mis],
         missing_excused=[m for m in missing if m.fight_id in mis],
         missing_now_ok=sorted(f for f in mis if f in with_stats),
+        dob_unexpected=[m for m in dobs if m.fighter_id not in dob],
+        dob_excused=[m for m in dobs if m.fighter_id in dob],
+        dob_now_ok=sorted(f for f in dob if f not in bad_dob),
         error=error,
     )
 
@@ -947,7 +1019,7 @@ def _ids(ids, n=20):
 
 def check_round_labels(conn):
     results = []
-    log.info("\n  [Round Labels and Missing Stats]")
+    log.info("\n  [Round Labels, Missing Stats and Dates of Birth]")
     st = stats_status(conn)
 
     def add(name, value, ttype, detail):
@@ -975,16 +1047,25 @@ def check_round_labels(conn):
         os.path.basename(STATS_EXCEPTIONS))
     add("missing stats: exceptions that now have stats (remove them)", len(st.missing_now_ok), "info",
         _ids(st.missing_now_ok))
+    add("dob: dob_date not the parsed DOB text (not in exceptions file)",
+        len(st.dob_unexpected), "warn_max_count",
+        "; ".join(m.line() for m in st.dob_unexpected[:5])
+        + (" ..." if len(st.dob_unexpected) > 5 else "")
+        or "every dob_date is its parsed DOB text")
+    add("dob: mismatches excused by exceptions file", len(st.dob_excused), "info",
+        os.path.basename(STATS_EXCEPTIONS))
+    add("dob: exceptions that now match (remove them)", len(st.dob_now_ok), "info",
+        _ids(st.dob_now_ok))
     return results
 
 
 ISSUE_LINE_LIMIT = 300  # per section; a GitHub comment holds 65,536 characters
 
 
-def _section(title, problems, excused, now_ok, ok_text, now_ok_text):
+def _section(title, problems, excused, now_ok, ok_text, now_ok_text, noun="fight(s)"):
     print(f"### {title}\n")
     if problems:
-        print(f"**{len(problems)} fight(s)** not in `{os.path.basename(STATS_EXCEPTIONS)}`:\n")
+        print(f"**{len(problems)} {noun}** not in `{os.path.basename(STATS_EXCEPTIONS)}`:\n")
         for m in problems[:ISSUE_LINE_LIMIT]:
             print(f"- {m.line()}")
         if len(problems) > ISSUE_LINE_LIMIT:
@@ -1011,6 +1092,9 @@ def round_labels_report(exceptions_path=STATS_EXCEPTIONS):
     _section("Fights with a result but no stats",
              st.missing_unexpected, st.missing_excused, st.missing_now_ok,
              "Every fight with a result has round stats.", "now have stats")
+    _section("Dates of birth that don't match the DOB text",
+             st.dob_unexpected, st.dob_excused, st.dob_now_ok,
+             "Every dob_date is its parsed DOB text.", "now match", noun="fighter(s)")
     return 0 if st.clean else 1
 
 # ---------------------------------------------------------------------------
@@ -1113,7 +1197,7 @@ def parse_args():
     parser.add_argument(
         "--round-labels",
         action="store_true",
-        help="Run only the round-label and missing-stats checks and print them as "
+        help="Run only the round-label, missing-stats and dob checks and print them as "
              "Markdown for the pipeline-health issue. Exit 0 clean, 1 problems, 2 the check broke.",
     )
     parser.add_argument(
