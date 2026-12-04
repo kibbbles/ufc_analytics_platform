@@ -18,9 +18,18 @@ const trailingLinks = [
 const analyticsLinks = [
   { to: '/analytics/style-evolution',   label: 'How UFC Changed' },
   { to: '/analytics/betting-insights',  label: 'Betting Insights' },
+  { to: '/predictions',                 label: 'Fight Predictor' },
   // { to: '/analytics/fighter-endurance', label: 'Fighter Endurance' },
-  // { to: '/analytics/fight-predictor',   label: 'Fight Predictor' },
 ]
+
+// The Analytics menu is active on any /analytics page and on any page it
+// lists, so /predictions too.
+function isAnalyticsPath(pathname: string): boolean {
+  return (
+    pathname.startsWith('/analytics') ||
+    analyticsLinks.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  )
+}
 
 function ChevronIcon({ open }: { open: boolean }) {
   return (
@@ -92,7 +101,7 @@ function ThemeToggle() {
 
 function AnalyticsDropdown() {
   const location = useLocation()
-  const isAnalyticsActive = location.pathname.startsWith('/analytics')
+  const isAnalyticsActive = isAnalyticsPath(location.pathname)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [open, setOpen] = useState(false)
 
@@ -119,7 +128,7 @@ function AnalyticsDropdown() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* Trigger button — styled like a nav link, active when on any /analytics route */}
+      {/* Trigger button - styled like a nav link, active on any page the menu covers */}
       <button
         aria-haspopup="true"
         aria-expanded={open}
@@ -156,7 +165,7 @@ function AnalyticsDropdown() {
 
 function MobileAnalyticsAccordion({ onNavigate }: { onNavigate: () => void }) {
   const location = useLocation()
-  const isAnalyticsActive = location.pathname.startsWith('/analytics')
+  const isAnalyticsActive = isAnalyticsPath(location.pathname)
   const [open, setOpen] = useState(isAnalyticsActive)
 
   return (
