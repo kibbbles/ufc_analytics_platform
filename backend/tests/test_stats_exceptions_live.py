@@ -32,7 +32,7 @@ from scraper.validate_etl import stats_status  # noqa: E402
 HEADER = 'id,check,reason,detail\n'
 
 
-@pytest.fixture(scope='module')
+@pytest.fixture
 def conn():
     # scraper/tests/conftest.py replaces db.database with a stub. Run in the same
     # pytest process, these tests would get it and pass without reading anything.
@@ -92,8 +92,10 @@ def test_without_exceptions_every_excused_fight_is_reported(conn, empty):
     assert not bare.labels_excused and not bare.missing_excused and not bare.dob_excused
 
 
-def test_the_pipeline_health_command_reports_under_each_heading(conn, empty):
-    bare = stats_status(conn, empty)
+def test_the_pipeline_health_command_reports_under_each_heading(empty, close_idle):
+    with engine.connect() as c:
+        bare = stats_status(c, empty)
+    close_idle()  # the subprocess opens its own connections
     r = subprocess.run(
         [sys.executable, 'scraper/validate_etl.py', '--round-labels', '--exceptions', empty],
         cwd=BACKEND, capture_output=True, text=True, timeout=300)

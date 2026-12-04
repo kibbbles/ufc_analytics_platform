@@ -23,6 +23,14 @@ set -euo pipefail
 # cp1252, printing the validation marks as ✓ escapes.
 export PYTHONUTF8=1
 
+# At most one connection per engine, two per process (see
+# backend/core/config.py). Runs on several branches at once otherwise filled
+# the Supabase pooler's 15-client session limit.
+export DB_MINIMAL_POOL=1
+# No startup cache warm-up in the tests' app: its queries would run beside the
+# tests' and hold connections of their own.
+export SKIP_CACHE_WARMUP=1
+
 cd "$(dirname "$0")/../backend"
 
 step() { printf '\n==> %s\n' "$1"; }

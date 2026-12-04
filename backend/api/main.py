@@ -81,7 +81,10 @@ async def lifespan(app: FastAPI):
         finally:
             readiness.caches_warmed.set()
 
-    threading.Thread(target=warm_caches, daemon=True).start()
+    if settings.skip_cache_warmup:
+        logger.info("Startup cache warm-up skipped (SKIP_CACHE_WARMUP)")
+    else:
+        threading.Thread(target=warm_caches, daemon=True).start()
 
     yield
     # ── Shutdown ───────────────────────────────────────────────────────────────

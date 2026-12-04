@@ -37,11 +37,12 @@ def _model_writes(sql):
 
 
 @pytest.fixture
-def ask(monkeypatch):
+def ask(monkeypatch, close_idle):
     monkeypatch.setattr(chat_module, "_get_groq_client", lambda: object())
 
     def run(sql):
         monkeypatch.setattr(chat_module, "_complete", _model_writes(sql))
+        close_idle()  # the chatbot opens its own connection
         return chat_module.chat(ChatRequest(question="anything"))
     return run
 

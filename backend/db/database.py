@@ -31,6 +31,15 @@ if not _db_url:
 else:
     logger.debug("DATABASE_URL loaded")
 
+# Pool settings for both engines. Production keeps a large pool. Pipeline-check
+# runs set DB_MINIMAL_POOL (see core.config): three of them at once filled the
+# pooler's 15-client session limit ("max clients reached") on 2026-12-04.
+_pool = (
+    {"pool_size": 1, "max_overflow": 0}
+    if settings.db_minimal_pool
+    else {"pool_size": 10, "max_overflow": 20}
+)
+
 # ---------------------------------------------------------------------------
 # Engine
 # Note: pool_pre_ping re-validates connections before use, which avoids
@@ -40,8 +49,7 @@ else:
 engine = create_engine(
     _db_url or "postgresql://",   # placeholder keeps create_engine from raising at import
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    **_pool,
     connect_args={
         "connect_timeout": 10,
         "options": "-c client_encoding=utf8",
@@ -73,8 +81,7 @@ read_engine = create_engine(
     _db_url or "postgresql://",
     isolation_level="AUTOCOMMIT",
     pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
+    **_pool,
     connect_args={
         "connect_timeout": 10,
         "options": "-c client_encoding=utf8",
