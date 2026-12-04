@@ -72,6 +72,7 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
       {/* Header — always visible */}
       <button
         onClick={onToggle}
+        data-keeps-calculator
         className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left transition-colors active:bg-[var(--color-border)]/20 sm:px-6"
         aria-expanded={isOpen}
       >
