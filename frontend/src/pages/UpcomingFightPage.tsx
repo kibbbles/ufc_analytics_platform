@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { upcomingService } from '@services/upcomingService'
@@ -9,6 +10,8 @@ import RecentFightMini from '@components/features/RecentFightMini'
 import StyleComparison from '@components/features/fightBreakdown/StyleComparison'
 import ModelReasons from '@components/features/fightBreakdown/ModelReasons'
 import OddsCalculator from '@components/features/OddsCalculator'
+import { useCalculator } from '@hooks/useCalculator'
+import { boutFromFight } from '@utils/calculatorBout'
 import { EMPTY } from '@utils/format'
 
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
@@ -63,6 +66,13 @@ export default function UpcomingFightPage() {
     [fight?.fighter_b_id],
   )
 
+  // Point the shared calculator at this bout. It keeps whatever was typed for it on
+  // the Upcoming page, and stays open if it was open there.
+  const { show } = useCalculator()
+  useEffect(() => {
+    if (fight) show(boutFromFight(fight))
+  }, [fight, show])
+
   const nameA = fight?.fighter_a_name ?? EMPTY
   const nameB = fight?.fighter_b_name ?? EMPTY
 
@@ -88,16 +98,7 @@ export default function UpcomingFightPage() {
         </div>
       )}
 
-      {fight && (
-        <OddsCalculator
-          nameA={nameA}
-          nameB={nameB}
-          modelProbA={fight.prediction?.win_prob_a ?? null}
-          modelProbB={fight.prediction?.win_prob_b ?? null}
-          initialOddsA={fight.odds_a}
-          initialOddsB={fight.odds_b}
-        />
-      )}
+      {fight && <OddsCalculator />}
 
       {fight && !loading && (
         <div className="flex flex-col gap-5">

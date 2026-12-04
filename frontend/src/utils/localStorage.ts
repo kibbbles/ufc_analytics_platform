@@ -1,5 +1,6 @@
 export const STORAGE_KEYS = {
   FILTERS: 'ufc-analytics:filters',
+  CALCULATOR: 'ufc-analytics:calculator',
 } as const
 
 export function getStoredItem<T>(key: string): T | null {

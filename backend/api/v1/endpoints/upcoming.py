@@ -3,6 +3,7 @@
 Routes:
     GET /upcoming/events            All upcoming events ordered by date ASC
     GET /upcoming/events/{id}       Single event + full fight card + predictions
+    GET /upcoming/bouts             Every predicted bout, light, for the odds calculator
     GET /upcoming/fights/{id}       Single fight + prediction
     GET /upcoming/fights/{id}/breakdown  Style percentiles + why the model leans
 """
@@ -19,6 +20,7 @@ from api.dependencies import get_db
 from api.v1.fight_breakdown import build_breakdown
 from schemas.upcoming import (
     FightBreakdown,
+    UpcomingBoutListResponse,
     UpcomingEventListResponse,
     UpcomingEventResponse,
     UpcomingEventWithFightsResponse,
@@ -148,6 +150,43 @@ def get_upcoming_event(event_id: str, db: Session = Depends(get_db)):
     ]
 
     return UpcomingEventWithFightsResponse(**dict(event_row), fights=fights)
+
+
+# ---------------------------------------------------------------------------
+# GET /upcoming/bouts
+# ---------------------------------------------------------------------------
+
+@router.get(
+    "/bouts",
+    response_model=UpcomingBoutListResponse,
+    summary="Every predicted upcoming bout, for the odds calculator",
+)
+def list_upcoming_bouts(db: Session = Depends(get_db)):
+    # The same events as GET /upcoming/events and the same fights as each card,
+    # in one query and without features_json, which is most of a card's size.
+    rows = db.execute(text("""
+        SELECT
+            uf.id,
+            uf.event_id,
+            ue.event_name,
+            uf.fighter_a_name,
+            uf.fighter_b_name,
+            uf.odds_a,
+            uf.odds_b,
+            up.win_prob_a,
+            up.win_prob_b
+        FROM upcoming_events ue
+        JOIN upcoming_fights uf
+            ON uf.event_id = ue.id
+            AND (uf.archived IS NULL OR uf.archived = FALSE)
+        JOIN upcoming_predictions up ON up.fight_id = uf.id
+        WHERE ue.date_proper >= CURRENT_DATE - INTERVAL '1 day'
+          AND up.win_prob_a IS NOT NULL
+          AND up.win_prob_b IS NOT NULL
+        ORDER BY ue.date_proper ASC, ue.id ASC, uf.position ASC NULLS LAST, uf.id ASC
+    """)).mappings().all()
+
+    return UpcomingBoutListResponse(data=[dict(r) for r in rows])
 
 
 # ---------------------------------------------------------------------------

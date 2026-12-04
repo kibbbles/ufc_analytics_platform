@@ -3,6 +3,7 @@ import { useApi } from '@hooks/useApi'
 import { upcomingService } from '@services/upcomingService'
 import UpcomingEventAccordion from '@components/features/UpcomingEventAccordion'
 import LoadingSkeleton from '@components/common/LoadingSkeleton'
+import OddsCalculator from '@components/features/OddsCalculator'
 
 export default function UpcomingPage() {
   const { data, loading, error } = useApi(() => upcomingService.getEvents(), [])
@@ -66,6 +67,8 @@ export default function UpcomingPage() {
           ))}
         </div>
       )}
+
+      <OddsCalculator picker />
     </div>
   )
 }
