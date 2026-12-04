@@ -310,7 +310,7 @@ export default function HomePage() {
         {[
           { title: 'Upcoming Card', desc: "Pre-computed predictions for this Saturday's event", to: '/upcoming' },
           { title: 'Fight Database', desc: 'Browse all UFC events, fight cards, and individual fight matchups', to: '/events' },
-          { title: 'Fight Predictor', desc: 'Win probability + method breakdown for any matchup', to: '/predictions' },
+          { title: 'Betting Insights', desc: 'Build a betting strategy and see what $1,000 would have done on real picks', to: '/analytics/betting-insights' },
           { title: 'Fighter Lookup', desc: 'Search any fighter — record, stats, fight history', to: '/fighters' },
         ].map((card) => (
           <Link
