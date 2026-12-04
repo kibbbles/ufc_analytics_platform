@@ -341,7 +341,10 @@ python post_scrape_clean.py        # Run full ETL pipeline + validation
 ### Automation
 ```
 Daily    03:00 UTC  → daily-keepalive       (keep Supabase alive)
-Daily    06:00 UTC  → pipeline-health       (opens/closes a pipeline-failure issue)
+Daily    06:00 UTC  → pipeline-health       (opens/closes a pipeline-failure issue; round-label
+                                             mismatches and fights with no stats get their own
+                                             round-labels issue and never block the pipeline - see
+                                             backend/scraper/stats_exceptions.csv)
 
 Friday   18:00 UTC  → upcoming-predictions  (same job; lands before early Saturday cards)
 Saturday 15:00 UTC  → upcoming-predictions  (scrape same-day card + section start times

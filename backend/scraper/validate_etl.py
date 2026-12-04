@@ -6,18 +6,24 @@ ETL phases completed correctly and data quality thresholds are met.
 
 Outputs a timestamped JSON report to backend/scraper/reports/.
 Exits with code 0 if all checks pass, 1 if any check fails.
-INFO-only checks never contribute to a failure.
+INFO and WARN checks never contribute to a failure: a WARN is a data problem
+that does not touch the model, so it is reported (see --round-labels) instead
+of stopping feature engineering, retraining and deploys.
 
 Usage:
     python backend/scraper/validate_etl.py
     python backend/scraper/validate_etl.py --report-dir /custom/path
+    python backend/scraper/validate_etl.py --round-labels   # pipeline-health: labels + missing stats only
 """
 
 import sys
 import os
+import csv
 import json
+import re
 import logging
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 _HERE    = os.path.dirname(os.path.abspath(__file__))
@@ -141,6 +147,7 @@ class CheckResult:
             min_pct   — value (percentage) must be >= threshold to pass
             min_count — value (integer)    must be >= threshold to pass
             max_count — value (integer)    must be <= threshold to pass
+            warn_max_count — value above threshold is WARN, never FAIL
             info      — informational only, never fails
         """
         self.name           = name
@@ -157,6 +164,8 @@ class CheckResult:
             return "PASS" if self.value >= self.threshold else "FAIL"
         if self.threshold_type == "max_count":
             return "PASS" if self.value <= self.threshold else "FAIL"
+        if self.threshold_type == "warn_max_count":
+            return "PASS" if self.value <= self.threshold else "WARN"
         return "UNKNOWN"
 
     def log(self):
@@ -765,6 +774,246 @@ def check_identity_integrity(conn):
 
 
 # ---------------------------------------------------------------------------
+# Round labels
+# ---------------------------------------------------------------------------
+#
+# Two per-fight checks on fight_stats, both WARN, never FAIL:
+#
+#   round labels   each fighter's ROUND labels are exactly 1 to the fight's
+#                  recorded finish round, once each. The parser broke this twice:
+#                  it dropped round 1 and relabelled the rest on every card from
+#                  Dec 2025 to May 2026, and after UFCStats changed its page shape
+#                  in Nov 2026 it stored UFC 1's rounds as '2'.
+#   missing stats  every fight with a result has at least one fight_stats row.
+#                  13 events went in with none in May 2026 while every workflow
+#                  was green. check_stat_ingestion still FAILs a recent event with
+#                  no stats at all; this catches single fights, at any date.
+#
+# Features sum the rounds and never read a label, so failing the run would only
+# stop retraining and deploys and leave predictions a week stale. pipeline-health
+# runs both daily (--round-labels) and opens its own "Round labels need
+# attention" issue instead.
+#
+# Known gaps are excused by STATS_EXCEPTIONS: one row per fight and check, with
+# a reason. An exception that no longer applies is listed so it can be removed.
+
+STATS_EXCEPTIONS = os.path.join(_HERE, "stats_exceptions.csv")
+EXCEPTION_CHECKS = ("round-labels", "missing-stats")
+_ROUND_RE = re.compile(r"^(?:Round\s+)?(\d+)$")
+
+
+@dataclass
+class LabelMismatch:
+    fight_id: str
+    finish_round: object          # int, or the raw value when it is not a number
+    labels: dict                  # fighter name (or "(no fighter)") -> sorted labels as text
+    bout: str = ""
+    event_date: object = None
+
+    def line(self):
+        who = "; ".join(f"{name}: {', '.join(lbls) or '-'}" for name, lbls in sorted(self.labels.items()))
+        where = " ".join(str(x) for x in (self.event_date, self.bout) if x)
+        finish = "no recorded result" if self.finish_round in (None, "") else f"finish round {self.finish_round}"
+        return f"`{self.fight_id}`{' ' + where if where else ''} - {finish}; {who}"
+
+
+def _label_key(raw):
+    """Sort key and display text for one stored ROUND value, NULL included."""
+    if raw is None:
+        return (2, 0, "NULL")
+    m = _ROUND_RE.match(str(raw).strip())
+    return (0, int(m.group(1)), m.group(1)) if m else (1, 0, str(raw))
+
+
+def round_label_mismatches(stat_rows, finish_rounds):
+    """
+    stat_rows:     iterable of (fight_id, fighter, round) - fighter and round may be None.
+    finish_rounds: {fight_id: recorded finish round, as stored}.
+    Returns a LabelMismatch for every fight with rows whose labels are not
+    exactly 1..finish round, once each, for exactly two fighters.
+    """
+    by_fight = {}
+    for fight_id, fighter, rnd in stat_rows:
+        if fight_id is None:
+            continue
+        name = fighter if fighter else "(no fighter)"
+        by_fight.setdefault(fight_id, {}).setdefault(name, []).append(_label_key(rnd))
+
+    out = []
+    for fight_id, fighters in by_fight.items():
+        raw_finish = finish_rounds.get(fight_id)
+        try:
+            finish = int(str(raw_finish).strip())
+        except (TypeError, ValueError):
+            finish = None
+        want = [(0, n, str(n)) for n in range(1, finish + 1)] if finish else None
+        ok = (want is not None and len(fighters) == 2 and "(no fighter)" not in fighters
+              and all(sorted(keys) == want for keys in fighters.values()))
+        if not ok:
+            out.append(LabelMismatch(
+                fight_id, finish if finish else raw_finish,
+                {name: [k[2] for k in sorted(keys)] for name, keys in fighters.items()}))
+    return sorted(out, key=lambda m: m.fight_id)
+
+
+def load_stats_exceptions(path=STATS_EXCEPTIONS):
+    """{check: {fight_id: reason}} for each of EXCEPTION_CHECKS.
+
+    Raises ValueError on a missing field, an unknown check or a duplicate row.
+    """
+    out = {c: {} for c in EXCEPTION_CHECKS}
+    name = os.path.basename(path)
+    with open(path, newline="", encoding="utf-8") as f:
+        for i, row in enumerate(csv.DictReader(f), start=2):
+            fid, check, reason = ((row.get(k) or "").strip() for k in ("fight_id", "check", "reason"))
+            if not fid or not check or not reason:
+                raise ValueError(f"{name} line {i}: fight_id, check and reason are required")
+            if check not in out:
+                raise ValueError(f"{name} line {i}: unknown check {check!r}, expected one of {EXCEPTION_CHECKS}")
+            if fid in out[check]:
+                raise ValueError(f"{name} line {i}: {fid} is listed twice for {check}")
+            out[check][fid] = reason
+    return out
+
+
+@dataclass
+class MissingStats:
+    fight_id: str
+    bout: str = ""
+    event_date: object = None
+
+    def line(self):
+        where = " ".join(str(x) for x in (self.event_date, self.bout) if x)
+        return f"`{self.fight_id}`{' ' + where if where else ''} - a result but no fight_stats rows"
+
+
+@dataclass
+class StatsStatus:
+    labels_unexpected: list      # LabelMismatch not excused
+    labels_excused: list
+    labels_now_ok: list          # excepted fight ids whose labels now match
+    missing_unexpected: list     # MissingStats not excused
+    missing_excused: list
+    missing_now_ok: list         # excepted fight ids that now have stats
+    error: object = None         # why the exceptions file could not be read
+
+    @property
+    def clean(self):
+        return not (self.labels_unexpected or self.missing_unexpected or self.error)
+
+
+def stats_status(conn, exceptions_path=STATS_EXCEPTIONS):
+    """The shared check behind validate_etl and pipeline-health. Reads only."""
+    rows = conn.execute(text(
+        'SELECT fight_id, "FIGHTER", "ROUND" FROM fight_stats')).fetchall()
+    # From fight_details, so a fight with stats but no result row still shows its bout.
+    meta = {r.fight_id: r for r in conn.execute(text("""
+        SELECT fd.id AS fight_id, fr."ROUND" AS finish_round, fd."BOUT" AS bout, e.date_proper,
+               (fr.fight_id IS NOT NULL) AS has_result
+        FROM fight_details fd
+        LEFT JOIN fight_results fr ON fr.fight_id = fd.id
+        LEFT JOIN event_details e  ON e.id = fd.event_id
+    """)).fetchall()}
+
+    mismatches = round_label_mismatches(
+        rows, {fid: m.finish_round for fid, m in meta.items()})
+    for m in mismatches:
+        if m.fight_id in meta:
+            m.bout, m.event_date = meta[m.fight_id].bout, meta[m.fight_id].date_proper
+    with_stats = {r[0] for r in rows}
+    missing = [MissingStats(fid, m.bout, m.date_proper) for fid, m in sorted(meta.items())
+               if m.has_result and fid not in with_stats]
+
+    try:
+        exc, error = load_stats_exceptions(exceptions_path), None
+    except (OSError, ValueError) as e:
+        exc, error = {c: {} for c in EXCEPTION_CHECKS}, str(e)
+    lab, mis = exc["round-labels"], exc["missing-stats"]
+    bad = {m.fight_id for m in mismatches}
+    return StatsStatus(
+        labels_unexpected=[m for m in mismatches if m.fight_id not in lab],
+        labels_excused=[m for m in mismatches if m.fight_id in lab],
+        labels_now_ok=sorted(f for f in lab if f in with_stats and f not in bad),
+        missing_unexpected=[m for m in missing if m.fight_id not in mis],
+        missing_excused=[m for m in missing if m.fight_id in mis],
+        missing_now_ok=sorted(f for f in mis if f in with_stats),
+        error=error,
+    )
+
+
+def _ids(ids, n=20):
+    return ", ".join(ids[:n]) + (" ..." if len(ids) > n else "")
+
+
+def check_round_labels(conn):
+    results = []
+    log.info("\n  [Round Labels and Missing Stats]")
+    st = stats_status(conn)
+
+    def add(name, value, ttype, detail):
+        r = CheckResult(name, value, 0 if ttype == "warn_max_count" else None, ttype, detail)
+        r.log(); results.append(r)
+
+    if st.error:
+        add("stats exceptions: file unreadable", 1, "warn_max_count",
+            f"{st.error}; nothing is excused until it is fixed")
+    add("round labels: fights not 1 to finish round (not in exceptions file)",
+        len(st.labels_unexpected), "warn_max_count",
+        "; ".join(m.line() for m in st.labels_unexpected[:5])
+        + (" ..." if len(st.labels_unexpected) > 5 else "")
+        or "every fight with stats is labelled 1 to its finish round")
+    add("round labels: mismatches excused by exceptions file", len(st.labels_excused), "info",
+        os.path.basename(STATS_EXCEPTIONS))
+    add("round labels: exceptions that now match (remove them)", len(st.labels_now_ok), "info",
+        _ids(st.labels_now_ok))
+    add("missing stats: fights with a result and no stats (not in exceptions file)",
+        len(st.missing_unexpected), "warn_max_count",
+        "; ".join(m.line() for m in st.missing_unexpected[:5])
+        + (" ..." if len(st.missing_unexpected) > 5 else "")
+        or "every fight with a result has round stats")
+    add("missing stats: fights excused by exceptions file", len(st.missing_excused), "info",
+        os.path.basename(STATS_EXCEPTIONS))
+    add("missing stats: exceptions that now have stats (remove them)", len(st.missing_now_ok), "info",
+        _ids(st.missing_now_ok))
+    return results
+
+
+ISSUE_LINE_LIMIT = 300  # per section; a GitHub comment holds 65,536 characters
+
+
+def _section(title, problems, excused, now_ok, ok_text, now_ok_text):
+    print(f"### {title}\n")
+    if problems:
+        print(f"**{len(problems)} fight(s)** not in `{os.path.basename(STATS_EXCEPTIONS)}`:\n")
+        for m in problems[:ISSUE_LINE_LIMIT]:
+            print(f"- {m.line()}")
+        if len(problems) > ISSUE_LINE_LIMIT:
+            print(f"- ... and {len(problems) - ISSUE_LINE_LIMIT} more")
+        print()
+    else:
+        print(f"{ok_text}\n")
+    print(f"{len(excused)} excused by the exceptions file.")
+    if now_ok:
+        print(f"{len(now_ok)} exception(s) {now_ok_text} and can be removed: "
+              + ", ".join(f"`{f}`" for f in now_ok[:50]) + (" ..." if len(now_ok) > 50 else ""))
+    print()
+
+
+def round_labels_report(exceptions_path=STATS_EXCEPTIONS):
+    """--round-labels: Markdown for the pipeline-health issue. Exit 0 clean, 1 problems."""
+    with engine.connect() as conn:
+        st = stats_status(conn, exceptions_path)
+    if st.error:
+        print(f"**Exceptions file unreadable:** {st.error}. Nothing is excused until it is fixed.\n")
+    _section("Round labels not exactly 1 to the finish round",
+             st.labels_unexpected, st.labels_excused, st.labels_now_ok,
+             "Every fight with stats is labelled 1 to its finish round.", "now match")
+    _section("Fights with a result but no stats",
+             st.missing_unexpected, st.missing_excused, st.missing_now_ok,
+             "Every fight with a result has round stats.", "now have stats")
+    return 0 if st.clean else 1
+
+# ---------------------------------------------------------------------------
 # Main validation runner
 # ---------------------------------------------------------------------------
 
@@ -784,9 +1033,11 @@ def run_validation():
         all_results += check_row_counts(conn)
         all_results += check_identity_integrity(conn)
         all_results += check_stat_ingestion(conn)
+        all_results += check_round_labels(conn)
 
     passed  = sum(1 for r in all_results if r.status == "PASS")
     failed  = sum(1 for r in all_results if r.status == "FAIL")
+    warned  = sum(1 for r in all_results if r.status == "WARN")
     info    = sum(1 for r in all_results if r.status == "INFO")
     overall = "PASS" if failed == 0 else "FAIL"
 
@@ -796,6 +1047,7 @@ def run_validation():
     log.info("=" * 70)
     log.info(f"  Passed:       {passed}")
     log.info(f"  Failed:       {failed}")
+    log.info(f"  Warnings:     {warned}  (never fail the run; pipeline-health opens an issue)")
     log.info(f"  Informational:{info}")
     log.info(f"  Overall:      {overall}")
 
@@ -808,6 +1060,10 @@ def run_validation():
                     "whether it is two people or one):")
         for r in identity:
             log.warning(f"    !  {r.name}: {r.value}")
+
+    for r in all_results:
+        if r.status == "WARN":
+            log.warning(f"    ⚠  {r.name}: {r.value}  - {r.detail}")
 
     if failed:
         log.error("\n  FAILED checks:")
@@ -829,6 +1085,7 @@ def write_report(all_results, overall, report_dir):
         "overall":   overall,
         "passed":    sum(1 for r in all_results if r.status == "PASS"),
         "failed":    sum(1 for r in all_results if r.status == "FAIL"),
+        "warned":    sum(1 for r in all_results if r.status == "WARN"),
         "info":      sum(1 for r in all_results if r.status == "INFO"),
         "checks":    [r.to_dict() for r in all_results],
     }
@@ -853,11 +1110,31 @@ def parse_args():
         default=os.path.join(_HERE, "reports"),
         help="Directory to write JSON report (default: backend/scraper/reports/)",
     )
+    parser.add_argument(
+        "--round-labels",
+        action="store_true",
+        help="Run only the round-label and missing-stats checks and print them as "
+             "Markdown for the pipeline-health issue. Exit 0 clean, 1 problems, 2 the check broke.",
+    )
+    parser.add_argument(
+        "--exceptions",
+        default=STATS_EXCEPTIONS,
+        help="With --round-labels: the exceptions file to use (default: stats_exceptions.csv)",
+    )
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+    if args.round_labels:
+        # 2, not 1, when the check itself breaks: pipeline-health opens the
+        # labels issue on 1 and must not file a database outage as bad labels.
+        try:
+            code = round_labels_report(args.exceptions)
+        except Exception:
+            log.exception("round-label check could not run")
+            code = 2
+        sys.exit(code)
     all_results, overall = run_validation()
     write_report(all_results, overall, args.report_dir)
     sys.exit(0 if overall == "PASS" else 1)

@@ -1,0 +1,243 @@
+fight_id,check,reason,detail
+0982OF,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+0BX92Y,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+1YHUGE,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+2G8BN5,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+2LSTP0,missing-stats,short-rounds-repair,round-1 finish stored with no stats; Road to UFC 4.6; remove once repaired and validated
+2VZWOT,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+3BV5E4,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+3EPZ4O,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+3GZ0R0,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+529UCS,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+5NYULX,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+60EM27,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+7LZDFJ,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+8LYB3X,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+B49INZ,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+BQ98ZG,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+C7P1QV,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+CCU34X,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+CHZK2Z,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+DVI5XY,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+FH6FIX,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+H1S1C6,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+JE2L1U,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+JFGMDO,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+MIE7C9,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+MNC4EM,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+NA4NL4,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+NTOYO6,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+P9TUCZ,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+PTSRFD,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+QOZLCP,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+QW9K69,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+RCLC3X,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+RM5NX0,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+SOXUD2,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+SUC2BD,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+T0YKEX,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+V3IQL8,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+VQW4GQ,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+W4F7JK,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+WEBSCD,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+X7JVMI,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+XPH5BQ,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+XSTWZ9,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+Z1GSPE,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+ZKFH48,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+ZP2L1I,missing-stats,short-rounds-repair,round-1 finish stored with no stats; remove once repaired and validated
+ec1bda9a,missing-stats,ufcstats-rematch-ids,"Sakuraba vs. Silveira, UFC Ultimate Japan 1997-12-21: both bouts' results point here and its round-1 stats sit under 2750ac58; see issue #50"
+0BA15I,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+0OIDIQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+0VJAO1,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+1AZKXU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+1IA1FC,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+1MHG5B,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+1XM2WB,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+21KW7Q,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+28T4Q4,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2B8GE9,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2CR5W0,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2ECQYU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2FXGBQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2G5OK5,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2H4ZQZ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+314OT7,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+3B2J0P,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+3BCHF8,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+3CK569,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+3CNZME,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+3XTCQ2,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+45WG88,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+46F22B,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+4LRP86,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+4RN5TU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+4UXBNB,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+4WKJLT,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+53CDXX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+54DY5J,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+5KHYZ3,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+5PHWCT,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+5T4073,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+5T67XT,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+6YQ747,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+6ZF4I0,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7447QG,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7AWMK5,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7BRZWX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7CR5YR,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7D8RGT,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+7UNSD9,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+8I0ZFX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+8RN6AI,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+8VP03C,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+92KBVL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; Road to UFC 4.6; remove once repaired and validated"
+93C7HM,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+96DUUS,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+98EULI,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+990GOL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+9WNUE5,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+A1DMVY,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+A5K5WX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+A88874,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ABJ11Y,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+AXU4P1,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+B2OB3D,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+BAYTLK,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+BTU4CT,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+C3B1OA,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+C6RC1H,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+C7CS4N,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+CLMJGV,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+CRG4XR,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+CYYSVX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+DA5BXA,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+DTNU83,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+DWUM70,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+DX6WTV,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+EKRR8Y,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ELKWZL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+EN3N3Q,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+EOFQ4J,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ES9JZD,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+F0JYRG,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+F0T6KL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+FM00O6,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+FMS3EI,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+FNOFY4,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+FOKSCY,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+FQ2NMG,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+G8MFNI,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+G9IDAO,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+GIIKUU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+GMG7J6,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+GNHISQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+GU7VM3,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+GY38UY,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+HCENND,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+HXEQO2,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+I5J30U,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+IB3XWJ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+IOVTXQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+J5PQGK,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+J8WHTH,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+JCOHU9,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+JQ7XC7,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+JURFJQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+K2DHAK,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+K572LG,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+KAANT0,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+KDBZSR,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+KR9PYC,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+L2KCMU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+L7KGYF,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+LQTVY2,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+M5CANP,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+M7VM50,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+MPPQEQ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+MTJR7T,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+N844E2,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+NJ8YUN,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+NKJZI7,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+O1H0GL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+O2W7TW,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+O400N7,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+OAJ2ME,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+P9KL1A,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PKRYTN,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PRQ9MZ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PTCYOX,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PV4Y32,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PVM8OR,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PWSJR8,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+PXJNGA,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Q11UVH,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Q2G95I,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Q8QT23,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+QSO7UN,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+R8OTAZ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+RDSYOB,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+RE7GDS,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+RQSI37,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+RZ9HJY,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+S5TC1S,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+SGPHCD,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+SODLM1,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+SP00F4,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+T2FDJM,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+TNY9Z3,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+TSSM17,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+TWYWW5,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+U6MJ5C,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+U9P03C,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+UIS0HO,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+UUKSQ6,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+V1LRUV,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+VAGN6W,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+VAKBTS,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+VG39SE,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+VNO205,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+W3EP0N,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+W4LG8Z,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+W52P2P,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+W79EE1,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WC2XS4,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WE5WTN,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WJ2TU0,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WP28JN,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WSM7B9,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+WXCEFL,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+X0LK2I,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+XF8P2D,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+XPGX1H,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+XVKBKE,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Y7RKFE,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Y84IT0,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+YEHSDZ,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+YO9JMY,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+Z2417J,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ZQKQZU,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ZSA6AC,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+ZVCN97,round-labels,short-rounds-repair,"round 1 dropped by the parser, later rounds relabelled one lower; remove once repaired and validated"
+2f449bd5,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+3badedeb,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+4b334c97,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+4bce0ce5,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+565ecefd,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+5701dbbb,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+635fbf57,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+6449a1a9,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+77bf1e37,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+7ffcc3a7,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+8b258bbb,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+8e03db41,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+a1db4c91,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+a5c90086,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+b297c3e9,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+b8087282,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+b80e6a79,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+c413b0ab,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+d93c8c77,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+e4fe9508,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+f59b1215,round-labels,ufcstats-no-round-data,UFCStats has no round stats for this 1994-1998 fight; rows have no fighter or round
+2750ac58,round-labels,ufcstats-rematch-ids,"Sakuraba vs. Silveira rematch, UFC Ultimate Japan 1997-12-21: both bouts' results point at ec1bda9a and both bouts' round-1 stats sit under 2750ac58; see issue #50"

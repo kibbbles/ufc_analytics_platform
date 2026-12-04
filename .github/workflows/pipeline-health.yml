@@ -76,6 +76,64 @@ jobs:
           done
           exit $failed
 
+      # Round labels, and fights with a result but no stats, are checked here
+      # rather than by failing the Sunday ETL: features never read a label, so a
+      # bad one must not stop retraining and deploys. They get their own issue so
+      # "Weekly pipeline is failing" still means a pipeline broke.
+      # Exit codes: 0 clean, 1 problems found, 2 the check broke.
+      - name: Check round labels and missing stats
+        id: labels
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set +e
+          python backend/scraper/validate_etl.py --round-labels > labels.md 2> labels.err
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat labels.md
+          if [ "$code" -ge 2 ]; then cat labels.err; fi
+          exit 0
+
+      - name: Open, update or close the round-labels issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.labels.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create round-labels --color FBCA04 \
+            --description "Opened by Daily Pipeline Health" 2>/dev/null || true
+          open=$(gh issue list --label round-labels --state open --json number --jq '.[0].number // empty')
+
+          if [ "$CODE" = 0 ]; then
+            if [ -n "$open" ]; then
+              gh issue close "$open" --comment "Round labels are clean again as of $RUN_URL"
+            fi
+            exit 0
+          fi
+          if [ "$CODE" != 1 ] || [ ! -s labels.md ]; then
+            # The check itself broke (a database outage, say). Leave the issue as it is.
+            echo "::warning::Round-label check could not run (exit ${CODE:-none}); issue left unchanged"
+            exit 0
+          fi
+
+          {
+            echo "@${{ github.repository_owner }} round labels need attention ($RUN_URL)."
+            echo
+            echo "Each fighter's fight_stats ROUND labels should be exactly 1 to the fight's finish round,"
+            echo "and every fight with a result should have stats. This does not block the pipeline."
+            echo "Fix the rows, or add the fight to \`backend/scraper/stats_exceptions.csv\` with a reason."
+            echo
+            cat labels.md
+          } > labels_body.md
+
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file labels_body.md
+          else
+            gh issue create --title "Round labels need attention" --label round-labels --body-file labels_body.md
+          fi
+
       - name: Open, update or close the pipeline-failure issue
         if: always()
         env:
