@@ -10,6 +10,7 @@ Phases
   1  FK Resolution    — populate fighter_a_id/b_id, winner/loser FKs,
                         and fight_stats.fighter_id
   2  Quality Cleanup  — NULL out '--' placeholders, strip METHOD spaces
+                        and renumber fight_stats ROUND labels 1..N
   3  Type Parsing     — convert text columns to INTEGER/NUMERIC/DATE
   4  Derived Columns  — weight_class, is_title_fight, is_championship_rounds
 
@@ -70,9 +71,17 @@ def phase_1_fk_resolution():
 
 
 def phase_2_quality_cleanup():
-    """Replace '--' placeholders with NULL; strip METHOD trailing spaces."""
+    """Replace '--' placeholders with NULL; strip METHOD trailing spaces;
+    renumber fight_stats ROUND labels to 1..N per fight and fighter.
+
+    The renumbering repairs the parser's 2, 4, 6 labels from UFCStats' Nov 2026
+    page shape. It runs before validation, so the round-label check sees the
+    repaired labels and still reports a fight that is missing a round.
+    """
     from scraper.quality_cleanup import run_quality_cleanup
+    from scraper.round_renumbering import renumber_round_labels
     run_quality_cleanup()
+    renumber_round_labels()
 
 
 def phase_3_type_parsing():
