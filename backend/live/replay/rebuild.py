@@ -16,7 +16,9 @@ What is observed and what is assumed:
     - When each result was recorded: the "results" and "unofficial_winner_*"
       tracking timestamps.
 
-  PROVISIONAL (invented until the Dec 5 recording shows the real thing):
+  PROVISIONAL (invented; the Dec 5 recording, replayed as it was in
+  recording.py and tests/test_dec05_recording.py, is the real thing. These stay
+  so the hand-made scenarios below have an in-progress phase to edit):
     - Every in-progress value: UFC_LIVE_STATUS, ESPN_IN_PROGRESS and the
       event-level live fields.
     - That UFC.com flips a bout to Final at its "results" timestamp and ESPN
@@ -48,7 +50,7 @@ PRE_ESPN_STATUS = {"clock": 0.0, "displayClock": "-", "period": 0,
                    "type": {"id": "1", "name": "STATUS_SCHEDULED", "state": "pre", "completed": False,
                             "description": "Scheduled", "detail": "Scheduled", "shortDetail": "Scheduled"}}
 
-# --- PROVISIONAL in-progress values (replace after the Dec 5 recording) -----
+# --- PROVISIONAL in-progress values (Dec 5 showed "Live" and then "Over") --
 UFC_LIVE_STATUS = "Live"            # PROVISIONAL: the bout status while a fight is on
 UFC_EVENT_LIVE_STATUS = "Live"      # PROVISIONAL: the event status while the card is on
 ESPN_IN_PROGRESS = {"id": "2", "name": "STATUS_IN_PROGRESS", "state": "in", "completed": False,

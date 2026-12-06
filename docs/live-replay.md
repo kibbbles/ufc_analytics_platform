@@ -16,7 +16,8 @@ The in-progress shapes are **provisional**.
 No live document has been seen yet, so the status values used while a fight is on (`Live` on UFC.com, `STATUS_IN_PROGRESS` on ESPN), ESPN's cancelled status, and the assumption that results publish with no lag are all invented.
 Each one is marked `PROVISIONAL` in `backend/live/replay/rebuild.py` and `backend/live/sources.py`.
 The 3 minutes a result waits for ESPN (`LIVE_ESPN_WAIT_SECONDS`, default 180) is provisional too.
-The Dec 5 recording replaces them before Phase 1 ships.
+The Dec 5 recording does not replace them here: it is replayed as recorded instead, by `backend/live/replay/recording.py` and `backend/live/tests/test_dec05_recording.py`.
+Dec 5 showed the bout statuses Upcoming, Live, Over and Final, with the result usually appearing during Live.
 
 ## What runs, and why
 

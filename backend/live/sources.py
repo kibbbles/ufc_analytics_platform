@@ -12,9 +12,10 @@ night.
 The reveal gate (settings.live_reveal_gate) decides when a bout counts as
 final here:
   "result" (default)  as soon as UFC.com's result field has an outcome for both
-                      fighters and a method, in any bout status. On Dec 5 the
-                      result appeared while the bout still read Live in 10 of
-                      14 bouts, a median 9 minutes before UFC.com's Final.
+                      fighters and a method, in any bout status. Replaying Dec 5
+                      poll by poll, 13 of 14 results showed before UFC.com's
+                      Final (9 while Live, 4 while Over), a median 8.5 minutes
+                      earlier (tests/test_dec05_recording.py).
   "final"             only once UFC.com's bout status is Final as well.
 """
 
@@ -38,7 +39,7 @@ TIMEOUT_S = 15
 UFC_STATUS = {
     "Upcoming": "scheduled",     # observed
     "Live": "in_progress",       # observed: the bout is on (walkouts to the result)
-    "Over": "in_progress",       # observed: fight over; carried a result on all 67 Dec 5 polls
+    "Over": "in_progress",       # observed: fight over; had a complete result on all 108 Dec 5 bout-polls
     "Final": "final",            # observed: UFC.com's wrap-up, 4 to 25 minutes after the fight
     "Cancelled": "cancelled",    # PROVISIONAL
     "Canceled": "cancelled",     # PROVISIONAL
