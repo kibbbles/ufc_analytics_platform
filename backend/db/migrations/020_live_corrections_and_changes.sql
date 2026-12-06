@@ -1,4 +1,6 @@
 -- 020_live_corrections_and_changes.sql
+-- Applied to the live database on 2026-12-06, after 013.
+--
 -- Phase 1 of live results, on top of 013: corrections, ESPN's own verdict per
 -- bout, and a full history of every change the poller makes.
 --

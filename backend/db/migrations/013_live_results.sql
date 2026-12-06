@@ -1,9 +1,9 @@
 -- 013_live_results.sql
 -- Provisional fight-night results (Phase 1 of the live-results work).
 --
--- NOT APPLIED TO PRODUCTION. This lives on the live-results-phase1 branch and
--- is applied only to the local replay database (live/replay/seed.py) until
--- the Dec 5 2026 recording has been compared with the replay's assumptions.
+-- Applied to the live database on 2026-12-06, with 020, for the Phase 1
+-- shadow run on UFC 335 (Dec 12 2026). Also applied by live/replay/seed.py to
+-- the local replay database and by live/replay/e2e_schema.py to its own schema.
 --
 -- live/poller.py writes these tables once a minute during an event window;
 -- GET /api/v1/live/events/{id} reads them. Every result here is provisional:
