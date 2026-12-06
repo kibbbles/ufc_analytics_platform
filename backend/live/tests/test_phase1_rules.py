@@ -1,6 +1,7 @@
 """Phase 1 rules on hand-made polls: the reveal gate, corrections, a result that
 drops out of the feed, the fallback window and shadow mode."""
 
+import json
 from datetime import date, datetime, timedelta, timezone
 
 import pytest
@@ -218,3 +219,33 @@ def test_live_results_are_off_by_default():
     from core.config import Settings
     fresh = Settings(_env_file=None)
     assert fresh.live_public is False and fresh.live_reveal_gate == "result"
+
+
+# --- the deployed end-to-end test's pieces -----------------------------------
+
+def test_the_poller_refuses_public_or_odd_schema_names():
+    from live.db import schema_engine
+    for bad in ("public", "Live_E2E", "x; drop table y", ""):
+        with pytest.raises(ValueError):
+            schema_engine(bad)
+
+
+def test_recorded_replay_serves_each_minute_as_recorded():
+    from live.replay.recording import load
+    from live.replay.server import RawBody, RecordedFeeds
+    rec = load("dec05")
+    feeds = RecordedFeeds(rec)
+    assert feeds.serve("ufc", rec.ufc[0].at - timedelta(minutes=1))[0] == 503
+    failed = next(r for r in rec.ufc if r.http_status == 502)
+    assert feeds.serve("ufc", failed.at)[0] == 502
+    status, body = feeds.serve("ufc", failed.at + timedelta(minutes=1, seconds=30))
+    assert status == 200 and isinstance(body, RawBody)
+    assert "LiveEventDetail" in json.loads(body)
+
+
+def test_a_replay_clock_with_a_wall_start_resumes_after_a_restart():
+    from live.replay.server import ReplayClock
+    start, end = datetime(2026, 12, 5, 14, 30, tzinfo=timezone.utc), datetime(2026, 12, 5, 22, 44, tzinfo=timezone.utc)
+    began = datetime.now(timezone.utc) - timedelta(minutes=10)
+    clock = ReplayClock(start, end, 82.33, wall_start=began)   # about 6x
+    assert abs((clock.now() - start).total_seconds() / 60 - 60) < 1

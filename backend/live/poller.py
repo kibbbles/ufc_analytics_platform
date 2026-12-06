@@ -35,8 +35,8 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import text
 
 from core.config import settings
-from db.database import engine
 from live import sources
+from live.db import engine
 from live.reconcile import BoutState, OurBout, card_done, diff, espn_health, reconcile
 
 OPENS_BEFORE = timedelta(minutes=15)

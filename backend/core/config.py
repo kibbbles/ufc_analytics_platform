@@ -75,6 +75,11 @@ class Settings(BaseSettings):
     # and the site shows the card exactly as without live results, while the
     # poller still writes the live_ tables for comparison.
     live_public: bool = False
+    # Empty: the poller uses the public schema, like the rest of the app. Set
+    # (e.g. "live_e2e"): the poller reads and writes only that schema, its own
+    # copy of upcoming_* and the live_ tables (live/replay/e2e_schema.py), for
+    # a deployed end-to-end test that cannot touch production rows.
+    live_db_schema: str = ""
 
     # Application
     environment: str = "development"

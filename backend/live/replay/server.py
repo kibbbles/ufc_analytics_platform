@@ -15,8 +15,15 @@ Routes, matching the real sources' paths:
     GET /apis/site/v2/sports/mma/ufc/scoreboard    ESPN scoreboard (?dates= ignored)
     GET /replay/clock                              {"now", "speed", "scenario", ...}
 
+Recorded mode (--recording dec05) serves a real night instead, as recorded
+(live/replay/recording.py): each request gets the reply the recorder stored
+for that minute, error replies included, on the event's own dates. With
+--wall-start the clock runs from that wall-clock time rather than from when the
+process started, so a restarted Cloud Run instance resumes the same replay.
+
 Run from backend/:
     python -m live.replay.server                       # base replay, 10 minutes
+    python -m live.replay.server --recording dec05 --minutes 78 --host 0.0.0.0
     python -m live.replay.server --scenario draw --minutes 5
     python -m live.replay.server --scenario sources_disagree --minutes 30 --start-at 18:30
     python -m live.replay.server --list
@@ -26,11 +33,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from live.replay import recording as recorded
 from live.replay.rebuild import iso, load_nov21
 from live.replay.scenarios import Scenario, ScenarioFeeds, available
 
@@ -38,15 +47,18 @@ FMID = 1348   # the event the fixtures hold; the seed stores it on the replay ca
 
 
 class ReplayClock:
-    def __init__(self, start: datetime, end: datetime, wall_minutes: float, begin_at: datetime | None = None):
-        """Runs start..end in wall_minutes. begin_at, if given, is the event time the clock starts from."""
+    def __init__(self, start: datetime, end: datetime, wall_minutes: float, begin_at: datetime | None = None,
+                 wall_start: datetime | None = None):
+        """Runs start..end in wall_minutes. begin_at, if given, is the event time the clock starts from;
+        wall_start, if given, is the wall-clock time the replay started (default: now)."""
         self.start, self.end = start, end
         self.speed = (end - start).total_seconds() / (wall_minutes * 60)
         offset = (begin_at - start).total_seconds() if begin_at else 0.0
-        self.wall0 = time.monotonic() - offset / self.speed
+        started = wall_start.timestamp() if wall_start else time.time()
+        self.wall0 = started - offset / self.speed
 
     def now(self) -> datetime:
-        elapsed = (time.monotonic() - self.wall0) * self.speed
+        elapsed = max(0.0, time.time() - self.wall0) * self.speed
         t = self.start.timestamp() + elapsed
         return datetime.fromtimestamp(min(t, self.end.timestamp()), tz=timezone.utc)
 
@@ -55,10 +67,32 @@ class ReplayClock:
         return self.now() >= self.end
 
 
-def make_handler(feeds: ScenarioFeeds, clock: ReplayClock, scenario: Scenario):
+class RecordedFeeds:
+    """serve() for a recording: the reply stored at or before now, as (status, body text)."""
+
+    def __init__(self, rec: recorded.Recording):
+        self.rec = rec
+
+    def serve(self, source: str, now: datetime) -> tuple[int, object]:
+        r = self.rec.at(source, now)
+        if r is None:
+            return 503, {"error": "replay clock is before the first recorded reply"}
+        if r.http_status != 200:
+            return r.http_status or 504, {"error": r.error or "recorded failure"}
+        return 200, RawBody(r.body)
+
+
+class RawBody(str):
+    """A reply body sent exactly as recorded, not re-encoded."""
+
+
+def make_handler(feeds, clock: ReplayClock, scenario: Scenario | None, fmid: int = FMID):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, body: object):
-            payload = json.dumps(body, ensure_ascii=False).encode() if body is not None else b""
+            if isinstance(body, RawBody):
+                payload = body.encode("utf-8")
+            else:
+                payload = json.dumps(body, ensure_ascii=False).encode() if body is not None else b""
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(payload)))
@@ -70,13 +104,14 @@ def make_handler(feeds: ScenarioFeeds, clock: ReplayClock, scenario: Scenario):
             path = self.path.split("?", 1)[0]
             m = re.fullmatch(r"/api/v3/event/live/(\d+)\.json", path)
             if m:
-                if int(m.group(1)) != FMID:
-                    return self._send(404, {"error": f"replay serves event {FMID} only"})
+                if int(m.group(1)) != fmid:
+                    return self._send(404, {"error": f"replay serves event {fmid} only"})
                 return self._send(*feeds.serve("ufc", now))
             if path == "/apis/site/v2/sports/mma/ufc/scoreboard":
                 return self._send(*feeds.serve("espn", now))
             if path == "/replay/clock":
-                return self._send(200, {"now": iso(now), "speed": clock.speed, "scenario": scenario.name,
+                return self._send(200, {"now": iso(now), "speed": clock.speed,
+                                        "scenario": scenario.name if scenario else "recording",
                                         "window": [iso(clock.start), iso(clock.end)],
                                         "finished": clock.finished})
             return self._send(404, {"error": "unknown path"})
@@ -93,13 +128,34 @@ def main():
     ap.add_argument("--minutes", type=float, default=10, help="wall-clock length of the whole replay (default 10)")
     ap.add_argument("--start-at", metavar="HH:MM",
                     help="start the clock at this event time (UTC) instead of the window's opening, e.g. 18:30")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--recording", help="serve a recorded night (e.g. dec05) instead of the Nov 21 rebuild")
+    ap.add_argument("--wall-start", metavar="ISO",
+                    help="wall-clock time the replay started (UTC ISO); default now. Survives restarts")
     ap.add_argument("--list", action="store_true", help="list scenarios and exit")
     args = ap.parse_args()
 
     if args.list:
         for name in available():
             print(f"{name:18} {Scenario.load(name).description}")
+        return
+
+    wall_start = datetime.fromisoformat(args.wall_start) if args.wall_start else None
+    if args.recording:
+        rec = recorded.load(args.recording)
+        # Run 30 minutes past the last reply (which keeps being served), so the
+        # poller can see the card settle through its 20-minute grace period.
+        start = rec.ufc[0].at.replace(second=0, microsecond=0)
+        end = rec.ufc[-1].at + timedelta(minutes=30)
+        clock = ReplayClock(start, end, args.minutes, wall_start=wall_start)
+        server = ThreadingHTTPServer((args.host, args.port), make_handler(RecordedFeeds(rec), clock, None, rec.fmid))
+        print(f"Replaying recording {args.recording} (UFC event {rec.fmid}) on {args.host}:{args.port}: "
+              f"{iso(start)} to {iso(end)} at {clock.speed:.1f}x, about {args.minutes:g} minutes", flush=True)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
         return
 
     today = datetime.now(timezone.utc).date()
@@ -113,8 +169,8 @@ def main():
         begin_at = start.replace(hour=hh, minute=mm, second=0)
         if not start <= begin_at < end:
             ap.error(f"--start-at must fall inside the window {iso(start)[11:16]}-{iso(end)[11:16]} UTC")
-    clock = ReplayClock(start, end, args.minutes, begin_at)
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(ScenarioFeeds(rebuild, scenario), clock, scenario))
+    clock = ReplayClock(start, end, args.minutes, begin_at, wall_start)
+    server = ThreadingHTTPServer((args.host, args.port), make_handler(ScenarioFeeds(rebuild, scenario), clock, scenario))
     print(f"Replaying UFC event {FMID} ({args.scenario}) on 127.0.0.1:{args.port}: "
           f"{iso(start)} to {iso(end)} at {clock.speed:.0f}x, about {args.minutes:g} minutes", flush=True)
     try:
