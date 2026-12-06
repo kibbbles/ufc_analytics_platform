@@ -157,3 +157,25 @@ def test_the_comparison_reads_the_same_facts_from_the_recording():
     assert all(t.result and len(t.results_seen) == 1 for t in truth.values())   # never changed once shown
     assert all(t.first_complete_at <= t.first_final_at for t in truth.values())
     assert all(t.espn_winner and sources.tokens(t.espn_winner) & sources.tokens(t.result[0]) for t in truth.values())
+
+
+def test_the_hold_report_rebuilds_each_bouts_hold_from_its_change_history(by_result):
+    from live.reconcile import diff
+    from live.replay.compare import holds_from
+    rows, prev = [], {}
+    for t, states, _, _ in by_result:
+        for s in states:
+            changed = diff(prev.get(s.ufc_fight_id), s)
+            if changed:
+                rows.append({"changed_at": t, "ufc_fight_id": s.ufc_fight_id, "changes": changed})
+            prev[s.ufc_fight_id] = s
+    holds = holds_from(rows)
+    assert len(holds) == 14 and all(h.had_at and h.shown_at for h in holds.values())
+    rebecki = next(h for fid, h in holds.items() if "Rebecki" in prev[fid].label)
+    assert (rebecki.held_at.strftime("%H:%M"), rebecki.shown_at.strftime("%H:%M")) == ("17:17", "17:18")
+    # ESPN read Final before it flagged a winner: no winner, never the other one.
+    assert rebecki.reasons == ["sources_disagree"] and rebecki.espn_no_winner and not rebecki.espn_other_winner
+    others = [h for fid, h in holds.items() if "Rebecki" not in prev[fid].label]
+    assert not any(h.espn_disagreed for h in others)
+    # A held bout shows later than it would have without the hold; an unheld one at once.
+    assert all((h.shown_at > h.had_at) == bool(h.held_at) for h in holds.values())

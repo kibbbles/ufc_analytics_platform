@@ -10,7 +10,11 @@ live_feed_snapshots. This lines the two up bout by bout (by UFC.com FightId):
     first had it, and when the poller first showed it (no hold);
   - ESPN: the winner ESPN flagged in the recording against the one the poller
     recorded;
-  - anything the poller corrected or held, and gaps or failures in its polling.
+  - anything the poller corrected or held, and gaps or failures in its polling;
+  - the ESPN hold, per bout: when the result was first held, when it would
+    have shown without the hold (the poller first had it), when it was
+    actually shown, every hold reason seen, and whether ESPN ever disagreed
+    on the winner.
 
 It only reads. Run from backend/:
     python -m live.replay.compare --event PV7G94 --recording ufc-1349                # Dec 12, public schema
@@ -90,6 +94,51 @@ def truth_from(rec: recorded.Recording) -> dict[int, Truth]:
     return out
 
 
+@dataclass
+class Hold:
+    had_at: datetime | None = None         # first poll with a final result: shown then without the hold
+    held_at: datetime | None = None        # first poll the result was held
+    shown_at: datetime | None = None       # first poll it was shown
+    reasons: list = field(default_factory=list)   # hold reasons, in the order first seen
+    espn_other_winner: bool = False        # ESPN named the other fighter as winner at some poll
+    espn_no_winner: bool = False           # ESPN posted the bout over with no winner while UFC.com had one
+
+    @property
+    def espn_disagreed(self) -> bool:
+        return self.espn_other_winner or self.espn_no_winner
+
+
+def holds_from(changes) -> dict:
+    """{ufc_fight_id: Hold}, replaying live_bout_changes rows ({changed_at, ufc_fight_id, changes}) in order."""
+    state: dict = {}
+    out: dict = {}
+    for c in changes:
+        fid = c["ufc_fight_id"]
+        s = state.setdefault(fid, {})
+        for k, (_, new) in c["changes"].items():
+            s[k] = new
+        h = out.setdefault(fid, Hold())
+        t = c["changed_at"]
+        final = s.get("status") == "final" and s.get("outcome") is not None
+        if final:
+            h.had_at = h.had_at or t
+            if s.get("hold_reason"):
+                h.held_at = h.held_at or t
+            else:
+                h.shown_at = h.shown_at or t
+        if s.get("hold_reason") and s["hold_reason"] not in h.reasons:
+            h.reasons.append(s["hold_reason"])
+        if final and s.get("outcome") == "win" and s.get("espn_winner_side") in ("a", "b")                 and s["espn_winner_side"] != s.get("winner_side"):
+            h.espn_other_winner = True
+        if final and s.get("outcome") == "win" and s.get("espn_winner_side") == "none":
+            h.espn_no_winner = True
+    return out
+
+
+def _hhmm(t: datetime | None) -> str:
+    return f"{t:%H:%M:%S}" if t else "-"
+
+
 def _same(x: str | None, y: str | None) -> bool:
     if not x or not y:
         return x == y
@@ -121,15 +170,8 @@ def compare(event_id: str, rec: recorded.Recording, schema: str, gap_minutes: fl
             WHERE upcoming_event_id = :e ORDER BY polled_at
         """), {"e": event_id}).mappings().all()
 
-    # First time each bout was shown: replay its change history.
-    shown_at: dict[int, datetime] = {}
-    state: dict[int, dict] = {}
-    for c in changes:
-        s = state.setdefault(c["ufc_fight_id"], {})
-        for k, (_, new) in c["changes"].items():
-            s[k] = new
-        if s.get("status") == "final" and s.get("outcome") and not s.get("hold_reason"):
-            shown_at.setdefault(c["ufc_fight_id"], c["changed_at"])
+    holds = holds_from(changes)
+    shown_at = {fid: h.shown_at for fid, h in holds.items() if h.shown_at}
 
     problems = 0
     print(f"{'bout':44} {'result':6} {'ESPN':5} {'had':>6} {'shown':>6} {'vs Final':>8}  notes")
@@ -169,6 +211,22 @@ def compare(event_id: str, rec: recorded.Recording, schema: str, gap_minutes: fl
         t = truth[fid]
         print(f"{t.name_a + ' vs ' + t.name_b:44} in the recording, not written by the poller")
         problems += 1
+
+    print("\nESPN hold (UTC; 'cost' is minutes from when the poller had the result to when it showed it)")
+    print(f"{'bout':44} {'held':>8} {'unheld':>8} {'shown':>8} {'cost':>5}  {'reasons':28} ESPN")
+    for b in bouts:
+        h = holds.get(b["ufc_fight_id"], Hold())
+        cost = f"{(h.shown_at - h.had_at).total_seconds() / 60:.1f}" if h.shown_at and h.had_at else "-"
+        label = f"{b['fighter_a_name']} vs {b['fighter_b_name']}"[:44]
+        print(f"{label:44} {_hhmm(h.held_at):>8} {_hhmm(h.had_at):>8} {_hhmm(h.shown_at):>8} {cost:>5}  "
+              f"{', '.join(h.reasons) or '-':28} "
+              f"{'OTHER WINNER' if h.espn_other_winner else 'posted, no winner' if h.espn_no_winner else 'agreed'}")
+    held = [h for h in holds.values() if h.held_at]
+    costs = [(h.shown_at - h.had_at).total_seconds() / 60 for h in holds.values() if h.shown_at and h.had_at]
+    print(f"{len(held)} of {len(bouts)} bouts held at least once; "
+          f"ESPN named another winner on {sum(1 for h in holds.values() if h.espn_other_winner)}, "
+          f"posted with no winner on {sum(1 for h in holds.values() if h.espn_no_winner)}; "
+          f"total delay {sum(costs):.1f} min, longest {max(costs, default=0):.1f} min")
 
     gaps = [(a["polled_at"], b["polled_at"]) for a, b in zip(polls, polls[1:])
             if (b["polled_at"] - a["polled_at"]).total_seconds() > gap_minutes * 60]
