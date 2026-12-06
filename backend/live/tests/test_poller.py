@@ -28,6 +28,8 @@ def logged(monkeypatch):
         def begin(self):
             yield Conn()
 
+        connect = begin
+
     monkeypatch.setattr(poller, "engine", Engine())
     monkeypatch.setattr(poller, "active_events", lambda conn, now: [EVENT])
     monkeypatch.setattr(poller, "_log", lambda conn, polled_at, event_id, ok, u, s, n, changes, errors, warnings,

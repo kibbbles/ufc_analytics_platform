@@ -5,8 +5,9 @@ previous state from live_bouts and the time, and writes what comes back.
 
 The rules, in the order they protect the viewer:
 
-  1. A result is shown only when UFC.com reports the bout Final with an
-     outcome for both fighters and a method (sources.parse_ufc enforces this).
+  1. A result is shown only when UFC.com's result field has an outcome for
+     both fighters and a method (sources.parse_ufc enforces this). With the
+     reveal gate set to "final" it must also read Final.
   2. ESPN is a cross-check. When it has posted a result that differs from
      UFC.com's (another winner, or a winner where UFC.com has a draw or
      no-contest, or the reverse), the result is held as pending. Past
@@ -15,12 +16,16 @@ The rules, in the order they protect the viewer:
      the result is held as pending for espn_wait from when it was first seen,
      then shown as not cross-checked. A bout already held for disagreement
      stays held while ESPN is unreachable, since that is the last evidence.
-  3. A final result that later changes is held as pending and reported, never
-     silently replaced.
+  3. A result that changes after it was shown is updated and marked as
+     corrected (corrected_at, previous_result), never swapped silently. A
+     result that drops out of UFC.com's feed after it was shown is kept.
   4. A bout of ours missing from UFC.com's card for MISSING_POLLS polls in a
      row is off the card (cancelled or replaced); one missing poll is noise.
      A bout on UFC.com's card but not ours (a late replacement) is listed with
      its feed names and no prediction.
+
+ESPN's own status and winner are recorded for every bout it lists, whatever
+UFC.com says, so a shadow run can be compared with the recording afterwards.
 """
 
 from __future__ import annotations
@@ -34,6 +39,8 @@ DISAGREE_LIMIT = timedelta(minutes=5)
 ESPN_DOWN_LIMIT = timedelta(minutes=10)
 MISSING_POLLS = 2
 DONE = {"final", "cancelled", "off_card"}
+CHANGE_FIELDS = ("status", "raw_status", "live_round", "outcome", "winner_side", "method", "end_round", "end_time",
+                 "hold_reason", "espn_agrees", "espn_status", "espn_winner_side", "corrected_at")
 
 
 @dataclass(frozen=True)
@@ -65,8 +72,18 @@ class BoutState:
     result_first_seen_at: datetime | None = None
     espn_agrees: bool | None = None
     disagreement_since: datetime | None = None
-    hold_reason: str | None = None
+    hold_reason: str | None = None      # awaiting_espn | sources_disagree
     missing_polls: int = 0
+    corrected_at: datetime | None = None
+    previous_result: dict | None = None
+    espn_status: str | None = None      # ESPN's status.type.name for this bout, as received
+    espn_winner_side: str | None = None  # a | b | none, once ESPN has posted
+    espn_posted_at: datetime | None = None
+
+    @property
+    def shown(self) -> bool:
+        """Whether the card shows this bout's result (to a viewer who reveals it)."""
+        return self.status == "final" and self.outcome is not None and not self.hold_reason
 
     @property
     def key(self) -> tuple:
@@ -78,6 +95,9 @@ class BoutState:
 
     def result(self) -> tuple:
         return (self.outcome, self.winner_side, self.method, self.end_round, self.end_time)
+
+    def result_dict(self) -> dict:
+        return dict(zip(("outcome", "winner_side", "method", "end_round", "end_time"), self.result()))
 
 
 @dataclass
@@ -163,8 +183,13 @@ def reconcile(
         state.segment = b.segment
         state.segment_start_at = b.segment_start
         state.raw_status = b.raw_status
-        state.status = b.status
         state.missing_polls = 0
+        if prev is not None and prev.status == "final" and b.status in ("scheduled", "in_progress"):
+            out.warnings.append(f"{state.label}: result missing from UFC.com this poll "
+                                f"(status {b.raw_status!r}); last result kept")
+            state.live_round = None
+            return state
+        state.status = b.status
         state.live_round = live_round if (b.fight_id == live_fight_id and b.status == "in_progress") else None
         if b.status == "final":
             state.outcome, state.winner_side = _ufc_result(b, flip)
@@ -213,18 +238,20 @@ def reconcile(
     prev_by_key = {p.key: p for p in previous}
     for s in out.states:
         prev = prev_by_key.get(s.key) or (prev_by_ours.get(s.upcoming_fight_id) if s.upcoming_fight_id else None)
-        held_for_change = prev is not None and prev.hold_reason == "changed_after_final"
+        match = _espn_for(s, espn) if espn is not None else None
+        if match:
+            e, flip = match
+            s.espn_status = e.status_name
+            if e.posted:
+                kind, side = _espn_says(e, flip)
+                s.espn_winner_side = side if kind == "win" else "none"
+                s.espn_posted_at = s.espn_posted_at or now
         if s.status == "final":
-            if prev and prev.status == "final" and prev.outcome and prev.result()[:2] != s.result()[:2]:
-                out.errors.append(f"{s.label}: result changed after final "
-                                  f"({prev.outcome}/{prev.winner_side} -> {s.outcome}/{s.winner_side}); held as pending")
-                s.hold_reason = "changed_after_final"
-                continue
-            if held_for_change:
-                out.errors.append(f"{s.label}: result changed after final; still held as pending")
-                s.hold_reason = "changed_after_final"
-                continue
-            match = _espn_for(s, espn) if espn is not None else None
+            if prev and prev.shown and prev.result() != s.result():
+                s.corrected_at = now
+                s.previous_result = prev.result_dict()
+                out.warnings.append(f"{s.label}: result corrected on UFC.com "
+                                    f"({_describe(prev)} -> {_describe(s)})")
             if espn is None:
                 pass    # ESPN unreachable: keep whatever the last cross-check said
             elif match and match[0].cancelled:
@@ -260,7 +287,9 @@ def reconcile(
                 (s.status, s.result(), s.hold_reason, s.live_round, s.espn_agrees):
             detail = ""
             if s.status == "final":
-                detail = f" ({s.outcome}{' ' + s.winner_side if s.winner_side else ''}, {s.method})"
+                detail = f" ({_describe(s)})"
+            if s.corrected_at == now:
+                detail += " corrected"
             if s.hold_reason:
                 detail += f" held: {s.hold_reason}"
             elif s.status == "final":
@@ -269,6 +298,28 @@ def reconcile(
                 detail += f" round {s.live_round}"
             out.changes.append(f"{s.label}: {before} -> {s.status}{detail}")
     return out
+
+
+def _describe(s: BoutState) -> str:
+    who = f" {s.winner_side}" if s.winner_side else ""
+    rnd = f" R{s.end_round} {s.end_time}" if s.end_round else ""
+    return f"{s.outcome}{who}, {s.method}{rnd}"
+
+
+def tracked(s: BoutState) -> dict:
+    """The fields live_bout_changes records a change in, as JSON-ready values."""
+    out = {}
+    for k in CHANGE_FIELDS:
+        v = getattr(s, k)
+        out[k] = v.isoformat() if isinstance(v, datetime) else v
+    return out
+
+
+def diff(prev: BoutState | None, s: BoutState) -> dict:
+    """{field: [old, new]} for every tracked field that changed (all of them for a new bout)."""
+    before = tracked(prev) if prev else {}
+    after = tracked(s)
+    return {k: [before.get(k), v] for k, v in after.items() if before.get(k) != v}
 
 
 def espn_health(answered: bool, problem: str | None, last_ok: datetime | None,

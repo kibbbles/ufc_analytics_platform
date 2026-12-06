@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS live_bouts (
     result_first_seen_at TIMESTAMPTZ,
     espn_agrees          BOOLEAN,             -- NULL: ESPN has no posted result to compare
     disagreement_since   TIMESTAMPTZ,
-    hold_reason          TEXT,                -- why a result is withheld: 'sources_disagree' | 'changed_after_final'
+    hold_reason          TEXT,                -- why a result is withheld: 'awaiting_espn' | 'sources_disagree'
     provisional          BOOLEAN NOT NULL DEFAULT TRUE,
     missing_polls        INTEGER NOT NULL DEFAULT 0,
     updated_at           TIMESTAMPTZ NOT NULL DEFAULT now()

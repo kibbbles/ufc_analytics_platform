@@ -9,9 +9,14 @@ with its section times and every bout "upcoming", so the page can show when
 each section starts.
 
 Results are provisional and carry no spoiler protection here: hiding them is
-the page's job. A result held by the poller (sources disagree, or a final
-result that changed, or one still waiting for ESPN) is returned as "pending",
-never as either version. A shown result says whether ESPN confirmed it.
+the page's job. A result held by the poller (sources disagree, or one still
+waiting for ESPN) is returned as "pending", never as either version. A shown
+result says whether ESPN confirmed it, and when it was corrected.
+
+Shadow mode: with settings.live_public off (the default) the route answers 404
+for every event, which the page reads as "no live results", so the site shows
+the card exactly as it would without them. The poller keeps writing the live_
+tables either way.
 
 Responses are cached per event for LIVE_CACHE_SECONDS (15) so a room of
 viewers polling every 30 seconds costs one set of queries.
@@ -39,7 +44,6 @@ _cache: dict[str, tuple[float, LiveEventResponse]] = {}
 _HOLD_NOTES = {
     "sources_disagree": "Result pending: UFC.com and ESPN disagree.",
     "awaiting_espn": "Result pending: waiting for ESPN to confirm.",
-    "changed_after_final": "Result pending: the result changed after it was final.",
 }
 
 
@@ -100,7 +104,8 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
                     result = LiveResult(outcome=row["outcome"], winner_side=side,
                                         winner_name=name_a if side == "a" else name_b if side == "b" else None,
                                         method=row["method"], end_round=row["end_round"], end_time=row["end_time"],
-                                        cross_checked=row["espn_agrees"] is True)
+                                        cross_checked=row["espn_agrees"] is True,
+                                        corrected_at=row["corrected_at"])
             elif row["status"] == "off_card":
                 note = "No longer on UFC.com's card: cancelled or replaced."
         if paused and status in ("upcoming", "in_progress"):
@@ -133,6 +138,8 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
 @router.get("/events/{event_id}", response_model=LiveEventResponse,
             summary="Fight-night state of a card: sections, statuses, provisional results")
 def live_event(event_id: str, db: Session = Depends(get_db)) -> LiveEventResponse:
+    if not settings.live_public:
+        raise HTTPException(status_code=404, detail="Live results are not public")
     hit = _cache.get(event_id)
     if hit and hit[0] > time.monotonic():
         return hit[1]

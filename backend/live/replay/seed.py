@@ -28,7 +28,8 @@ from live.replay.rebuild import FIXTURES, load_nov21
 from live.sources import orientation
 
 DEFAULT_URL = "postgresql://postgres:replay@127.0.0.1:54329/kabes_replay"
-MIGRATION = Path(__file__).resolve().parents[2] / "db" / "migrations" / "013_live_results.sql"
+_MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
+MIGRATIONS = [_MIGRATIONS_DIR / "013_live_results.sql", _MIGRATIONS_DIR / "020_live_corrections_and_changes.sql"]
 
 
 def new_event_id() -> str:
@@ -49,7 +50,8 @@ CREATE TABLE upcoming_events (
     ufcstats_url   TEXT UNIQUE,
     is_numbered    BOOLEAN,
     scraped_at     TIMESTAMPTZ,
-    ufc_event_fmid INTEGER
+    ufc_event_fmid INTEGER,
+    espn_event_id  TEXT
 );
 CREATE TABLE upcoming_fights (
     id               VARCHAR(6) PRIMARY KEY,
@@ -72,7 +74,8 @@ CREATE TABLE upcoming_fights (
     implied_prob_a   DOUBLE PRECISION,
     implied_prob_b   DOUBLE PRECISION,
     odds_scraped_at  TIMESTAMPTZ,
-    section_start_at TIMESTAMPTZ
+    section_start_at TIMESTAMPTZ,
+    espn_competition_id TEXT
 );
 CREATE TABLE upcoming_predictions (
     id               VARCHAR(6) PRIMARY KEY,
@@ -86,7 +89,9 @@ CREATE TABLE upcoming_predictions (
     features_json    JSONB,
     feature_hash     TEXT,
     predicted_at     TIMESTAMPTZ,
-    pipeline_version TEXT
+    pipeline_version TEXT,
+    explanation_json   JSONB,
+    explanation_status TEXT
 );
 """
 
@@ -110,7 +115,8 @@ def seed(url: str = DEFAULT_URL) -> None:
     with engine.begin() as conn:
         conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
         conn.execute(text(UPCOMING_DDL))
-        conn.connection.cursor().execute(MIGRATION.read_text(encoding="utf-8"))
+        for migration in MIGRATIONS:
+            conn.connection.cursor().execute(migration.read_text(encoding="utf-8"))
         conn.execute(text("""
             INSERT INTO upcoming_events (id, event_name, date_proper, location, ufcstats_url, is_numbered,
                                          scraped_at, ufc_event_fmid)

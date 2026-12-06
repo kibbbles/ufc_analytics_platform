@@ -420,6 +420,8 @@ export interface LiveResult {
   end_time: string | null
   /** ESPN posted the same result. False: shown from UFC.com alone, after the ESPN wait. */
   cross_checked: boolean
+  /** Set when UFC.com changed this result after it was first shown. */
+  corrected_at: string | null
 }
 
 export interface LiveSection {

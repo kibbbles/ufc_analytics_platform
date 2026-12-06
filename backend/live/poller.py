@@ -1,15 +1,15 @@
 """live/poller.py - one poll of every event whose live window is open.
 
-Run once a minute (Cloud Scheduler -> live/service.py in production; the
---loop flag locally). Each run:
+Run once a minute, every day (Cloud Scheduler -> live/service.py in
+production; the --loop flag locally). Each run:
 
-  1. finds events dated yesterday, today or tomorrow with a UFC.com event id,
-     whose window is open: 15 minutes before the first section starts, capped
-     WINDOW_HOURS later, or until the card has been settled for GRACE. With no
-     section times known the window falls back to 12:00 UTC the day before;
+  1. finds events dated yesterday, today or tomorrow whose window is open
+     (window_for). With no window open that one query is the whole poll: it
+     writes nothing, and Cloud Run's request log is the record that it ran;
   2. fetches UFC.com once per event (one request covers the card) and ESPN once;
-  3. reconciles them against our card (reconcile.py) and writes live_bouts;
-  4. writes one live_poll_log row per event, or one saying no window is open.
+  3. reconciles them against our card (reconcile.py), writes live_bouts, and
+     appends every changed field to live_bout_changes;
+  4. writes one live_poll_log row per event.
 
 Any error (a source down or unreadable, a disagreement past the limit, a
 changed final result, a write that failed) fails the run after everything else
@@ -37,10 +37,16 @@ from sqlalchemy import text
 from core.config import settings
 from db.database import engine
 from live import sources
-from live.reconcile import BoutState, OurBout, card_done, espn_health, reconcile
+from live.reconcile import BoutState, OurBout, card_done, diff, espn_health, reconcile
 
 OPENS_BEFORE = timedelta(minutes=15)
 WINDOW_HOURS = 12
+# No section times stored (the section-time refresh failed or found nothing):
+# poll from FALLBACK_BEFORE the event date to FALLBACK_AFTER past it, so the
+# card is covered wherever it is held. Polling still stops GRACE after the
+# card settles, as in the normal window.
+FALLBACK_BEFORE = timedelta(hours=12)
+FALLBACK_AFTER = timedelta(hours=36)
 GRACE = timedelta(minutes=20)
 LOG_RETENTION_DAYS = 30
 
@@ -50,17 +56,22 @@ class PollFailed(RuntimeError):
 
 
 def window_for(event_date, first_section: datetime | None) -> tuple[datetime, datetime]:
+    """(opens, hard cap). Normally 15 minutes before the first section, for
+    WINDOW_HOURS. Without section times, 12:00 UTC the day before the event
+    date to 12:00 UTC the day after."""
     if first_section is not None:
         opens = first_section - OPENS_BEFORE
-    else:
-        opens = datetime.combine(event_date, datetime.min.time(), tzinfo=timezone.utc) - timedelta(hours=12)
-    return opens, opens + timedelta(hours=WINDOW_HOURS)
+        return opens, opens + timedelta(hours=WINDOW_HOURS)
+    midnight = datetime.combine(event_date, datetime.min.time(), tzinfo=timezone.utc)
+    return midnight - FALLBACK_BEFORE, midnight + FALLBACK_AFTER
 
 
 _STATE_COLS = ["upcoming_fight_id", "ufc_fight_id", "fighter_a_name", "fighter_b_name", "status", "bout_order",
                "segment", "segment_start_at", "raw_status", "live_round", "outcome", "winner_side", "method",
                "end_round", "end_time", "result_first_seen_at", "espn_agrees", "disagreement_since",
-               "hold_reason", "missing_polls"]
+               "hold_reason", "missing_polls", "corrected_at", "previous_result", "espn_status",
+               "espn_winner_side", "espn_posted_at"]
+_JSON_COLS = {"previous_result"}
 
 
 def _load_previous(conn, event_id: str) -> list[BoutState]:
@@ -69,17 +80,31 @@ def _load_previous(conn, event_id: str) -> list[BoutState]:
     return [BoutState(**dict(r)) for r in rows]
 
 
-def _write_state(conn, event_id: str, s: BoutState) -> None:
+def _param(c: str) -> str:
+    return f"CAST(:{c} AS JSONB)" if c in _JSON_COLS else f":{c}"
+
+
+def _write_state(conn, event_id: str, s: BoutState, prev: BoutState | None, now: datetime) -> None:
     values = {k: v for k, v in asdict(s).items() if k in _STATE_COLS}
+    for c in _JSON_COLS:
+        values[c] = json.dumps(values[c]) if values[c] is not None else None
     values["e"] = event_id
-    sets = ", ".join(f"{c} = :{c}" for c in _STATE_COLS) + ", updated_at = now()"
+    sets = ", ".join(f"{c} = {_param(c)}" for c in _STATE_COLS) + ", updated_at = now()"
     if s.upcoming_fight_id:
         where = "upcoming_event_id = :e AND upcoming_fight_id = :upcoming_fight_id"
     else:
         where = "upcoming_event_id = :e AND upcoming_fight_id IS NULL AND ufc_fight_id = :ufc_fight_id"
     if conn.execute(text(f"UPDATE live_bouts SET {sets} WHERE {where}"), values).rowcount == 0:
         conn.execute(text(f"INSERT INTO live_bouts (upcoming_event_id, {', '.join(_STATE_COLS)}) "
-                          f"VALUES (:e, {', '.join(':' + c for c in _STATE_COLS)})"), values)
+                          f"VALUES (:e, {', '.join(_param(c) for c in _STATE_COLS)})"), values)
+    changed = diff(prev, s)
+    if changed:
+        conn.execute(text("""
+            INSERT INTO live_bout_changes (changed_at, upcoming_event_id, upcoming_fight_id, ufc_fight_id,
+                                           bout_label, changes)
+            VALUES (:t, :e, :f, :u, :l, CAST(:c AS JSONB))
+        """), {"t": now, "e": event_id, "f": s.upcoming_fight_id, "u": s.ufc_fight_id, "l": s.label,
+               "c": json.dumps(changed)})
 
 
 def _log(conn, polled_at, event_id, ok, ufc_http, espn_http, checked, changes, errors, warnings, started):
@@ -162,12 +187,16 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
                 SELECT id, fighter_a_name, fighter_b_name, position FROM upcoming_fights
                 WHERE event_id = :e AND (archived IS NULL OR archived = FALSE)
             """), {"e": event_id}).mappings()]
-    result = reconcile(ours, bouts, espn_bouts, _load_previous(conn, event_id), now, live_fight, live_round,
+    previous = _load_previous(conn, event_id)
+    result = reconcile(ours, bouts, espn_bouts, previous, now, live_fight, live_round,
                        espn_wait=timedelta(seconds=settings.live_espn_wait_seconds))
     errors += result.errors
     warnings += result.warnings
+    prev_by_key = {p.key: p for p in previous}
+    prev_by_ours = {p.upcoming_fight_id: p for p in previous if p.upcoming_fight_id}
     for s in result.states:
-        _write_state(conn, event_id, s)
+        prev = prev_by_key.get(s.key) or (prev_by_ours.get(s.upcoming_fight_id) if s.upcoming_fight_id else None)
+        _write_state(conn, event_id, s, prev, now)
 
     done = card_done(result.states)
     since = (live["all_final_since"] or now) if done else None
@@ -193,12 +222,12 @@ def poll_once(now: datetime | None = None) -> dict:
     started = time.monotonic()
     now = now or sources.now_from_clock()
     all_errors: list[str] = []
-    with engine.begin() as conn:
+    with engine.connect() as conn:
         events = active_events(conn, now)
-        if not events:
-            _log(conn, now, None, True, None, None, 0, ["no event window open"], [], [], started)
-        conn.execute(text("DELETE FROM live_poll_log WHERE polled_at < :cut"),
-                     {"cut": now - timedelta(days=LOG_RETENTION_DAYS)})
+    if events:
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM live_poll_log WHERE polled_at < :cut"),
+                         {"cut": now - timedelta(days=LOG_RETENTION_DAYS)})
     for ev in events:
         # One transaction per event: a failure in one cannot undo another's record.
         try:

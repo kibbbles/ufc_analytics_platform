@@ -18,6 +18,7 @@ class LiveResult(BaseModel):
     end_round: Optional[int] = None
     end_time: Optional[str] = None
     cross_checked: bool = False   # ESPN posted the same result; False: UFC.com only
+    corrected_at: Optional[datetime] = None   # set when UFC.com changed this result after it was shown
 
 
 class LiveSection(BaseModel):

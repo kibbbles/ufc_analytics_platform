@@ -110,6 +110,9 @@ function LiveStrip({
           <span className={r.cross_checked ? MUTED : WARNING_TEXT}>
             {r.cross_checked ? 'Cross-checked with ESPN' : 'Not cross-checked: UFC.com only'}
           </span>
+          {r.corrected_at && (
+            <span className={WARNING_TEXT}>Corrected by UFC.com at {localTime(r.corrected_at)}</span>
+          )}
         </>
       )}
       {bout.note && bout.status !== 'final' && <span className={MUTED}>{bout.note}</span>}

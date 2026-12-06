@@ -10,7 +10,9 @@ const POLL_MS = Number(import.meta.env.VITE_LIVE_POLL_MS) || 30_000
 /**
  * Fight-night state of one card, refreshed while the tab is visible.
  * Returns null until the first response, and keeps the last good response
- * when a refresh fails rather than blanking the card.
+ * when a refresh fails rather than blanking the card. A 404 means the API has
+ * no live results for this card (switched off, or unknown event): data stays
+ * null, so the page shows the card as it would without them, and polling stops.
  */
 export function useLiveEvent(eventId: string, enabled: boolean) {
   const [data, setData] = useState<LiveEvent | null>(null)
@@ -20,12 +22,14 @@ export function useLiveEvent(eventId: string, enabled: boolean) {
     if (!enabled) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
+    let unavailable = false
 
     const load = () => {
       liveService
         .getEvent(eventId)
         .then(d => {
           if (cancelled) return
+          if (d === null) unavailable = true
           setData(d)
           setError(null)
         })
@@ -33,12 +37,13 @@ export function useLiveEvent(eventId: string, enabled: boolean) {
           if (!cancelled) setError(err.message)
         })
         .finally(() => {
-          if (cancelled) return
+          if (cancelled || unavailable) return
           clearTimeout(timer)
           if (document.visibilityState === 'visible') timer = setTimeout(load, POLL_MS)
         })
     }
     const onVisible = () => {
+      if (unavailable) return
       if (document.visibilityState === 'visible') {
         clearTimeout(timer)
         load()

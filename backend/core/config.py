@@ -64,9 +64,17 @@ class Settings(BaseSettings):
     live_espn_scoreboard_url: str = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}"
     live_clock_url: str = ""          # empty: real time. Set: GET it for {"now": ISO} (replay only)
     live_cache_seconds: float = 15    # /live response cache per event
-    # How long a UFC.com result waits for ESPN to post before it shows, labeled
-    # not cross-checked. Provisional: to be set from the Dec 5 2026 recording.
+    # How long a UFC.com result waits for ESPN to post its winner before it
+    # shows, labeled not cross-checked. On Dec 5 2026 ESPN was never more than
+    # one one-minute poll behind UFC.com's result, so 180 covered every bout.
     live_espn_wait_seconds: float = 180
+    # When a bout counts as final: "result" as soon as UFC.com's result field
+    # is complete, "final" only once UFC.com also marks the bout Final.
+    live_reveal_gate: str = "result"
+    # Whether GET /live/events/{id} answers. Off (shadow mode): it returns 404
+    # and the site shows the card exactly as without live results, while the
+    # poller still writes the live_ tables for comparison.
+    live_public: bool = False
 
     # Application
     environment: str = "development"
