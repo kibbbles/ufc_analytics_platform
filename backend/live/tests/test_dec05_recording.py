@@ -148,3 +148,12 @@ def test_a_502_keeps_the_last_good_state(by_result):
     for i, (t, states, errors, _) in enumerate(by_result):
         if errors and errors[0].startswith("UFC.com"):
             assert [s.result() for s in states] == [s.result() for s in by_result[i - 1][1]]
+
+
+def test_the_comparison_reads_the_same_facts_from_the_recording():
+    from live.replay.compare import truth_from
+    truth = truth_from(REC)
+    assert len(truth) == 14
+    assert all(t.result and len(t.results_seen) == 1 for t in truth.values())   # never changed once shown
+    assert all(t.first_complete_at <= t.first_final_at for t in truth.values())
+    assert all(t.espn_winner and sources.tokens(t.espn_winner) & sources.tokens(t.result[0]) for t in truth.values())

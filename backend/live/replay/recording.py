@@ -85,6 +85,32 @@ def load(name: str) -> Recording:
     for line in lines:
         d = json.loads(line)
         replies[d["source"]].append(Reply(_ts(d["at"]), d["http_status"], d["error"], d["body"]))
+    _fill_unchanged(name, replies)
+    card = json.loads((FIXTURES / f"{name}_card.json").read_text(encoding="utf-8"))
+    return Recording(name, card, replies["ufc"], replies["espn"])
+
+
+def load_from_db(recording: str) -> Recording:
+    """A recording straight from live_feed_snapshots (read-only), with no card."""
+    from sqlalchemy import text
+
+    from db.database import engine
+
+    replies: dict[str, list[Reply]] = {"ufc": [], "espn": []}
+    with engine.connect() as conn:
+        for source, at, status, error, body in conn.execute(text("""
+            SELECT source, fetched_at, http_status, error, body_gz
+            FROM live_feed_snapshots WHERE recording = :r ORDER BY fetched_at, id
+        """), {"r": recording}):
+            replies[SOURCES[source]].append(
+                Reply(at, status, error, gzip.decompress(body).decode("utf-8") if body else None))
+    if not replies["ufc"]:
+        raise SystemExit(f"no rows for recording {recording!r}")
+    _fill_unchanged(recording, replies)
+    return Recording(recording, {"event": {}, "fights": []}, replies["ufc"], replies["espn"])
+
+
+def _fill_unchanged(name: str, replies: dict[str, list[Reply]]) -> None:
     for source, rs in replies.items():
         rs.sort(key=lambda r: r.at)
         last = None
@@ -95,8 +121,6 @@ def load(name: str) -> Recording:
                 rs[i] = Reply(r.at, r.http_status, r.error, last)
             elif r.body is not None:
                 last = r.body
-    card = json.loads((FIXTURES / f"{name}_card.json").read_text(encoding="utf-8"))
-    return Recording(name, card, replies["ufc"], replies["espn"])
 
 
 def export(recording: str, name: str, event_id: str) -> None:
