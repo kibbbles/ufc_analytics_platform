@@ -1,9 +1,9 @@
 """live/service.py - the poller as a tiny private web service, for Cloud Scheduler.
 
-Not deployed yet. The plan: the same Docker image as
-the API, run as a separate Cloud Run service with no public access, so only
-Cloud Scheduler's service account can call it, every minute on Saturdays and
-Sundays UTC. The public API stays read-only.
+The same Docker image as the API, run as a separate Cloud Run service
+(kabes-maybes-live-poller) with no public access, so only Cloud Scheduler's
+service account can call it, every minute of every day. Outside an event
+window a poll is one read (live/poller.py). The public API stays read-only.
 
     POST /poll -> 200 with a summary, or 500 when anything went wrong, so
                   Cloud Scheduler records the run as failed.
