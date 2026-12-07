@@ -34,6 +34,7 @@ sys.path.insert(0, backend_dir)
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from analytics import pre_fight_traits
 from db.database import engine
 from features.pipeline import (build_prediction_features,
                                build_prediction_features_batch,
@@ -186,10 +187,15 @@ def compute_for_fight(
     existing_ids: set,
     conn,
     feat: dict | None = None,
+    traits: dict | None = None,
 ) -> str:
     """Compute and upsert one fight's prediction.
 
-    Returns 'written', 'skipped' (features and models both unchanged) or
+    `traits` is each fighter's height, reach and win streak as they stand now
+    (analytics/pre_fight_traits.py), stored with the prediction so betting
+    strategies use values from before the fight.
+
+    Returns 'written', 'skipped' (features, models and traits unchanged) or
     'failed'. The caller counts these separately so a run that changed nothing
     cannot be mistaken for one that refreshed everything.
     """
@@ -203,6 +209,8 @@ def compute_for_fight(
     try:
         if feat is None:
             feat = build_prediction_features(fa_id, fb_id, weight_class=wc)
+        if traits is None:
+            traits = pre_fight_traits.snapshot(conn, [(fa_id, fb_id, fight['date_proper'])])[0]
         sel    = load_selection()
         result = predict(store, feat, sel)
         fhash  = _feature_hash(feat)
@@ -235,13 +243,18 @@ def compute_for_fight(
     # deciding whether a recompute is worth running.
     mver = _model_version(store)
     existing = conn.execute(
-        text('SELECT id, feature_hash, model_version, explanation_status '
-             'FROM upcoming_predictions WHERE fight_id = :fid'),
+        text('SELECT id, feature_hash, model_version, explanation_status, '
+             + ', '.join(pre_fight_traits.COLUMNS) +
+             ' FROM upcoming_predictions WHERE fight_id = :fid'),
         {'fid': fight_id}
-    ).fetchone()
-    # A row written before reasons were stored is rewritten once to add them.
-    unchanged = bool(existing and existing[1] == fhash and existing[2] == mver
-                     and existing[3] is not None)
+    ).mappings().fetchone()
+    # A row written before reasons or traits were stored is rewritten once to
+    # add them, and a trait that changed (a reach first published, a result
+    # scraped) is rewritten until the section starts.
+    unchanged = bool(existing and existing['feature_hash'] == fhash
+                     and existing['model_version'] == mver
+                     and existing['explanation_status'] is not None
+                     and all(existing[c] == traits[c] for c in pre_fight_traits.COLUMNS))
 
     if dry_run:
         return 'skipped' if unchanged else 'written'
@@ -269,6 +282,12 @@ def compute_for_fight(
                         pipeline_version = :pver,
                         explanation_json   = :expl,
                         explanation_status = :expl_status,
+                        height_a_inches = :height_a_inches,
+                        height_b_inches = :height_b_inches,
+                        reach_a_inches  = :reach_a_inches,
+                        reach_b_inches  = :reach_b_inches,
+                        win_streak_a    = :win_streak_a,
+                        win_streak_b    = :win_streak_b,
                         predicted_at  = now()
                     WHERE fight_id = :fid
                 """), {
@@ -281,6 +300,7 @@ def compute_for_fight(
                     'expl': json.dumps(explanation) if explanation else None,
                     'expl_status': explanation_status,
                     'fid': fight_id,
+                    **traits,
                 })
                 logger.info(f'  Updated prediction: {name}')
             else:
@@ -290,12 +310,16 @@ def compute_for_fight(
                         (id, fight_id, model_version, win_prob_a, win_prob_b,
                          method_ko_tko, method_sub, method_dec,
                          features_json, feature_hash, pipeline_version,
-                         explanation_json, explanation_status)
+                         explanation_json, explanation_status,
+                         height_a_inches, height_b_inches, reach_a_inches, reach_b_inches,
+                         win_streak_a, win_streak_b)
                     VALUES
                         (:id, :fid, :ver, :wpa, :wpb,
                          :ko, :sub, :dec,
                          :feat, :hash, :pver,
-                         :expl, :expl_status)
+                         :expl, :expl_status,
+                         :height_a_inches, :height_b_inches, :reach_a_inches, :reach_b_inches,
+                         :win_streak_a, :win_streak_b)
                 """), {
                     'id': pred_id,
                     'fid': fight_id,
@@ -307,6 +331,7 @@ def compute_for_fight(
                     'pver': PIPELINE_VERSION,
                     'expl': json.dumps(explanation) if explanation else None,
                     'expl_status': explanation_status,
+                    **traits,
                 })
                 logger.info(f'  Inserted prediction: {name} ({pred_id})')
     except DBAPIError as e:
@@ -404,6 +429,11 @@ def run(dry_run: bool = False, fight_id_filter: str | None = None) -> bool:
                   f"{f['fighter_a_name']} vs {f['fighter_b_name']}")
 
         prebuilt = _build_features_bulk([dict(f) for f in fights])
+        traits = dict(zip(
+            [f['id'] for f in fights],
+            pre_fight_traits.snapshot(
+                conn, [(f['fighter_a_id'], f['fighter_b_id'], f['date_proper']) for f in fights]),
+        ))
 
         current_event = None
         for fight in fights:
@@ -418,6 +448,7 @@ def run(dry_run: bool = False, fight_id_filter: str | None = None) -> bool:
                 existing_ids=existing_ids,
                 conn=conn,
                 feat=prebuilt.get(fight['id']),
+                traits=traits[fight['id']],
             )
             if outcome == 'written':
                 written_count += 1
