@@ -9,7 +9,7 @@ import { BetList, UpsetList } from '@components/features/BettingLists'
 import StrategyBoard from '@components/features/StrategyBoard'
 import {
   AXES, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, PCT, PRESETS, SMALL_SAMPLE, START, affordable, calibrate,
-  condLabel, confidenceBand, isFull, modelPoints, pctText, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
+  condLabel, confidenceBand, isFull, luckVerdict, modelPoints, pctText, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
   vegasPoints, type CalBucket,
 } from '@utils/betting'
 import type { BettingPick } from '@t/api'
@@ -377,7 +377,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                       <>
                         Same result as betting the Vegas pick on these fights. Over {s.bets} bets, luck alone can swing profit by about{' '}
                         <b className={STRONG}>{money(s.luck)}</b>, so{' '}
-                        {Math.abs(s.profit) > s.luck ? 'this is bigger than normal luck.' : 'this could still be luck.'}
+                        {luckVerdict(s.profit, s.luck)}
                       </>
                     ) : s.bets < SMALL_SAMPLE ? (
                       <>
@@ -388,7 +388,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
                         {diff >= 0 ? 'Beat' : 'Trailed'} the Vegas pick on the same fights by{' '}
                         <b className={STRONG}>{money(Math.abs(diff))}</b>. Over {s.bets} bets, luck alone can swing profit by
                         about <b className={STRONG}>{money(s.luck)}</b>, so{' '}
-                        {Math.abs(s.profit) > s.luck ? 'this is bigger than normal luck.' : 'this could still be luck.'}
+                        {luckVerdict(s.profit, s.luck)}
                       </>
                     )}
                   </p>
