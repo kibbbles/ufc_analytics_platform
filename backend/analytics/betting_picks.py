@@ -13,9 +13,14 @@ a KO loss last time out, a move between weight classes, a UFC debut), whether
 it was the main event, and both fighters' style percentiles in their division
 as of the day before the bout.
 
-Height, reach and age come from the fighter table, not the archived model
-features: each model version kept only the features it used, so older rows have
-reach but no height and newer ones height but no reach.
+Height, reach and win streak are the values from before the fight
+(analytics/pre_fight_traits.py), never today's fighter table, which the weekly
+scrape refreshes after each fight: the ones stored with the prediction when it
+froze, or for older rows the streak recomputed from earlier results and the
+height and reach the model inputs kept or a dated earlier copy proves (see
+_gap_before). A gap that cannot be shown to predate the fight is unknown, so no
+strategy bets on it. Age comes from the model inputs, or from dates of birth,
+which do not change.
 
 Style percentiles take ~15 s for every fight, so the result is cached, built
 at startup, and rebuilt in the background when stale, like style_profile's.
@@ -45,7 +50,9 @@ WITH p AS (
            s.fighter_a_id, s.fighter_a_name, s.fighter_b_id, s.fighter_b_name,
            s.actual_winner_id, s.actual_method, s.predicted_winner_id,
            s.win_prob_a, s.confidence, s.odds_a, s.odds_b, s.implied_prob_a, s.implied_prob_b,
-           s.features_json
+           s.features_json,
+           s.height_a_inches, s.height_b_inches, s.reach_a_inches, s.reach_b_inches,
+           s.win_streak_a, s.win_streak_b, s.traits_source
     FROM scored_predictions s
     LEFT JOIN fight_results fr ON fr.fight_id = s.fight_id
     WHERE s.prediction_source = 'pre_fight_archive'
@@ -57,8 +64,6 @@ WITH p AS (
 )
 SELECT p.*,
        fd.position = 0 AS is_main_event,
-       ta.height_inches AS height_a, tb.height_inches AS height_b,
-       ta.reach_inches AS reach_a, tb.reach_inches AS reach_b,
        ta.dob_date AS dob_a, tb.dob_date AS dob_b,
        la.d AS last_date_a, la.wc AS last_wc_a, la.ko_loss AS ko_loss_a,
        lb.d AS last_date_b, lb.wc AS last_wc_b, lb.ko_loss AS ko_loss_b
@@ -132,6 +137,21 @@ def _situation(r: dict, side: str) -> dict:
     }
 
 
+def _gap_before(r: dict, f: dict, kind: str) -> float | None:
+    """Fighter A minus fighter B in height or reach, as known before the fight,
+    or None when that is unknown:
+    - a prediction from 022 on: the values stored with it when it froze;
+    - an older one: the gap in its model inputs (None there means the model saw
+      it as unknown), else the values backfill_pre_fight_traits.py proved from
+      a copy of the profiles dated before the fight. A model that did not use
+      the gap and a fighter that copy cannot vouch for leave it unknown."""
+    if r.get("traits_source") != "snapshot":
+        key = f"{kind}_diff_inches"
+        if key in f:
+            return None if f[key] is None else round(float(f[key]), 1)
+    return _gap(r.get(f"{kind}_a_inches"), r.get(f"{kind}_b_inches"))
+
+
 def to_pick(r: dict, style: dict | None) -> dict | None:
     """One settled pick, or None when the result names neither fighter (a bet
     on either side cannot be settled)."""
@@ -166,9 +186,13 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         "implied_prob_b": float(r["implied_prob_b"]),
         # Fighter A minus fighter B, as the model saw them before the fight.
         "age_diff_years": None if age_days is None else round(age_days / 365.25, 1),
-        "reach_diff_inches": _gap(r.get("reach_a"), r.get("reach_b")),
-        "height_diff_inches": _gap(r.get("height_a"), r.get("height_b")),
-        "win_streak_diff": _num(f, "win_streak_diff"),
+        "reach_diff_inches": _gap_before(r, f, "reach"),
+        "height_diff_inches": _gap_before(r, f, "height"),
+        # Recomputed or snapshotted from results before the fight; the model
+        # input only until the backfill has run.
+        "win_streak_diff": (float(r["win_streak_a"] - r["win_streak_b"])
+                            if r.get("win_streak_a") is not None and r.get("win_streak_b") is not None
+                            else _num(f, "win_streak_diff")),
         **_situation(r, "a"),
         **_situation(r, "b"),
         "style": style,
