@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick } from '@t/api'
 import {
-  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, runStrategy, SMALL_SAMPLE, strategyStats, toggleSide, upsets, type Strategy,
+  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, readBoardSort, runStrategy, SMALL_SAMPLE, sortBoard, strategyStats, toggleSide, upsets, type Strategy,
 } from './betting'
 
 function pick(over: Partial<BettingPick> = {}): BettingPick {
@@ -190,5 +190,39 @@ describe('rankPresets ordering', () => {
     expect(firstSmall).toBeGreaterThan(0)
     expect(ranked.slice(firstSmall).every((r) => r.bets < SMALL_SAMPLE)).toBe(true)
     expect(ranked.slice(firstSmall).some((r) => r.roi > ranked[0].roi)).toBe(true) // a lucky small one would have topped it
+  })
+})
+
+describe('sortBoard', () => {
+  const row = (name: string, bets: number, wins: number, profit: number) => ({ name, bets, wins, profit, roi: bets ? profit / (bets * 50) : 0 })
+  const rows = [
+    row('Big, low win rate', 300, 120, 900), // 40%, +6.0%
+    row('Big, high win rate', 200, 140, -400), // 70%, -4.0%
+    row('Mid', 100, 60, 200), // 60%, +4.0%
+    row('Small and lucky', 10, 9, 600), // 90%, +120%
+    row('Small', 40, 20, -100), // 50%, -5.0%
+    row('No bets', 0, 0, 0),
+  ]
+  const names = (by: Parameters<typeof sortBoard>[1], dir: Parameters<typeof sortBoard>[2]) => sortBoard(rows, by, dir).map((r) => r.name)
+
+  it('sorts Record by win rate, not by wins', () => {
+    expect(names('record', 'desc').slice(0, 3)).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate'])
+  })
+
+  it('keeps small samples below the ranked group in either direction, sorted the same way', () => {
+    expect(names('return', 'desc')).toEqual(['Big, low win rate', 'Mid', 'Big, high win rate', 'Small and lucky', 'Small', 'No bets'])
+    expect(names('return', 'asc')).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate', 'Small', 'Small and lucky', 'No bets'])
+    expect(names('profit', 'asc')).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate', 'Small', 'No bets', 'Small and lucky'])
+  })
+
+  it('sorts Bets by count', () => {
+    expect(names('bets', 'desc')).toEqual(['Big, low win rate', 'Big, high win rate', 'Mid', 'Small', 'Small and lucky', 'No bets'])
+  })
+
+  it('opens on the default, return best first, for a missing or unknown sort', () => {
+    expect(readBoardSort(new URLSearchParams(''))).toEqual({ by: 'return', dir: 'desc' })
+    expect(readBoardSort(new URLSearchParams('sort=wins&dir=asc'))).toEqual({ by: 'return', dir: 'desc' })
+    expect(readBoardSort(new URLSearchParams('sort=record&dir=asc'))).toEqual({ by: 'record', dir: 'asc' })
+    expect(readBoardSort(new URLSearchParams('sort=profit'))).toEqual({ by: 'profit', dir: 'desc' })
   })
 })
