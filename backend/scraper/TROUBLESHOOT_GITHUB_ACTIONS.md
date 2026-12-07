@@ -166,7 +166,7 @@ If manual runs work but scheduled runs don't happen:
 
 **Check cron syntax:**
 - Daily keepalive: `'37 2 * * *'` = 02:37 UTC every day
-- Weekly scraper: `'43 13 * * 0'` = 13:43 UTC every Sunday
+- Weekly scraper: no cron. Cloud Scheduler job `dispatch-scraper-sun` starts it at 13:43 UTC every Sunday; check that job and its GitHub token
 
 ## Getting Help
 

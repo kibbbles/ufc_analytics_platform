@@ -2,18 +2,19 @@ name: Upcoming Predictions
 
 # Scrapes upcoming UFC events and computes ML predictions, Friday and Saturday.
 #
-# GitHub has started these crons 2.7 to 7.2 hours late when they were on the hour;
-# they now start at :47 and :41, off the busiest minute. Predictions and odds
-# freeze when a fight's card section starts (migration 011), so a late
-# Saturday run cannot refresh a card that starts early in the day, like the
-# 15:00 UTC Riyadh card on 2026-12-05. The Friday run lands before any
-# Saturday card even when it is late; the Saturday run still refreshes the
-# later-starting US cards.
+# Predictions and odds freeze when a fight's card section starts (migration
+# 011), so the Saturday run has to land before the card. GitHub has started
+# scheduled runs of this workflow 2.7 to 7.2 hours late, so the Saturday run
+# is started by Cloud Scheduler instead: job dispatch-upcoming-sat (project
+# kabes-maybes, us-central1) calls the workflow dispatch API at 14:41 UTC.
+# Daily Pipeline Health flags a week with no dispatched run.
+#
+# The Friday run stays on GitHub's cron. Even hours late it lands before the
+# earliest Saturday card.
 on:
   schedule:
     - cron: '47 17 * * 5'  # Every Friday at 17:47 UTC
-    - cron: '41 14 * * 6'  # Every Saturday at 14:41 UTC (9:41 AM EST)
-  workflow_dispatch:       # Allow manual trigger
+  workflow_dispatch:       # Saturday 14:41 UTC from Cloud Scheduler, or by hand
 
 jobs:
   scrape-and-predict:
