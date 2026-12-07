@@ -241,6 +241,42 @@ Do steps 1 to 6 above, with these changes:
 The night runs from 14:30 to 22:44 UTC, so `--minutes 40` replays it at about 12x: one event minute every 5 seconds, and a result about every 3 minutes.
 The first bout starts about 2 minutes in, and the corrected result arrives about 16 minutes in.
 
+## Private live preview on fight night
+
+While live results are off on the site (`LIVE_PUBLIC` off in production), you can watch a real card come in through the real live card on this machine.
+The local API reads the production upcoming and live tables as `live_preview` (migration 021), a login that can read those six tables and cannot write anything.
+It refuses to start as any other login.
+Only the Upcoming page works; every other page needs tables this login cannot read.
+Nothing in production changes: not the poller, its Scheduler job, or the site.
+
+The login's connection string is `LIVE_PREVIEW_DATABASE_URL` in the repository's `.env`.
+
+Start it from the repository root, in two PowerShell windows:
+
+```powershell
+.\scripts\live-preview.ps1 api    # window 1: the API on http://127.0.0.1:8000
+.\scripts\live-preview.ps1 web    # window 2: the site on http://localhost:3100
+```
+
+Open `http://localhost:3100/upcoming` and expand the event.
+The site uses port 3100 so it can run beside a normal dev server on 3000.
+The API still needs port 8000, so stop any other local API first; the script refuses to start if 8000 is taken.
+The live bar appears from the day before the event (UTC), and the card refreshes every 30 seconds, as on the real site.
+
+Stop it with Ctrl+C in each window.
+If port 8000 or 3100 is still in use afterwards, the script says which process holds it; stop that process with `Stop-Process -Id <id>`.
+
+### Fight-night health check
+
+```powershell
+.\scripts\live-health.ps1              # winners hidden
+.\scripts\live-health.ps1 --spoilers   # also who won and how
+```
+
+It reads the database as `live_preview` and Google Cloud through `gcloud`, and changes nothing.
+It shows the event's poll window, the poller's last request and its HTTP status, polls and errors in the last 15 minutes, each bout's status and whether its result is shown or held, and the recorder's trigger and last execution.
+It ends with "No problems found." and exit code 0, or a list under "Problems" and exit code 1.
+
 ## Automated checks
 
 The same scenarios run in CI without a database or network:
