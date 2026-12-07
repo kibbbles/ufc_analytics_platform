@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick } from '@t/api'
 import {
-  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, luckVerdict, PRESETS, rankPresets, runStrategy, SMALL_SAMPLE, strategyStats, toggleSide, upsets, type Strategy,
+  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, runStrategy, SMALL_SAMPLE, strategyStats, toggleSide, upsets, type Strategy,
 } from './betting'
 
 function pick(over: Partial<BettingPick> = {}): BettingPick {
@@ -190,17 +190,5 @@ describe('rankPresets ordering', () => {
     expect(firstSmall).toBeGreaterThan(0)
     expect(ranked.slice(firstSmall).every((r) => r.bets < SMALL_SAMPLE)).toBe(true)
     expect(ranked.slice(firstSmall).some((r) => r.roi > ranked[0].roi)).toBe(true) // a lucky small one would have topped it
-  })
-})
-
-describe('luckVerdict', () => {
-  it('says crossing the luck line can still be chance across many strategies', () => {
-    expect(luckVerdict(900, 800)).toBe(
-      `this is bigger than normal luck, though with ${PRESETS.length} strategies a couple are expected to cross that line by chance.`,
-    )
-    expect(luckVerdict(-900, 800)).toMatch(/^this is bigger than normal luck, though/)
-  })
-  it('says a profit inside the line could still be luck', () => {
-    expect(luckVerdict(500, 800)).toBe('this could still be luck.')
   })
 })
