@@ -408,6 +408,17 @@ export interface Stats extends Summary {
   luck: number
 }
 
+/**
+ * The builder's verdict on a profit, after "so ". Crossing the luck line is not
+ * proof: the board ranks every preset, and at this line (about two standard
+ * deviations) a couple of 50 are expected to cross it by chance alone.
+ */
+export function luckVerdict(profit: number, luck: number): string {
+  return Math.abs(profit) > luck
+    ? `this is bigger than normal luck, though with ${PRESETS.length} strategies a couple are expected to cross that line by chance.`
+    : 'this could still be luck.'
+}
+
 export function strategyStats(bets: Bet[], stake: number, start: number): Stats {
   const sum = summarize(bets, stake)
   let peak = start, bal = start, worstSkid = 0
