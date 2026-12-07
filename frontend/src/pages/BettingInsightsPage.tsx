@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { analyticsService } from '@services/analyticsService'
@@ -6,6 +6,7 @@ import { StrategyTicker } from '@components/features/StrategyTicker'
 import StrategySlip, { type Slip } from '@components/features/StrategySlip'
 import BankrollChart from '@components/features/BankrollChart'
 import { BetList, UpsetList } from '@components/features/BettingLists'
+import StrategyBoard from '@components/features/StrategyBoard'
 import {
   AXES, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, PCT, PRESETS, SMALL_SAMPLE, START, affordable, calibrate,
   condLabel, confidenceBand, isFull, modelPoints, pctText, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
@@ -403,61 +404,7 @@ function Insights({ picks }: { picks: BettingPick[] }) {
           </>
         )}
 
-        {tab === 'board' && (
-          <>
-            <p className={`mb-2.5 text-sm ${SUB}`}>
-              {PRESETS.length} common strategies, chosen before looking at any results, not every combination. Each runs over all{' '}
-              {picks.length} fights at ${DEFAULT_STAKE} a bet from $1,000, best return first, and stops betting if it runs out of
-              money. Only strategies with {SMALL_SAMPLE}+ bets are ranked. With this many, a few land near the top by luck alone.
-              Tap a strategy to open it in the builder.
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-sm">
-                <thead>
-                  <tr className={`border-b ${BORDER} text-xs ${SUB}`}>
-                    <th className="px-1 py-2 text-left font-semibold sm:px-2">Strategy</th>
-                    <th className="px-1 py-2 text-right font-semibold sm:px-2">Bets</th>
-                    <th className="hidden px-2 py-2 text-right font-semibold sm:table-cell">Record</th>
-                    <th className="px-1 py-2 text-right font-semibold sm:px-2">Profit</th>
-                    <th className="px-1 py-2 text-right font-semibold sm:px-2">Return</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ranked.map((r, i) => (
-                    <Fragment key={r.name}>
-                      {r.bets < SMALL_SAMPLE && (i === 0 || ranked[i - 1].bets >= SMALL_SAMPLE) && (
-                        <tr>
-                          <th colSpan={5} scope="colgroup" className={`px-1 pt-6 pb-2 text-left text-xs font-semibold sm:px-2 border-b ${BORDER} ${SUB}`}>
-                            Fewer than {SMALL_SAMPLE} bets: too few to rank, by return
-                          </th>
-                        </tr>
-                      )}
-                      <tr className={`border-b ${BORDER}`}>
-                        <td className="text-left">
-                          <button
-                            type="button"
-                            onClick={() => load(r.name)}
-                            className="min-h-11 w-full px-1 py-2 text-left hover:underline active:underline sm:px-2"
-                          >
-                            {r.name}
-                          </button>
-                        </td>
-                        <td className="px-1 py-2 text-right font-mono tabular-nums sm:px-2">{r.bets}</td>
-                        <td className="hidden px-2 py-2 text-right font-mono tabular-nums sm:table-cell">{r.wins}-{r.bets - r.wins}</td>
-                        <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.profit >= 0 ? UP : DOWN}`}>{money(r.profit, true)}</td>
-                        <td className={`px-1 py-2 text-right font-mono tabular-nums sm:px-2 ${r.roi >= 0 ? UP : DOWN}`}>{roiLabel(r.roi)}</td>
-                      </tr>
-                    </Fragment>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-2.5 text-xs text-[var(--color-text-muted)]">
-              With a few hundred bets, the top spot changes often. Each strategy&apos;s verdict in the builder says whether
-              it&apos;s beyond normal luck.
-            </p>
-          </>
-        )}
+        {tab === 'board' && <StrategyBoard ranked={ranked} fights={picks.length} onLoad={load} />}
 
         {tab === 'calibration' && (
           <div className="grid gap-5 md:grid-cols-2">

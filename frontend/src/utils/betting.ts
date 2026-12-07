@@ -339,7 +339,6 @@ export function affordable(bets: Bet[], stake: number, start = START): Bet[] {
   return bets
 }
 
-/** Every preset over every fight at the default stake, best return first. */
 /**
  * The presets by return, best first. Strategies with fewer than SMALL_SAMPLE
  * bets come after all the others, so a handful of lucky bets never tops the list.
@@ -349,6 +348,52 @@ export function rankPresets(picks: BettingPick[]): ({ name: string; strategy: St
   return PRESETS.map(([name, strategy]) => ({
     name, strategy, ...summarize(affordable(runStrategy(picks, strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE),
   })).sort((a, b) => small(a.bets) - small(b.bets) || b.roi - a.roi)
+}
+
+export type Ranked = ReturnType<typeof rankPresets>[number]
+
+/** Columns the Ranked strategies table sorts by. Record sorts by win rate, not by wins. */
+export type BoardSort = 'bets' | 'record' | 'profit' | 'return'
+export type SortDir = 'asc' | 'desc'
+export const BOARD_SORTS: BoardSort[] = ['bets', 'record', 'profit', 'return']
+/** What the table opens on, and what a link without a sort shows. */
+export const BOARD_DEFAULT: { by: BoardSort; dir: SortDir } = { by: 'return', dir: 'desc' }
+
+/**
+ * The sort from the URL: ?sort=record&dir=asc. A link with neither opens on
+ * the default, best return first; anything unknown falls back to it too.
+ */
+export function readBoardSort(params: URLSearchParams): { by: BoardSort; dir: SortDir } {
+  const by = BOARD_SORTS.find((k) => k === params.get('sort'))
+  if (!by) return BOARD_DEFAULT
+  return { by, dir: params.get('dir') === 'asc' ? 'asc' : 'desc' }
+}
+
+const boardValue = (r: Summary, by: BoardSort): number | null => {
+  if (by === 'bets') return r.bets
+  if (by === 'profit') return r.profit
+  // A strategy with no bets has no win rate or return, rather than 0.
+  if (!r.bets) return null
+  return by === 'record' ? r.wins / r.bets : r.roi
+}
+
+/**
+ * The ranked presets sorted by one column. Strategies with SMALL_SAMPLE+ bets
+ * come first and the rest after them, each group sorted the same way, so a few
+ * lucky bets never sort above a real sample. Ties go to the better return,
+ * then the name; a strategy with no win rate or return goes last either way.
+ */
+export function sortBoard<T extends Summary & { name: string }>(rows: T[], by: BoardSort, dir: SortDir): T[] {
+  const sign = dir === 'desc' ? -1 : 1
+  const small = (r: T) => (r.bets < SMALL_SAMPLE ? 1 : 0)
+  return [...rows].sort((a, b) => {
+    if (small(a) !== small(b)) return small(a) - small(b)
+    const x = boardValue(a, by), y = boardValue(b, by)
+    if (x == null || y == null) {
+      if (x != null || y != null) return x == null ? 1 : -1
+    } else if (x !== y) return sign * (x - y)
+    return b.roi - a.roi || a.name.localeCompare(b.name)
+  })
 }
 
 /** A small seeded generator (mulberry32), so the band is the same on every render. */
