@@ -263,6 +263,10 @@ The site uses port 3100 so it can run beside a normal dev server on 3000.
 The API still needs port 8000, so stop any other local API first; the script refuses to start if 8000 is taken.
 The live bar appears from the day before the event (UTC), and the card refreshes every 30 seconds, as on the real site.
 
+The API holds one database connection.
+The script sets `DB_MINIMAL_POOL=1`, the switch the tests use, so each engine keeps one connection with no overflow, and the Upcoming and live pages use only one engine.
+On fight night the database is also serving the shadow poller, the recorder, the Saturday prediction run and the public API.
+
 Stop it with Ctrl+C in each window.
 If port 8000 or 3100 is still in use afterwards, the script says which process holds it; stop that process with `Stop-Process -Id <id>`.
 
@@ -276,6 +280,20 @@ If port 8000 or 3100 is still in use afterwards, the script says which process h
 It reads the database as `live_preview` and Google Cloud through `gcloud`, and changes nothing.
 It shows the event's poll window, the poller's last request and its HTTP status, polls and errors in the last 15 minutes, each bout's status and whether its result is shown or held, and the recorder's trigger and last execution.
 It ends with "No problems found." and exit code 0, or a list under "Problems" and exit code 1.
+
+### Dress rehearsal on the day
+
+Run the preview and the health check a few hours before the window opens (15 minutes before the first section).
+Do it after the Saturday prediction refresh, which runs at 14:41 UTC through Cloud Scheduler (`dispatch-upcoming-sat`) and may change the card.
+If everything is right:
+
+- The preview shows the live bar with "Starts" and the first section's local time, an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
+- The health check shows the window not open yet, the poller's last request under a minute old with HTTP 200 throughout the last 15 minutes, no polls and no bouts yet, and the recorder trigger enabled for that evening.
+  The recorder's last execution is an earlier one, marked as before this event.
+  It ends with "No problems found."
+- The health check's bout count matches the card on UFC.com.
+
+If the live bar is missing, check the API window for a `/live/events/<id>` request: a 404 there means the API was not started with this script.
 
 ## Automated checks
 

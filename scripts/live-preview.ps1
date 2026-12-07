@@ -44,7 +44,10 @@ if ($Part -eq 'api') {
     $env:CHAT_DATABASE_URL = $url
     $env:LIVE_PREVIEW_DATABASE_URL = $url
     $env:LIVE_PUBLIC = 'true'              # live results on, in this local API only
-    $env:DB_MINIMAL_POOL = '1'             # two connections; the role allows three
+    # The tests' switch: one connection per engine, no overflow, instead of
+    # 10 plus 20. The Upcoming and live pages use only the read engine, so the
+    # preview holds one connection; the role itself allows three.
+    $env:DB_MINIMAL_POOL = '1'
     $env:SKIP_CACHE_WARMUP = '1'           # the warm-up reads tables this login cannot
     # Real feeds, real clock, public schema: clear anything a replay left in this shell.
     foreach ($v in 'LIVE_CLOCK_URL', 'LIVE_UFC_FEED_URL', 'LIVE_ESPN_SCOREBOARD_URL', 'LIVE_DB_SCHEMA', 'LIVE_CACHE_SECONDS') {
