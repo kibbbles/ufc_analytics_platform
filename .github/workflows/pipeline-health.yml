@@ -11,7 +11,10 @@ name: Daily Pipeline Health
 # one. Healthy again: closes it.
 on:
   schedule:
-    - cron: '0 6 * * *'  # Daily at 6 AM UTC
+    # Off the busy top of the hour. It must come after the Sunday chain: a
+    # Saturday card counts as unarchived from Monday's run, 16.7 hours after
+    # the Sunday scraper is due.
+    - cron: '23 6 * * *'  # Daily at 06:23 UTC
   workflow_dispatch:
 
 permissions:

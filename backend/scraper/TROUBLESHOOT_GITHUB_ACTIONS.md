@@ -165,8 +165,8 @@ If manual runs work but scheduled runs don't happen:
 - If disabled, click "I understand my workflows, enable them"
 
 **Check cron syntax:**
-- Daily keepalive: `'0 3 * * *'` = 3 AM UTC every day
-- Weekly scraper: `'0 18 * * 0'` = 6 PM UTC every Sunday
+- Daily keepalive: `'37 2 * * *'` = 02:37 UTC every day
+- Weekly scraper: `'43 13 * * 0'` = 13:43 UTC every Sunday
 
 ## Getting Help
 

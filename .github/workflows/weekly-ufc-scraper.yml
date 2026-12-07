@@ -1,10 +1,14 @@
 name: Weekly UFC Scraper
 
-# Scrapes new UFC events every Sunday
-# Runs at 14:00 UTC (9 AM EST)
+# Scrapes new UFC events every Sunday at 13:43 UTC (8:43 AM EST).
+#
+# GitHub delays scheduled runs at busy times, and the top of the hour is the
+# busiest: its docs say to schedule at another minute. These crons all start
+# off the hour and off :15, :30 and :45 (moved 2026-12-07, after the Sunday
+# scraper started 7.5 hours late).
 on:
   schedule:
-    - cron: '0 14 * * 0'  # Every Sunday at 14:00 UTC (9 AM EST)
+    - cron: '43 13 * * 0'  # Every Sunday at 13:43 UTC (8:43 AM EST)
   workflow_dispatch:  # Allow manual trigger
 
 jobs:

@@ -2,7 +2,8 @@ name: Upcoming Predictions
 
 # Scrapes upcoming UFC events and computes ML predictions, Friday and Saturday.
 #
-# GitHub has started these crons 3 to 6.5 hours late. Predictions and odds
+# GitHub has started these crons 2.7 to 7.2 hours late when they were on the hour;
+# they now start at :47 and :41, off the busiest minute. Predictions and odds
 # freeze when a fight's card section starts (migration 011), so a late
 # Saturday run cannot refresh a card that starts early in the day, like the
 # 15:00 UTC Riyadh card on 2026-12-05. The Friday run lands before any
@@ -10,8 +11,8 @@ name: Upcoming Predictions
 # later-starting US cards.
 on:
   schedule:
-    - cron: '0 18 * * 5'  # Every Friday at 18:00 UTC
-    - cron: '0 15 * * 6'  # Every Saturday at 15:00 UTC (10 AM EST)
+    - cron: '47 17 * * 5'  # Every Friday at 17:47 UTC
+    - cron: '41 14 * * 6'  # Every Saturday at 14:41 UTC (9:41 AM EST)
   workflow_dispatch:       # Allow manual trigger
 
 jobs:
