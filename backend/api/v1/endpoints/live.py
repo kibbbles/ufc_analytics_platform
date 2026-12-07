@@ -34,7 +34,7 @@ from sqlalchemy.orm import Session
 from api.dependencies import get_db
 from core.config import settings
 from live import sources
-from schemas.live import LiveBout, LiveEventResponse, LiveResult, LiveSection
+from schemas.live import LiveBout, LiveEventResponse, LivePreviousResult, LiveResult, LiveSection
 
 router = APIRouter()
 
@@ -101,11 +101,19 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
                     status, note = "pending", _HOLD_NOTES.get(row["hold_reason"])
                 else:
                     side = row["winner_side"]
+                    prev = row["previous_result"] if row["corrected_at"] else None
+                    previous = None
+                    if prev:
+                        ps = prev.get("winner_side")
+                        previous = LivePreviousResult(
+                            outcome=prev.get("outcome"), method=prev.get("method"),
+                            end_round=prev.get("end_round"), end_time=prev.get("end_time"),
+                            winner_name=name_a if ps == "a" else name_b if ps == "b" else None)
                     result = LiveResult(outcome=row["outcome"], winner_side=side,
                                         winner_name=name_a if side == "a" else name_b if side == "b" else None,
                                         method=row["method"], end_round=row["end_round"], end_time=row["end_time"],
                                         cross_checked=row["espn_agrees"] is True,
-                                        corrected_at=row["corrected_at"])
+                                        corrected_at=row["corrected_at"], previous=previous)
             elif row["status"] == "off_card":
                 note = "No longer on UFC.com's card: cancelled or replaced."
         if paused and status in ("upcoming", "in_progress"):

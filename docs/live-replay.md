@@ -180,11 +180,15 @@ It stops by itself once the replay has finished.
 
 The live bar appears on the card within a few seconds.
 
+- The bar reads "Starts" and the first section's start in your time zone, then "Live" once a bout is under way, then "Card finished".
+- Under it, a strip names the bout in progress and its round ("Now"), or between bouts the next to start ("Up next"). Tapping it scrolls to that bout and outlines it for a moment. It disappears once nothing is left to fight.
 - Section headers show each section's start in your local time, then "Under way" and "Finished".
 - Each bout moves from Upcoming to "In progress · R1", R2 and so on, to Final.
 - Results stay hidden until you press "Show result", "Reveal prelims" or "Reveal all results".
   Your choices are kept in this browser for this replay only.
 - A revealed result shows the winner, method and round, and whether the model's pick won.
+- A result UFC.com changed after it was shown says so under it, with what changed: "Corrected by UFC.com at 12:54 PM: was split decision, now unanimous decision".
+- Below 1280 pixels wide, the floating chat and calculator buttons step aside while the live card is on screen, so they never cover its buttons. They come back when you scroll away from the card, and stay while their own panel is open.
 - Under it, "Cross-checked with ESPN" when ESPN posted the same result, or "Not cross-checked: UFC.com only" in amber when ESPN had not posted it within the ESPN wait.
 - A result UFC.com has posted but ESPN has not yet reads "Result pending" with "Waiting for ESPN to confirm." under it for up to the ESPN wait.
   In the rebuild ESPN posts a few seconds after UFC.com, so Topuria vs. Luna waits one poll at 18:01 in every scenario.

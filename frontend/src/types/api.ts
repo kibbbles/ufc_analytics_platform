@@ -238,12 +238,12 @@ export interface AgeByWeightClassPoint {
 export interface FighterStatsByWeightClass {
   weight_class: string
   avg_slpm: number
-  avg_str_acc: number    // 0–1
+  avg_str_acc: number // 0–1
   avg_sapm: number
-  avg_str_def: number    // 0–1
+  avg_str_def: number // 0–1
   avg_td_avg: number
-  avg_td_acc: number     // 0–1
-  avg_td_def: number     // 0–1
+  avg_td_acc: number // 0–1
+  avg_td_def: number // 0–1
   avg_sub_avg: number
   fighter_count: number
 }
@@ -252,12 +252,12 @@ export interface StyleStatsByWeightClassPoint {
   year: number
   weight_class: string
   avg_slpm: number
-  avg_str_acc: number         // 0–1
+  avg_str_acc: number // 0–1
   avg_sapm: number
-  avg_str_def: number         // 0–1
+  avg_str_def: number // 0–1
   avg_td_per_fight: number
-  avg_td_acc: number          // 0–1
-  avg_td_def: number          // 0–1
+  avg_td_acc: number // 0–1
+  avg_td_def: number // 0–1
   avg_sub_per_fight: number
   avg_ctrl_seconds: number
   fight_count: number
@@ -409,7 +409,22 @@ export interface UpcomingEventWithFights extends UpcomingEventListItem {
 
 // ── Live fight night (GET /live/events/{id}) ─────────────────────────────────
 
-export type LiveBoutStatus = 'upcoming' | 'in_progress' | 'final' | 'pending' | 'cancelled' | 'off_card'
+export type LiveBoutStatus =
+  | 'upcoming'
+  | 'in_progress'
+  | 'final'
+  | 'pending'
+  | 'cancelled'
+  | 'off_card'
+
+/** What a corrected result said before UFC.com changed it. */
+export interface LivePreviousResult {
+  outcome: 'win' | 'draw' | 'no_contest' | null
+  winner_name: string | null
+  method: string | null
+  end_round: number | null
+  end_time: string | null
+}
 
 export interface LiveResult {
   outcome: 'win' | 'draw' | 'no_contest'
@@ -422,6 +437,8 @@ export interface LiveResult {
   cross_checked: boolean
   /** Set when UFC.com changed this result after it was first shown. */
   corrected_at: string | null
+  /** The result before that change; set with corrected_at. */
+  previous: LivePreviousResult | null
 }
 
 export interface LiveSection {
@@ -451,6 +468,7 @@ export interface LiveEvent {
   provisional: boolean
   last_polled_at: string | null
   sections: LiveSection[]
+  /** Card order, main event first. Bouts are fought in reverse, so the next to start is the last upcoming one. */
   bouts: LiveBout[]
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@components/common'
 import type { LiveBout, LiveEvent, LiveResult, LiveSection, UpcomingFight } from '@t/api'
 import {
@@ -10,6 +10,8 @@ import {
   setAll,
   type RevealState,
 } from '@utils/spoilers'
+import { useRegisterLiveCard } from '@hooks/useLiveCardInView'
+import { cardStatusLabel, correctionChange, nowOrNext } from '@utils/liveCard'
 import UpcomingFightCard from './UpcomingFightCard'
 
 interface Props {
@@ -111,7 +113,13 @@ function LiveStrip({
             {r.cross_checked ? 'Cross-checked with ESPN' : 'Not cross-checked: UFC.com only'}
           </span>
           {r.corrected_at && (
-            <span className={WARNING_TEXT}>Corrected by UFC.com at {localTime(r.corrected_at)}</span>
+            <span className={WARNING_TEXT}>
+              Corrected by UFC.com at {localTime(r.corrected_at)}
+              {(() => {
+                const change = r.previous ? correctionChange(r, r.previous) : null
+                return change ? `: ${change}` : ''
+              })()}
+            </span>
           )}
         </>
       )}
@@ -155,6 +163,49 @@ function SectionHeader({
   )
 }
 
+function boutElementId(eventId: string, key: string): string {
+  return `live-${eventId}-${key}`.replace(/[^A-Za-z0-9_-]/g, '_')
+}
+
+/** The bout in progress and its round, or the next to start; tap to jump to it. */
+function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => void }) {
+  const target = nowOrNext(live)
+  if (!target) return null
+  const { kind, bout } = target
+  const round = kind === 'now' && bout.live_round ? bout.live_round : null
+  const names = `${bout.fighter_a_name ?? 'TBA'} vs ${bout.fighter_b_name ?? 'TBA'}`
+  return (
+    <button
+      type="button"
+      onClick={() => onJump(bout)}
+      aria-label={`${kind === 'now' ? 'Now fighting' : 'Next up'}: ${names}${round ? `, round ${round}` : ''}. Go to this bout.`}
+      className={
+        'mb-3 flex min-h-[44px] w-full items-center gap-3 rounded-md border border-[var(--color-border)] px-3 py-2 ' +
+        'text-left transition-colors hover:border-[var(--color-primary)] active:border-[var(--color-primary)]'
+      }
+    >
+      <Badge variant={kind === 'now' ? 'primary' : 'default'}>
+        {kind === 'now' ? 'Now' : 'Up next'}
+      </Badge>
+      <span className={`flex-1 text-sm font-medium leading-snug ${PRIMARY_TEXT}`}>
+        {bout.fighter_a_name ?? 'TBA'} <span className={`font-normal ${MUTED}`}>vs</span>{' '}
+        {bout.fighter_b_name ?? 'TBA'}
+      </span>
+      {round && <span className={`font-mono text-xs tabular-nums ${SECONDARY}`}>R{round}</span>}
+      <svg
+        className={`h-4 w-4 shrink-0 ${MUTED}`}
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+        strokeWidth={2}
+        aria-hidden="true"
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+      </svg>
+    </button>
+  )
+}
+
 /**
  * The fight card during an event: section start times, each bout's status,
  * and results that stay hidden until the viewer asks for them.
@@ -165,6 +216,26 @@ export default function LiveCard({ live, fights }: Props) {
     setReveal(next)
     saveReveal(live.event_id, next)
   }
+  const root = useRef<HTMLDivElement>(null)
+  useRegisterLiveCard(root)
+
+  // The bout the Now strip last jumped to, outlined for a moment so the eye finds it.
+  const [flash, setFlash] = useState<string | null>(null)
+  useEffect(() => {
+    if (!flash) return
+    const t = setTimeout(() => setFlash(null), 1600)
+    return () => clearTimeout(t)
+  }, [flash])
+  const jumpTo = (b: LiveBout) => {
+    const id = boutElementId(live.event_id, boutKey(b))
+    const el = document.getElementById(id)
+    if (!el) return
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' })
+    el.focus({ preventScroll: true })
+    setFlash(id)
+  }
+
   const byId = new Map(fights.map(f => [f.id, f]))
   const anyFinal = live.bouts.some(b => b.status === 'final')
 
@@ -178,8 +249,16 @@ export default function LiveCard({ live, fights }: Props) {
   const renderBout = (b: LiveBout, sectionKey: string | null) => {
     const fight = b.upcoming_fight_id ? byId.get(b.upcoming_fight_id) : undefined
     const key = boutKey(b)
+    const id = boutElementId(live.event_id, key)
     return (
-      <div key={key}>
+      <div
+        key={key}
+        id={id}
+        tabIndex={-1}
+        className={`scroll-mt-20 rounded-md outline-none transition-shadow duration-300 motion-reduce:transition-none ${
+          flash === id ? 'ring-2 ring-[var(--color-primary)]/50' : ''
+        }`}
+      >
         {fight ? (
           <UpcomingFightCard fight={fight} />
         ) : (
@@ -201,15 +280,11 @@ export default function LiveCard({ live, fights }: Props) {
   }
 
   return (
-    <div>
+    <div ref={root}>
       <div className="mb-3 rounded-md bg-[var(--color-border)]/20 px-3 py-2 text-center">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
           <span className={`text-xs font-semibold ${PRIMARY_TEXT}`}>
-            {live.state === 'complete'
-              ? 'Card finished'
-              : live.state === 'live'
-                ? 'Live'
-                : 'Fight day'}
+            {cardStatusLabel(live)}
             {' · '}
             {reveal.all ? 'results shown' : 'results hidden'}
           </span>
@@ -227,6 +302,8 @@ export default function LiveCard({ live, fights }: Props) {
           Live results are provisional until the official stats are posted after the event.
         </p>
       </div>
+
+      <NowStrip live={live} onJump={jumpTo} />
 
       {live.updates_paused && (
         <div

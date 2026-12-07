@@ -10,6 +10,15 @@ from pydantic import BaseModel
 BoutStatus = Literal["upcoming", "in_progress", "final", "pending", "cancelled", "off_card"]
 
 
+class LivePreviousResult(BaseModel):
+    """What a corrected result said before UFC.com changed it."""
+    outcome: Optional[Literal["win", "draw", "no_contest"]] = None
+    winner_name: Optional[str] = None
+    method: Optional[str] = None
+    end_round: Optional[int] = None
+    end_time: Optional[str] = None
+
+
 class LiveResult(BaseModel):
     outcome: Literal["win", "draw", "no_contest"]
     winner_side: Optional[Literal["a", "b"]] = None
@@ -19,6 +28,7 @@ class LiveResult(BaseModel):
     end_time: Optional[str] = None
     cross_checked: bool = False   # ESPN posted the same result; False: UFC.com only
     corrected_at: Optional[datetime] = None   # set when UFC.com changed this result after it was shown
+    previous: Optional[LivePreviousResult] = None   # the result before that change; set with corrected_at
 
 
 class LiveSection(BaseModel):
@@ -48,4 +58,6 @@ class LiveEventResponse(BaseModel):
     provisional: bool = True                  # live results until the post-event scrape confirms them
     last_polled_at: Optional[datetime] = None
     sections: list[LiveSection]
+    # Card order, main event first. Bouts are fought in the reverse order, so the
+    # next bout to start is the last one still upcoming.
     bouts: list[LiveBout]

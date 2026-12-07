@@ -249,3 +249,45 @@ def test_a_replay_clock_with_a_wall_start_resumes_after_a_restart():
     began = datetime.now(timezone.utc) - timedelta(minutes=10)
     clock = ReplayClock(start, end, 82.33, wall_start=began)   # about 6x
     assert abs((clock.now() - start).total_seconds() / 60 - 60) < 1
+
+
+def test_a_corrected_result_carries_what_it_said_before():
+    from api.v1.endpoints import live
+
+    fights = [{"id": "F1", "fighter_a_name": "Abdul Hussein", "fighter_b_name": "Hecher Sosa", "position": 0,
+               "section_start_at": T0, "has_prediction": True},
+              {"id": "F2", "fighter_a_name": "Uran Satybaldiev", "fighter_b_name": "Ivan Gnizditskiy", "position": 1,
+               "section_start_at": T0, "has_prediction": True}]
+
+    def bout(fid, corrected, previous):
+        return {"upcoming_fight_id": fid, "ufc_fight_id": 1, "segment": "Main", "segment_start_at": T0,
+                "status": "final", "live_round": None, "hold_reason": None, "winner_side": "a", "outcome": "win",
+                "method": "Decision - Unanimous", "end_round": 3, "end_time": "5:00", "espn_agrees": True,
+                "corrected_at": corrected, "previous_result": previous, "bout_order": 1}
+
+    rows = [bout("F1", T0 + timedelta(minutes=8),
+                 {"outcome": "win", "winner_side": "b", "method": "Decision - Split", "end_round": 3, "end_time": "5:00"}),
+            bout("F2", None, None)]
+    event = {"status": "live", "last_ufc_ok_at": T0, "last_polled_at": T0}
+
+    class Result:
+        def __init__(self, data): self.data = data
+        def mappings(self): return self
+        def first(self): return self.data[0] if self.data else None
+        def all(self): return self.data
+        def __iter__(self): return iter(self.data)
+
+    class Db:
+        def execute(self, sql, params):
+            q = sql.text
+            if "FROM upcoming_events" in q: return Result([{"id": "E1", "event_name": "Test card"}])
+            if "FROM upcoming_fights" in q: return Result(fights)
+            if "FROM live_bouts" in q: return Result(rows)
+            if "FROM live_events" in q: return Result([event])
+            raise AssertionError(q)
+
+    resp = live.build(Db(), "E1", T0 + timedelta(minutes=9))
+    corrected, plain = (b.result for b in resp.bouts)
+    assert corrected.previous.winner_name == "Hecher Sosa"
+    assert (corrected.previous.method, corrected.previous.end_round) == ("Decision - Split", 3)
+    assert plain.previous is None and plain.corrected_at is None
