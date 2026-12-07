@@ -186,7 +186,7 @@ The live bar appears on the card within a few seconds.
   Your choices are kept in this browser for this replay only.
 - A revealed result shows the winner, method and round, and whether the model's pick won.
 - Under it, "Cross-checked with ESPN" when ESPN posted the same result, or "Not cross-checked: UFC.com only" in amber when ESPN had not posted it within the ESPN wait.
-- A result UFC.com has posted but ESPN has not yet reads "Result pending: waiting for ESPN to confirm." for up to the ESPN wait.
+- A result UFC.com has posted but ESPN has not yet reads "Result pending" with "Waiting for ESPN to confirm." under it for up to the ESPN wait.
   In the rebuild ESPN posts a few seconds after UFC.com, so Topuria vs. Luna waits one poll at 18:01 in every scenario.
 
 ## Scenarios
@@ -204,7 +204,7 @@ The page shows times in your local time zone; `--start-at` and the table use UTC
 | `sources_disagree` | `--scenario sources_disagree --minutes 30 --start-at 18:30` | 18:38 to 18:45 | Cannonier vs. Aliskerov reads "Result pending"; once the sources have disagreed for 5 minutes (from about 18:44) the poller logs an error each poll; Aliskerov's win shows after ESPN corrects |
 | `feed_outage` | `--scenario feed_outage --minutes 30 --start-at 18:55` | 19:02 to 19:13 | Each poll logs the failure; after 3 event minutes without UFC.com the card shows "Live updates paused" and unfinished bouts read "Result pending"; Horiguchi's result appears once the feed is back |
 | `draw` | `--scenario draw --minutes 10 --start-at 19:20` | 19:40 | Hooker vs. Ortega reveals as a draw, never a winner |
-| `espn_malformed` | `--scenario espn_malformed --minutes 30 --start-at 17:52` | 17:55 to 18:08 | ESPN answers in a shape the poller cannot read; each poll from 17:55 to 18:07 logs "ESPN reply unreadable" as an error, and statuses keep updating; Topuria vs. Luna reads "Result pending: waiting for ESPN" from 18:01, reveals as "Not cross-checked" from 18:04, and "Cross-checked with ESPN" from 18:08 |
+| `espn_malformed` | `--scenario espn_malformed --minutes 30 --start-at 17:52` | 17:55 to 18:08 | ESPN answers in a shape the poller cannot read; each poll from 17:55 to 18:07 logs "ESPN reply unreadable" as an error, and statuses keep updating; Topuria vs. Luna reads "Result pending" and "Waiting for ESPN to confirm." from 18:01, reveals as "Not cross-checked" from 18:04, and "Cross-checked with ESPN" from 18:08 |
 
 `python -m live.replay.server --list` describes every scenario.
 
@@ -217,6 +217,25 @@ The API (terminal 2) and the frontend (terminal 3) keep running between scenario
    This clears the previous replay's results, and gives the card a new id so your earlier reveals do not carry over.
 3. Reload the page and expand the card.
 4. Start the replay server with the scenario's command (step 7), then the poller (step 8).
+
+## Replaying the Dec 5 recording
+
+The Dec 5 2026 card (UFC Fight Night: Adesanya vs. Kopylov) can be replayed as recorded instead of the Nov 21 rebuild.
+Its feeds are the real UFC.com and ESPN replies from that night, moved to today's date so the site lists the card and the poller polls it.
+The card carries the pre-fight predictions and odds the site showed that week, so a revealed result says whether the model's pick won.
+
+Dec 5 had no corrected result.
+`--inject-correction` adds one: Hussein vs. Sosa's unanimous decision, posted at 17:46 UTC, reads as a split decision until 17:54, then as recorded.
+ESPN cross-checks only the winner, so nothing is held and the page shows "Corrected by UFC.com at ..." under the result.
+
+Do steps 1 to 6 above, with these changes:
+
+- Step 3: `python -m live.replay.seed --recording dec05`
+- Step 4: also set `LIVE_PUBLIC=true`, since live results are off by default and the API answers 404 without it.
+- Step 7: `python -m live.replay.server --recording dec05 --today --inject-correction --minutes 40`
+
+The night runs from 14:30 to 22:44 UTC, so `--minutes 40` replays it at about 12x: one event minute every 5 seconds, and a result about every 3 minutes.
+The first bout starts about 2 minutes in, and the corrected result arrives about 16 minutes in.
 
 ## Automated checks
 

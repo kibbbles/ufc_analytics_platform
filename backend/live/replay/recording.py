@@ -28,7 +28,7 @@ import gzip
 import json
 import lzma
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from live.replay.rebuild import FIXTURES
 
@@ -73,6 +73,22 @@ class Recording:
                 break
             latest = r
         return latest
+
+
+def shifted(rec: Recording, to: date) -> Recording:
+    """The recording moved to another day: reply times, the card, and the event's
+    date inside every body. For local previews, where the site only lists cards
+    dated from yesterday on and the poller only polls cards near its clock's
+    date. Other dates in the bodies (ESPN's season calendar) are left alone."""
+    old = rec.event_date
+    days = timedelta(days=(to - old).days)
+    a, b = old.isoformat(), to.isoformat()
+
+    def move(r: Reply) -> Reply:
+        return Reply(r.at + days, r.http_status, r.error, r.body.replace(a, b) if r.body else r.body)
+
+    card = json.loads(json.dumps(rec.card).replace(a, b))
+    return Recording(rec.name, card, [move(r) for r in rec.ufc], [move(r) for r in rec.espn])
 
 
 def _ts(value: str) -> datetime:

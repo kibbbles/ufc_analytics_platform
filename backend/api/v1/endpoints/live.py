@@ -42,8 +42,8 @@ PAUSED_AFTER = timedelta(minutes=3)   # no good UFC.com poll for this long: upda
 _cache: dict[str, tuple[float, LiveEventResponse]] = {}
 
 _HOLD_NOTES = {
-    "sources_disagree": "Result pending: UFC.com and ESPN disagree.",
-    "awaiting_espn": "Result pending: waiting for ESPN to confirm.",
+    "sources_disagree": "UFC.com and ESPN disagree on the winner.",
+    "awaiting_espn": "Waiting for ESPN to confirm.",
 }
 
 
@@ -98,7 +98,7 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
             live_round = row["live_round"]
             if row["status"] == "final":
                 if row["hold_reason"]:
-                    status, note = "pending", _HOLD_NOTES.get(row["hold_reason"], "Result pending.")
+                    status, note = "pending", _HOLD_NOTES.get(row["hold_reason"])
                 else:
                     side = row["winner_side"]
                     result = LiveResult(outcome=row["outcome"], winner_side=side,

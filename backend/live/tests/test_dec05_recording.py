@@ -179,3 +179,35 @@ def test_the_hold_report_rebuilds_each_bouts_hold_from_its_change_history(by_res
     assert not any(h.espn_disagreed for h in others)
     # A held bout shows later than it would have without the hold; an unheld one at once.
     assert all((h.shown_at > h.had_at) == bool(h.held_at) for h in holds.values())
+
+
+def test_shifted_recording_moves_times_and_event_date():
+    from datetime import date
+    from live.replay.recording import load, shifted
+    rec = load("dec05")
+    moved = shifted(rec, date(2027, 1, 9))
+    assert moved.event_date == date(2027, 1, 9)
+    assert moved.ufc[0].at - rec.ufc[0].at == moved.ufc[-1].at - rec.ufc[-1].at
+    assert (moved.ufc[0].at.date() - rec.ufc[0].at.date()).days == 35
+    body = next(r.body for r in moved.ufc if r.body)
+    assert "2026-12-05" not in body and "2027-01-09" in body
+    assert all(f["section_start_at"].startswith("2027-01-09") for f in moved.card["fights"] if f["section_start_at"])
+
+
+def test_injected_correction_changes_the_method_only_inside_its_window():
+    import json
+    from datetime import datetime, timezone
+    from live.replay.recording import load
+    from live.replay.server import CORRECTIONS, RecordedFeeds
+    rec = load("dec05")
+    feeds = RecordedFeeds(rec, CORRECTIONS["dec05"])
+
+    def method(hh, mm):
+        _, body = feeds.serve("ufc", datetime(2026, 12, 5, hh, mm, 30, tzinfo=timezone.utc))
+        doc = body if isinstance(body, dict) else json.loads(body)
+        f = next(f for f in doc["LiveEventDetail"]["FightCard"] if int(f["FightId"]) == 13256)
+        return (f.get("Result") or {}).get("Method")
+
+    assert method(17, 46) == "Decision - Split"
+    assert method(17, 53) == "Decision - Split"
+    assert method(17, 54) == "Decision - Unanimous"

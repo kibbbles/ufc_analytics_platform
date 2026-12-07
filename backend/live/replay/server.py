@@ -36,7 +36,9 @@ import json
 import os
 import re
 import time
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from datetime import time as time_of_day
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from live.replay import recording as recorded
@@ -67,11 +69,29 @@ class ReplayClock:
         return self.now() >= self.end
 
 
+@dataclass(frozen=True)
+class Correction:
+    """UFC.com first posts a bout's method wrongly, then fixes it: from `start`
+    to `end` (event time, UTC, on the recording's date) the bout's method reads
+    `method`, then the recorded one again. ESPN cross-checks only the winner, so
+    nothing is held and the page shows a corrected result."""
+    fight_id: int
+    start: time_of_day
+    end: time_of_day
+    method: str
+
+
+# Dec 5 had no correction. Hussein vs. Sosa's unanimous decision, posted at
+# 17:46, reads as a split decision for its first 8 minutes.
+CORRECTIONS = {"dec05": Correction(13256, time_of_day(17, 46), time_of_day(17, 54), "Decision - Split")}
+
+
 class RecordedFeeds:
     """serve() for a recording: the reply stored at or before now, as (status, body text)."""
 
-    def __init__(self, rec: recorded.Recording):
+    def __init__(self, rec: recorded.Recording, correction: Correction | None = None):
         self.rec = rec
+        self.correction = correction
 
     def serve(self, source: str, now: datetime) -> tuple[int, object]:
         r = self.rec.at(source, now)
@@ -79,6 +99,13 @@ class RecordedFeeds:
             return 503, {"error": "replay clock is before the first recorded reply"}
         if r.http_status != 200:
             return r.http_status or 504, {"error": r.error or "recorded failure"}
+        c = self.correction
+        if source == "ufc" and c and c.start <= now.time() < c.end:
+            doc = json.loads(r.body)
+            for f in doc["LiveEventDetail"]["FightCard"]:
+                if int(f["FightId"]) == c.fight_id and (f.get("Result") or {}).get("Method"):
+                    f["Result"]["Method"] = c.method
+            return 200, doc
         return 200, RawBody(r.body)
 
 
@@ -131,6 +158,10 @@ def main():
     ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--recording", help="serve a recorded night (e.g. dec05) instead of the Nov 21 rebuild")
+    ap.add_argument("--today", action="store_true",
+                    help="with --recording: move the night to today's date (UTC), as seed.py --recording does")
+    ap.add_argument("--inject-correction", action="store_true",
+                    help="with --recording: post one result wrongly at first, then correct it (see CORRECTIONS)")
     ap.add_argument("--wall-start", metavar="ISO",
                     help="wall-clock time the replay started (UTC ISO); default now. Survives restarts")
     ap.add_argument("--list", action="store_true", help="list scenarios and exit")
@@ -144,12 +175,17 @@ def main():
     wall_start = datetime.fromisoformat(args.wall_start) if args.wall_start else None
     if args.recording:
         rec = recorded.load(args.recording)
+        if args.today:
+            rec = recorded.shifted(rec, datetime.now(timezone.utc).date())
+        correction = CORRECTIONS.get(args.recording) if args.inject_correction else None
+        if args.inject_correction and not correction:
+            ap.error(f"no correction defined for recording {args.recording}")
         # Run 30 minutes past the last reply (which keeps being served), so the
         # poller can see the card settle through its 20-minute grace period.
         start = rec.ufc[0].at.replace(second=0, microsecond=0)
         end = rec.ufc[-1].at + timedelta(minutes=30)
         clock = ReplayClock(start, end, args.minutes, wall_start=wall_start)
-        server = ThreadingHTTPServer((args.host, args.port), make_handler(RecordedFeeds(rec), clock, None, rec.fmid))
+        server = ThreadingHTTPServer((args.host, args.port), make_handler(RecordedFeeds(rec, correction), clock, None, rec.fmid))
         print(f"Replaying recording {args.recording} (UFC event {rec.fmid}) on {args.host}:{args.port}: "
               f"{iso(start)} to {iso(end)} at {clock.speed:.1f}x, about {args.minutes:g} minutes", flush=True)
         try:

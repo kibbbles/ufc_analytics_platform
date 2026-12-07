@@ -11,6 +11,8 @@ not on this machine.
 
 Run from backend/ after `docker compose -f live/replay/docker-compose.yml up -d`:
     python -m live.replay.seed
+    python -m live.replay.seed --recording dec05   # a recorded night as today's card,
+                                                   # for server.py --recording dec05 --today
 """
 
 from __future__ import annotations
@@ -162,10 +164,65 @@ def seed(url: str = DEFAULT_URL) -> None:
           f"{len(fights)} bouts, {sum(1 for f in fights if f.get('win_prob_a') is not None)} with predictions")
 
 
+def seed_recording(name: str, url: str = DEFAULT_URL) -> None:
+    """A recorded night (live/replay/recording.py) as today's card, with the
+    pre-fight predictions and odds the site showed for it when the fixture has
+    them ({name}_predictions.json)."""
+    from live.replay.recording import load, shifted
+
+    _check_local(url)
+    today = datetime.now(timezone.utc).date()
+    card = shifted(load(name), today).card
+    pred_file = FIXTURES / f"{name}_predictions.json"
+    preds = {(p["fighter_a_name"], p["fighter_b_name"]): p
+             for p in (json.loads(pred_file.read_text(encoding="utf-8"))["predictions"] if pred_file.exists() else [])}
+    event_id = new_event_id()
+
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public;"))
+        conn.execute(text(UPCOMING_DDL))
+        for migration in MIGRATIONS:
+            conn.connection.cursor().execute(migration.read_text(encoding="utf-8"))
+        conn.execute(text("""
+            INSERT INTO upcoming_events (id, event_name, date_proper, ufcstats_url, is_numbered, scraped_at,
+                                         ufc_event_fmid)
+            VALUES (:id, :n, :d, :u, FALSE, now(), :f)
+        """), {"id": event_id, "n": card["event"]["event_name"], "d": today, "u": f"replay://{name}",
+               "f": card["event"]["ufc_event_fmid"]})
+        for i, f in enumerate(card["fights"], start=1):
+            fid, p = f"RP{i:04d}", preds.get((f["fighter_a_name"], f["fighter_b_name"])) or {}
+            conn.execute(text("""
+                INSERT INTO upcoming_fights (id, event_id, fighter_a_name, fighter_b_name, fighter_a_url,
+                    fighter_b_url, weight_class, is_title_fight, is_interim_title, scraped_at, position, archived,
+                    odds_a, odds_b, implied_prob_a, implied_prob_b, section_start_at)
+                VALUES (:id, :e, :a, :b, :au, :bu, :wc, :t, FALSE, now(), :pos, FALSE, :oa, :ob, :ia, :ib, :start)
+            """), {"id": fid, "e": event_id, "a": f["fighter_a_name"], "b": f["fighter_b_name"],
+                   "au": f"replay://{fid}/a", "bu": f"replay://{fid}/b", "wc": f["weight_class"],
+                   "t": f["is_title_fight"], "pos": f["position"], "oa": p.get("odds_a"), "ob": p.get("odds_b"),
+                   "ia": p.get("implied_prob_a"), "ib": p.get("implied_prob_b"),
+                   "start": datetime.fromisoformat(f["section_start_at"]) if f["section_start_at"] else None})
+            if p.get("win_prob_a") is not None:
+                conn.execute(text("""
+                    INSERT INTO upcoming_predictions (id, fight_id, model_version, win_prob_a, win_prob_b,
+                        method_ko_tko, method_sub, method_dec, predicted_at, pipeline_version)
+                    VALUES (:id, :f, :v, :a, :b, :ko, :sub, :dec, now(), 'replay')
+                """), {"id": f"RQ{i:04d}", "f": fid, "v": p["model_version"], "a": p["win_prob_a"],
+                       "b": p["win_prob_b"], "ko": p["pred_method_ko_tko"], "sub": p["pred_method_sub"],
+                       "dec": p["pred_method_dec"]})
+    print(f"Seeded {card['event']['event_name']} ({name}) as today's card ({today}, event id {event_id}): "
+          f"{len(card['fights'])} bouts, {sum(1 for f in card['fights'] if (f['fighter_a_name'], f['fighter_b_name']) in preds)} with predictions")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--database-url", default=DEFAULT_URL)
-    seed(ap.parse_args().database_url)
+    ap.add_argument("--recording", help="seed a recorded night (e.g. dec05) as today's card instead of Nov 21")
+    args = ap.parse_args()
+    if args.recording:
+        seed_recording(args.recording, args.database_url)
+    else:
+        seed(args.database_url)
 
 
 if __name__ == "__main__":
