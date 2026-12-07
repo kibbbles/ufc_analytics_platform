@@ -78,7 +78,7 @@ This directory contains the UFC scraper with automated GitHub Actions workflows.
   - Purpose: Prevent Supabase auto-pause
 
 - **`weekly-ufc-scraper.yml`** - Weekly scraper workflow
-  - Schedule: Sundays at 13:43 UTC (8:43 AM ET)
+  - Schedule: Sundays at 13:43 UTC (8:43 AM ET), started by Cloud Scheduler job `dispatch-scraper-sun`
   - Runs: `live_scraper.py`
   - Purpose: Get new UFC events
 
@@ -94,7 +94,7 @@ This directory contains the UFC scraper with automated GitHub Actions workflows.
 5. Keeps Supabase project active
 
 ### Weekly (Sundays 13:43 UTC):
-1. GitHub Actions triggers `weekly-ufc-scraper.yml`
+1. Cloud Scheduler starts `weekly-ufc-scraper.yml` through the workflow dispatch API
 2. Runs `live_scraper.py` on GitHub's servers
 3. Scrapes UFCStats.com for new events
 4. Compares with existing database

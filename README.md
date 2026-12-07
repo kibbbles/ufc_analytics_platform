@@ -74,9 +74,9 @@ Daily    06:23 UTC  →  pipeline-health          open a GitHub issue if a pipel
                                                  or a finished card's predictions were not archived
 
 Friday   17:47 UTC  →  upcoming-predictions     scrape announced fights + compute predictions
-Saturday 14:41 UTC  →  upcoming-predictions     same job again; fights whose section has started stay frozen
+Saturday 14:41 UTC  →  upcoming-predictions     same job again, started by Cloud Scheduler; fights whose section has started stay frozen
 
-Sunday   13:43 UTC  →  weekly-ufc-scraper       scrape completed events from UFCStats
+Sunday   13:43 UTC  →  weekly-ufc-scraper       scrape completed events from UFCStats (started by Cloud Scheduler)
                     →  post-scrape-clean         ETL (FK resolution, type parsing, derived cols)
                                                  + archive pre-fight predictions before features change
                                                    (runs even if validation fails)

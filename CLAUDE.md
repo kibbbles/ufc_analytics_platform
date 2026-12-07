@@ -359,6 +359,11 @@ Sunday   13:43 UTC  → weekly-ufc-scraper    (scrape new completed events)
                     → retrain               (retrain + commit model artefacts)
                     → deploy-backend        (build + deploy updated image to Cloud Run)
 
+Saturday and Sunday are started by Cloud Scheduler (dispatch-upcoming-sat, dispatch-scraper-sun;
+project kabes-maybes, us-central1) through GitHub's workflow dispatch API, not by GitHub cron,
+which ran them hours late. The jobs hold a fine-grained token (this repo, Actions read/write)
+that expires yearly. pipeline-health flags a week with no dispatched run of either workflow.
+
 Every push/PR  → pipeline-check        (scripts/check-pipeline.sh against live data)
 ```
 

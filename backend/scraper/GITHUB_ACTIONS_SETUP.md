@@ -115,7 +115,7 @@ git push origin main
 - **Cost**: Free (uses ~15 minutes/month)
 
 ### Weekly Scraper
-- **When**: Every Sunday at 13:43 UTC
+- **When**: Every Sunday at 13:43 UTC, started by Cloud Scheduler job `dispatch-scraper-sun`
 - **What**: Scrapes new UFC events from UFCStats.com
 - **Duration**: ~1-2 minutes
 - **Cost**: Free (uses ~8 minutes/month)
@@ -171,11 +171,10 @@ on:
     - cron: '23 15 * * *'  # e.g. 15:23 UTC (10:23 AM ET)
 ```
 
-For weekly scraper (`.github/workflows/weekly-ufc-scraper.yml`):
-```yaml
-on:
-  schedule:
-    - cron: '43 13 * * 0'  # Sunday 13:43 UTC (8:43 AM ET)
+The weekly scraper and the Saturday upcoming-predictions run have no GitHub cron.
+Cloud Scheduler starts them (jobs `dispatch-scraper-sun` and `dispatch-upcoming-sat` in project `kabes-maybes`), so change their times there, for example:
+```bash
+gcloud scheduler jobs update http dispatch-scraper-sun --location us-central1 --schedule "43 13 * * 0"
 ```
 
 **Cron syntax**: `'minute hour day month weekday'`
