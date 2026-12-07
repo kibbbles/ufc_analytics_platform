@@ -341,33 +341,43 @@ python post_scrape_clean.py        # Run full ETL pipeline + validation
 ### Automation
 ```
 Daily    02:37 UTC  → daily-keepalive       (keep Supabase alive)
-Daily    06:23 UTC  → pipeline-health       (opens/closes a pipeline-failure issue; round-label
+Daily    06:23 UTC  → pipeline-health       (opens/closes a pipeline-failure issue: archiving, the
+                                             last run of every pipeline workflow, and a week with
+                                             no dispatched Saturday or Sunday run; round-label
                                              mismatches, fights with no stats and dob_date values
                                              that differ from the DOB text get their own
                                              round-labels issue and never block the pipeline - see
                                              backend/scraper/stats_exceptions.csv)
 
-Friday   17:47 UTC  → upcoming-predictions  (same job; lands before early Saturday cards)
-Saturday 14:41 UTC  → upcoming-predictions  (scrape same-day card + section start times
-                                             from UFC.com + pre-compute; fights whose
-                                             section has started are frozen, migration 011)
+Friday   17:47 UTC  → upcoming-predictions  (GitHub cron; same job as Saturday, lands before
+                                             early Saturday cards)
+Saturday 14:41 UTC  → upcoming-predictions  (Cloud Scheduler; scrape same-day card + section
+                                             start times from UFC.com + pre-compute, then
+                                             fetch Vegas odds; fights whose section has
+                                             started are frozen, migration 011)
 
-Sunday   13:43 UTC  → weekly-ufc-scraper    (scrape new completed events)
+Sunday   13:43 UTC  → weekly-ufc-scraper    (Cloud Scheduler; scrape new completed events)
                     → post-scrape-clean     (ETL cleanup + archive pre-fight predictions;
                                              archive runs even when validation fails)
                     → feature-engineering   (rebuild training_data.parquet)
-                    → retrain               (retrain + commit model artefacts)
+                    → retrain               (retrain + commit model artefacts [skip ci], start
+                                             deploy-backend, then refresh section start times
+                                             and recompute upcoming predictions with the new
+                                             models)
                     → deploy-backend        (build + deploy updated image to Cloud Run)
+Each step after the scraper starts only when the one before it succeeded.
 
 Saturday and Sunday are started by Cloud Scheduler (dispatch-upcoming-sat, dispatch-scraper-sun;
 project kabes-maybes, us-central1) through GitHub's workflow dispatch API, not by GitHub cron,
 which ran them hours late. The jobs hold a fine-grained token (this repo, Actions read/write)
 that expires yearly. pipeline-health flags a week with no dispatched run of either workflow.
 
-Every push/PR  → pipeline-check        (scripts/check-pipeline.sh against live data)
+Push to main touching backend/ or the Docker files → deploy-backend
+Push to main or a PR touching backend/, scripts/, .github/ → pipeline-check
+                                            (scripts/check-pipeline.sh against live data)
 ```
 
-**Before pushing pipeline changes:** `bash scripts/check-pipeline.sh` runs the ETL validation gate, the archive dry run, the health check and both test suites against the live DB (read-only, ~10s).
+**Before pushing pipeline changes:** `bash scripts/check-pipeline.sh` runs the ETL validation gate, the archive dry run, the health check and the scraper, scripts and backend test suites against the live DB (read-only, about 2 minutes).
 The pre-push hook in `.githooks/` runs it automatically when backend, scripts or workflows change; enable once per clone with `git config core.hooksPath .githooks`.
 
 ## Hosting & Deployment
