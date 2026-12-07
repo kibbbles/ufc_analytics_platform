@@ -69,13 +69,14 @@ All endpoints versioned under `/api/v1`. Swagger docs at `/docs`.
 9 GitHub Actions workflows keep everything current:
 
 ```
-Daily    03:00 UTC  →  daily-keepalive          ping Supabase to prevent free tier pause
-Daily    06:00 UTC  →  pipeline-health          open a GitHub issue if a pipeline run failed
+Daily    02:37 UTC  →  daily-keepalive          ping Supabase to prevent free tier pause
+Daily    06:23 UTC  →  pipeline-health          open a GitHub issue if a pipeline run failed
                                                  or a finished card's predictions were not archived
 
-Saturday 15:00 UTC  →  upcoming-predictions     scrape announced fights + compute predictions
+Friday   17:47 UTC  →  upcoming-predictions     scrape announced fights + compute predictions
+Saturday 14:41 UTC  →  upcoming-predictions     same job again; fights whose section has started stay frozen
 
-Sunday   14:00 UTC  →  weekly-ufc-scraper       scrape completed events from UFCStats
+Sunday   13:43 UTC  →  weekly-ufc-scraper       scrape completed events from UFCStats
                     →  post-scrape-clean         ETL (FK resolution, type parsing, derived cols)
                                                  + archive pre-fight predictions before features change
                                                    (runs even if validation fails)

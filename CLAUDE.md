@@ -340,19 +340,19 @@ python post_scrape_clean.py        # Run full ETL pipeline + validation
 
 ### Automation
 ```
-Daily    03:00 UTC  → daily-keepalive       (keep Supabase alive)
-Daily    06:00 UTC  → pipeline-health       (opens/closes a pipeline-failure issue; round-label
+Daily    02:37 UTC  → daily-keepalive       (keep Supabase alive)
+Daily    06:23 UTC  → pipeline-health       (opens/closes a pipeline-failure issue; round-label
                                              mismatches, fights with no stats and dob_date values
                                              that differ from the DOB text get their own
                                              round-labels issue and never block the pipeline - see
                                              backend/scraper/stats_exceptions.csv)
 
-Friday   18:00 UTC  → upcoming-predictions  (same job; lands before early Saturday cards)
-Saturday 15:00 UTC  → upcoming-predictions  (scrape same-day card + section start times
+Friday   17:47 UTC  → upcoming-predictions  (same job; lands before early Saturday cards)
+Saturday 14:41 UTC  → upcoming-predictions  (scrape same-day card + section start times
                                              from UFC.com + pre-compute; fights whose
                                              section has started are frozen, migration 011)
 
-Sunday   14:00 UTC  → weekly-ufc-scraper    (scrape new completed events)
+Sunday   13:43 UTC  → weekly-ufc-scraper    (scrape new completed events)
                     → post-scrape-clean     (ETL cleanup + archive pre-fight predictions;
                                              archive runs even when validation fails)
                     → feature-engineering   (rebuild training_data.parquet)

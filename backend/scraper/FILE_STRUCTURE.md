@@ -73,12 +73,12 @@ This directory contains the UFC scraper with automated GitHub Actions workflows.
 ## GitHub Actions Workflows (in `.github/workflows/`)
 
 - **`daily-keepalive.yml`** - Daily keepalive workflow
-  - Schedule: Every day at 3 AM UTC (10 PM ET)
+  - Schedule: Every day at 02:37 UTC (9:37 PM ET)
   - Runs: `keepalive_ping.py`
   - Purpose: Prevent Supabase auto-pause
 
 - **`weekly-ufc-scraper.yml`** - Weekly scraper workflow
-  - Schedule: Sundays at 6 PM UTC (1 PM ET)
+  - Schedule: Sundays at 13:43 UTC (8:43 AM ET)
   - Runs: `live_scraper.py`
   - Purpose: Get new UFC events
 
@@ -86,14 +86,14 @@ This directory contains the UFC scraper with automated GitHub Actions workflows.
 
 ## How It Works
 
-### Daily (3 AM UTC):
+### Daily (02:37 UTC):
 1. GitHub Actions triggers `daily-keepalive.yml`
 2. Runs `keepalive_ping.py` on GitHub's servers
 3. Queries database (SELECT COUNT(*))
 4. Logs result to `keepalive.log`
 5. Keeps Supabase project active
 
-### Weekly (Sundays 6 PM UTC):
+### Weekly (Sundays 13:43 UTC):
 1. GitHub Actions triggers `weekly-ufc-scraper.yml`
 2. Runs `live_scraper.py` on GitHub's servers
 3. Scrapes UFCStats.com for new events
