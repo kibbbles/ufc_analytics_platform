@@ -21,8 +21,13 @@ export default defineConfig({
   server: {
     port: 3000,
     proxy: {
+      // A local replay has no settled picks, so Betting Analytics can rank strategies
+      // from another API (VITE_ANALYTICS_PROXY, e.g. production; read-only GETs).
+      ...(process.env.VITE_ANALYTICS_PROXY && {
+        '/api/v1/analytics': { target: process.env.VITE_ANALYTICS_PROXY, changeOrigin: true },
+      }),
       '/api': {
-        target: 'http://localhost:8000',
+        target: process.env.VITE_API_PROXY || 'http://localhost:8000',
         changeOrigin: true,
       },
       '/health': {

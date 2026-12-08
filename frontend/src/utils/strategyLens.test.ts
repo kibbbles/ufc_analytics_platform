@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick, UpcomingFight } from '@t/api'
 import { PRESETS, SMALL_SAMPLE, placeBet, presetById, rankPresets, type Ranked } from './betting'
-import { UPCOMING_PRESETS, asPick, boutChips, boutSide, boutSides, hasLine, runsOnUpcoming } from './strategyLens'
+import {
+  UPCOMING_PRESETS, asPick, betOutcome, boutBet, boutChips, boutSide, boutSides, hasLine, runsOnUpcoming, strategyRecord,
+} from './strategyLens'
 
 function fight(over: Partial<UpcomingFight> = {}, prob: number | null = 0.62): UpcomingFight {
   return {
@@ -138,5 +140,34 @@ describe('boutChips', () => {
     const vegas = ranked.find((r) => r.id === 'vegas-pick')!
     expect(vegas.bets).toBeGreaterThanOrEqual(SMALL_SAMPLE)
     expect([...c.list.a, ...c.list.b].find((x) => x.id === 'vegas-pick')!.rank).toBe(vegas.rank)
+  })
+})
+
+describe('strategyRecord', () => {
+  it('states the record the table and builder use, with when the bankroll ran out', () => {
+    // 40 losing Vegas-pick bets at -200 drain $1,000 by $50 each: broke after 20.
+    const picks = Array.from({ length: 40 }, (_, i): BettingPick => ({
+      ...asPick(fight({ id: `F${i}` }))!, event_date: `2026-0${1 + Math.floor(i / 20)}-${String((i % 20) + 1).padStart(2, '0')}`, a_won: false,
+    }))
+    const ranked = rankPresets(picks)
+    const r = strategyRecord(picks, ranked, presetById('vegas-pick')!)!
+    expect(r.bets).toBe(20)
+    expect(r.wonPct).toBe(0)
+    expect(r.oddsPct).toBeCloseTo(0.592)
+    expect(r.small).toBe(true)
+    expect(r.brokeOn).toBe('2026-01-20')
+    expect(r.rank).toBe(ranked.find((x) => x.id === 'vegas-pick')!.rank)
+  })
+})
+
+describe('boutBet and betOutcome', () => {
+  it('pays the backed fighter at their odds, and returns the stake on a draw or no contest', () => {
+    const bet = boutBet(fight({ odds_a: 165, odds_b: -195 }), preset('dog-hunter'))!
+    expect(bet).toMatchObject({ side: 'a', name: 'Charles Oliveira', odds: 165, stake: 50 })
+    expect(bet.toWin).toBeCloseTo(82.5)
+    expect(betOutcome(bet, { outcome: 'win', winner_side: 'a' })).toEqual({ kind: 'won', amount: 82.5 })
+    expect(betOutcome(bet, { outcome: 'win', winner_side: 'b' })).toEqual({ kind: 'lost', amount: -50 })
+    expect(betOutcome(bet, { outcome: 'draw', winner_side: null })).toEqual({ kind: 'push', amount: 0 })
+    expect(boutBet(fight(), preset('dog-hunter'))).toBeNull()
   })
 })

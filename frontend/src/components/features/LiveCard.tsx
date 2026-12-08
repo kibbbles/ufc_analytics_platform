@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Badge } from '@components/common'
 import type { LiveBout, LiveEvent, LiveResult, LiveSection, UpcomingFight } from '@t/api'
 import {
@@ -11,12 +11,14 @@ import {
   type RevealState,
 } from '@utils/spoilers'
 import { useRegisterLiveCard } from '@hooks/useLiveCardInView'
-import { cardStatusLabel, correctionChange, nowOrNext } from '@utils/liveCard'
+import { cardStatusLabel, correctionChange, nowOrNext, sectionStarted } from '@utils/liveCard'
 import UpcomingFightCard from './UpcomingFightCard'
 
 interface Props {
   live: LiveEvent
   fights: UpcomingFight[]
+  /** Shown under the live bar and the Now strip, above the sections (the strategy picker). */
+  header?: ReactNode
 }
 
 const MUTED = 'text-[var(--color-text-muted)]'
@@ -29,9 +31,9 @@ const SMALL_BUTTON =
   `${SECONDARY} transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] ` +
   'active:border-[var(--color-primary)] active:text-[var(--color-primary)]'
 
-function localTime(iso: string | null): string {
+function localTime(iso: string | null, zone = false): string {
   if (!iso) return ''
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(zone && { timeZoneName: 'short' }) })
 }
 
 function boutKey(b: LiveBout): string {
@@ -147,7 +149,7 @@ function SectionHeader({
       <div className="flex items-baseline gap-2">
         <h3 className="text-xs font-bold uppercase tracking-wide">{section.label}</h3>
         <span className={`font-mono text-xs tabular-nums ${SECONDARY}`}>
-          {localTime(section.starts_at)}
+          {localTime(section.starts_at, true)}
         </span>
         {underway && (
           <span className="text-xs font-semibold text-[var(--color-primary)]">Under way</span>
@@ -210,7 +212,7 @@ function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => 
  * The fight card during an event: section start times, each bout's status,
  * and results that stay hidden until the viewer asks for them.
  */
-export default function LiveCard({ live, fights }: Props) {
+export default function LiveCard({ live, fights, header }: Props) {
   const [reveal, setReveal] = useState<RevealState>(() => loadReveal(live.event_id))
   const update = (next: RevealState) => {
     setReveal(next)
@@ -260,7 +262,15 @@ export default function LiveCard({ live, fights }: Props) {
         }`}
       >
         {fight ? (
-          <UpcomingFightCard fight={fight} />
+          <UpcomingFightCard
+            fight={fight}
+            live={{
+              locked: sectionStarted(live, sectionKey),
+              status: b.status,
+              result: b.result,
+              revealed: isRevealed(reveal, key, sectionKey),
+            }}
+          />
         ) : (
           <div className="border-t border-[var(--color-border)] px-1 py-3 text-center">
             <p className={`text-sm font-medium ${PRIMARY_TEXT}`}>
@@ -304,6 +314,8 @@ export default function LiveCard({ live, fights }: Props) {
       </div>
 
       <NowStrip live={live} onJump={jumpTo} />
+
+      {header}
 
       {live.updates_paused && (
         <div

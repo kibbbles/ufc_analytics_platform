@@ -4,8 +4,25 @@ import { upcomingService } from '@services/upcomingService'
 import UpcomingEventAccordion from '@components/features/UpcomingEventAccordion'
 import LoadingSkeleton from '@components/common/LoadingSkeleton'
 import OddsCalculator from '@components/features/OddsCalculator'
+import BettingAnalyticsSwitch from '@components/features/bettingAnalytics/BettingAnalyticsSwitch'
+import { StrategyLensProvider } from '@store/StrategyLensProvider'
+import { useStrategyLens } from '@hooks/useStrategyLens'
 
 export default function UpcomingPage() {
+  return (
+    <StrategyLensProvider>
+      <Upcoming />
+    </StrategyLensProvider>
+  )
+}
+
+/** The calculator is one of the betting features, so it shows only with Betting Analytics on. */
+function Calculator() {
+  const lens = useStrategyLens()
+  return lens?.on ? <OddsCalculator picker /> : null
+}
+
+function Upcoming() {
   const { data, loading, error } = useApi(() => upcomingService.getEvents(), [])
 
   // All collapsed by default — user opens what they want
@@ -20,7 +37,10 @@ export default function UpcomingPage() {
   return (
     <div className="mx-auto max-w-[1100px]">
       <div className="mb-6">
-        <h1 className="type-page-title">Upcoming Events</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="type-page-title">Upcoming Events</h1>
+          <BettingAnalyticsSwitch />
+        </div>
         <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           ML win probabilities and method predictions for every announced bout. Refreshed after the Sunday retrain and again on Friday and Saturday, then frozen once a fight starts.
         </p>
@@ -68,7 +88,7 @@ export default function UpcomingPage() {
         </div>
       )}
 
-      <OddsCalculator picker />
+      <Calculator />
     </div>
   )
 }

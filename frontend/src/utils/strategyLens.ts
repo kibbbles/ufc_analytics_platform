@@ -13,7 +13,10 @@
  * beyondLuck, the same code as the Ranked strategies table and the builder.
  */
 import type { BettingPick, UpcomingFight } from '@t/api'
-import { PRESETS, SMALL_SAMPLE, beyondLuck, placeBet, type Cond, type Ranked, type Side, type Strategy } from './betting'
+import {
+  DEFAULT_STAKE, PRESETS, SMALL_SAMPLE, START, affordable, beyondLuck, payout, placeBet, runStrategy, strategyStats,
+  type Cond, type Preset, type Ranked, type Side, type Strategy,
+} from './betting'
 
 const UPCOMING_SIDES = new Set<Side>(['fav', 'dog', 'model'])
 const UPCOMING_CONDS = new Set<Cond>(['plus150', 'title'])
@@ -140,4 +143,73 @@ export function boutChips(f: UpcomingFight, ranked: Ranked[]): BoutChips {
   }
   const chip = (l: LensEntry[]): Chip | null => (l.length ? { top: l[0], more: l.length - 1 } : null)
   return { a: chip(list.a), b: chip(list.b), list }
+}
+
+/** A strategy's record on Betting Insights, as the single-strategy view states it. */
+export interface StrategyRecord {
+  rank: number
+  bets: number
+  wins: number
+  roi: number
+  /** Share of its bets that won. */
+  wonPct: number
+  /** Average chance the odds gave its bets, from the implied probability of each backed fighter. */
+  oddsPct: number
+  beyondLuck: boolean
+  /** Fewer than SMALL_SAMPLE bets: ranked after every other strategy. */
+  small: boolean
+  /** Event date of the last bet the $1,000 bankroll could cover, when it ran out before the last fight. */
+  brokeOn: string | null
+}
+
+/**
+ * The record behind a strategy's line on the Upcoming card: the same bets,
+ * stake and bankroll as the Ranked strategies table and the builder.
+ */
+export function strategyRecord(picks: BettingPick[], ranked: Ranked[], p: Preset): StrategyRecord | null {
+  const r = ranked.find((x) => x.id === p.id)
+  if (!r) return null
+  const all = runStrategy(picks, p.strategy, { stake: DEFAULT_STAKE })
+  const bets = affordable(all, DEFAULT_STAKE)
+  const s = strategyStats(bets, DEFAULT_STAKE, START)
+  const implied = bets.reduce((t, b) => t + (b.a ? b.f.implied_prob_a : b.f.implied_prob_b), 0)
+  return {
+    rank: r.rank,
+    bets: s.bets,
+    wins: s.wins,
+    roi: s.roi,
+    wonPct: s.bets ? s.wins / s.bets : 0,
+    oddsPct: s.bets ? implied / s.bets : 0,
+    beyondLuck: beyondLuck(s.profit, s.luck),
+    small: s.bets < SMALL_SAMPLE,
+    brokeOn: bets.length < all.length && bets.length ? bets[bets.length - 1].f.event_date : null,
+  }
+}
+
+/** The bet a strategy places on a bout at the default stake, or null for no bet. */
+export interface BoutBet {
+  side: 'a' | 'b'
+  name: string
+  odds: number
+  stake: number
+  /** Profit if it wins. */
+  toWin: number
+}
+
+export function boutBet(f: UpcomingFight, s: Strategy): BoutBet | null {
+  const side = boutSide(f, s)
+  if (!side) return null
+  const odds = (side === 'a' ? f.odds_a : f.odds_b)!
+  const name = (side === 'a' ? f.fighter_a_name : f.fighter_b_name) ?? 'TBA'
+  return { side, name, odds, stake: DEFAULT_STAKE, toWin: payout(odds) * DEFAULT_STAKE }
+}
+
+/** How a placed bet came out, once the fight has a result. A draw or no contest returns the stake. */
+export function betOutcome(
+  bet: BoutBet,
+  result: { outcome: 'win' | 'draw' | 'no_contest'; winner_side: 'a' | 'b' | null },
+): { kind: 'won' | 'lost' | 'push'; amount: number } | null {
+  if (result.outcome !== 'win') return { kind: 'push', amount: 0 }
+  if (!result.winner_side) return null
+  return result.winner_side === bet.side ? { kind: 'won', amount: bet.toWin } : { kind: 'lost', amount: -bet.stake }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LiveBout, LiveEvent, LiveResult } from '@t/api'
-import { cardStatusLabel, correctionChange, nowOrNext } from './liveCard'
+import { cardStatusLabel, correctionChange, nowOrNext, sectionStarted } from './liveCard'
 
 function bout(
   name: string,
@@ -146,5 +146,19 @@ describe('correctionChange', () => {
 
   it('is null when nothing differs', () => {
     expect(correctionChange(result, { ...was, method: 'Decision - Unanimous' })).toBeNull()
+  })
+})
+
+describe('sectionStarted', () => {
+  const ev = (now: string) => ({
+    event_id: 'E', event_name: null, now, state: 'live' as const, updates_paused: false, provisional: true, last_polled_at: null,
+    sections: [{ key: 'prelims', label: 'Prelims', starts_at: '2026-12-13T00:00:00Z' }, { key: 'main', label: 'Main card', starts_at: null }],
+    bouts: [],
+  })
+  it('locks a section once the live clock passes its start, and never one without a start time', () => {
+    expect(sectionStarted(ev('2026-12-12T23:59:59Z'), 'prelims')).toBe(false)
+    expect(sectionStarted(ev('2026-12-13T00:00:00Z'), 'prelims')).toBe(true)
+    expect(sectionStarted(ev('2026-12-13T05:00:00Z'), 'main')).toBe(false)
+    expect(sectionStarted(ev('2026-12-13T05:00:00Z'), null)).toBe(false)
   })
 })

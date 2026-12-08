@@ -79,3 +79,9 @@ export function correctionChange(now: LiveResult, was: LivePreviousResult): stri
   if (before.length === 0) return null
   return `was ${before.join(', ')}, now ${after.join(', ')}`
 }
+
+/** A section has started once the live clock passes its start time; its picks and bets are then locked. */
+export function sectionStarted(live: LiveEvent, sectionKey: string | null): boolean {
+  const s = live.sections.find(x => x.key === sectionKey)
+  return !!s?.starts_at && Date.parse(live.now) >= Date.parse(s.starts_at)
+}
