@@ -35,7 +35,8 @@ const ORDER_WORDS: Record<BoardSort, Record<SortDir, string>> = {
 interface Props {
   ranked: Ranked[]
   fights: number
-  onLoad: (name: string) => void
+  /** Loads a preset into the builder, by id. */
+  onLoad: (id: string) => void
 }
 
 export default function StrategyBoard({ ranked, fights, onLoad }: Props) {
@@ -102,7 +103,7 @@ export default function StrategyBoard({ ranked, fights, onLoad }: Props) {
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <Fragment key={r.name}>
+              <Fragment key={r.id}>
                 {r.bets < SMALL_SAMPLE && (i === 0 || rows[i - 1].bets >= SMALL_SAMPLE) && (
                   <tr>
                     <th colSpan={5} scope="colgroup" className={`border-b px-1 pt-6 pb-2 text-left text-xs font-semibold sm:px-2 ${BORDER} ${SUB}`}>
@@ -114,7 +115,7 @@ export default function StrategyBoard({ ranked, fights, onLoad }: Props) {
                   <td className="text-left">
                     <button
                       type="button"
-                      onClick={() => onLoad(r.name)}
+                      onClick={() => onLoad(r.id)}
                       className="min-h-11 w-full px-1 py-2 text-left hover:underline active:underline sm:px-2"
                     >
                       {r.name}

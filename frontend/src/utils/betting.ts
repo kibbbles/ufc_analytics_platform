@@ -81,64 +81,78 @@ export const DEFAULT_STAKE = 50
 /** The starting bankroll, and so the most one bet can be. */
 export const START = 1000
 
+export interface Preset {
+  /**
+   * Stable across renames: links (?preset=) and saved choices use it. Never
+   * reuse an id for a different strategy.
+   */
+  id: string
+  name: string
+  strategy: Strategy
+}
+
 /**
  * The ribbon and the Ranked strategies table, in no particular order. Chosen as
  * common ideas, not by their results: the ranking would otherwise be mostly luck.
  */
-export const PRESETS: [string, Strategy][] = (
+export const PRESETS: Preset[] = (
   [
-    ['Always the Vegas pick', { sides: ['fav'] }],
-    ['Always the underdog', { sides: ['dog'] }],
-    ["Model's pick", { sides: ['model'] }],
-    ['Model, 20pp+ conviction', { sides: ['model'], conv: [20, 60] }],
-    ['Model, 5-15pp edge over Vegas', { sides: ['model'], edge: [5, 15] }],
-    ['Better striker', { sides: ['style'], axes: ['striking_offense'] }],
-    ['Top-quarter striker vs bottom half', { sides: ['style'], axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter wrestler vs bottom half', { sides: ['style'], axes: ['grappling_offense'], mine: [75, 100], opp: [0, 50] }],
-    ['Top-quarter finisher vs bottom half', { sides: ['style'], axes: ['finishing'], mine: [75, 100], opp: [0, 50] }],
-    ['Vegas pick with top-half striking defense', { sides: ['fav'], axes: ['striking_defense'], mine: [50, 100] }],
-    ['Model when it disagrees with Vegas', { sides: ['model', 'dog'] }],
-    ['Dog hunter (+150 or longer)', { sides: ['dog'], cond: ['plus150'] }],
-    ['Youth movement (3+ yrs younger)', { sides: ['young'], cond: ['gap3'] }],
-    ['Younger + model agrees', { sides: ['young', 'model'] }],
-    ['Younger fighter', { sides: ['young'] }],
-    ['Longer reach', { sides: ['reach'] }],
-    ['Taller', { sides: ['tall'] }],
-    ['Hotter streak', { sides: ['streak'] }],
-    ['Younger, taller and longer reach', { sides: ['young', 'tall', 'reach'] }],
-    ['Fresher fighter', { sides: ['fresh'] }],
-    ['Vegas pick in main events', { sides: ['fav'], cond: ['main'] }],
-    ['Underdog in main events', { sides: ['dog'], cond: ['main'] }],
-    ['Vegas pick in title fights', { sides: ['fav'], cond: ['title'] }],
-    ['Underdog in title fights', { sides: ['dog'], cond: ['title'] }],
-    ['Vegas pick vs opponent off a KO loss', { sides: ['fav'], cond: ['oppko'] }],
-    ['Underdog vs opponent off a KO loss', { sides: ['dog'], cond: ['oppko'] }],
-    ['Vegas pick vs opponent out 1 year+', { sides: ['fav'], cond: ['opprust'] }],
-    ['Underdog vs opponent out 1 year+', { sides: ['dog'], cond: ['opprust'] }],
-    ['Vegas pick vs opponent moving up', { sides: ['fav'], cond: ['oppup'] }],
-    ['Underdog vs opponent moving up', { sides: ['dog'], cond: ['oppup'] }],
-    ['Vegas pick moving down', { sides: ['fav'], cond: ['medown'] }],
-    ['Underdog moving down', { sides: ['dog'], cond: ['medown'] }],
-    ['Vegas pick vs UFC debut', { sides: ['fav'], cond: ['oppdebut'] }],
-    ['Underdog vs UFC debut', { sides: ['dog'], cond: ['oppdebut'] }],
-    ["Model's pick in main events", { sides: ['model'], cond: ['main'] }],
-    ['Model, 10pp+ conviction', { sides: ['model'], conv: [10, 60] }],
-    ['Model, 30pp+ conviction', { sides: ['model'], conv: [30, 60] }],
-    ["Model's underdog at +150 or longer", { sides: ['model', 'dog'], cond: ['plus150'] }],
-    ['Model, 5pp+ edge over Vegas', { sides: ['model'], edge: [5, 30] }],
-    ['Model, 10pp+ edge over Vegas', { sides: ['model'], edge: [10, 30] }],
-    ['Vegas pick + model agrees', { sides: ['fav', 'model'] }],
-    ['Vegas pick + younger', { sides: ['fav', 'young'] }],
-    ['Underdog + younger', { sides: ['dog', 'young'] }],
-    ['Vegas pick + longer reach', { sides: ['fav', 'reach'] }],
-    ['Underdog + longer reach', { sides: ['dog', 'reach'] }],
-    ['Vegas pick + hotter streak', { sides: ['fav', 'streak'] }],
-    ['Underdog + hotter streak', { sides: ['dog', 'streak'] }],
-    ['Vegas pick + fresher', { sides: ['fav', 'fresh'] }],
-    ['Better wrestler', { sides: ['style'], axes: ['grappling_offense'] }],
-    ['Better finisher', { sides: ['style'], axes: ['finishing'] }],
-  ] as [string, Partial<Strategy>][]
-).map(([name, s]) => [name, { ...BASE, ...s }])
+    ['vegas-pick', 'Always the Vegas pick', { sides: ['fav'] }],
+    ['underdog', 'Always the underdog', { sides: ['dog'] }],
+    ['model-pick', "Model's pick", { sides: ['model'] }],
+    ['model-conviction-20', 'Model, 20pp+ conviction', { sides: ['model'], conv: [20, 60] }],
+    ['model-edge-5-15', 'Model, 5-15pp edge over Vegas', { sides: ['model'], edge: [5, 15] }],
+    ['better-striker', 'Better striker', { sides: ['style'], axes: ['striking_offense'] }],
+    ['top-striker-vs-bottom-half', 'Top-quarter striker vs bottom half', { sides: ['style'], axes: ['striking_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['top-wrestler-vs-bottom-half', 'Top-quarter wrestler vs bottom half', { sides: ['style'], axes: ['grappling_offense'], mine: [75, 100], opp: [0, 50] }],
+    ['top-finisher-vs-bottom-half', 'Top-quarter finisher vs bottom half', { sides: ['style'], axes: ['finishing'], mine: [75, 100], opp: [0, 50] }],
+    ['vegas-pick-striking-defense', 'Vegas pick with top-half striking defense', { sides: ['fav'], axes: ['striking_defense'], mine: [50, 100] }],
+    ['model-vs-vegas', 'Model when it disagrees with Vegas', { sides: ['model', 'dog'] }],
+    ['dog-hunter', 'Dog hunter (+150 or longer)', { sides: ['dog'], cond: ['plus150'] }],
+    ['youth-movement', 'Youth movement (3+ yrs younger)', { sides: ['young'], cond: ['gap3'] }],
+    ['younger-model', 'Younger + model agrees', { sides: ['young', 'model'] }],
+    ['younger', 'Younger fighter', { sides: ['young'] }],
+    ['longer-reach', 'Longer reach', { sides: ['reach'] }],
+    ['taller', 'Taller', { sides: ['tall'] }],
+    ['hotter-streak', 'Hotter streak', { sides: ['streak'] }],
+    ['younger-taller-longer-reach', 'Younger, taller and longer reach', { sides: ['young', 'tall', 'reach'] }],
+    ['fresher', 'Fresher fighter', { sides: ['fresh'] }],
+    ['vegas-pick-main-event', 'Vegas pick in main events', { sides: ['fav'], cond: ['main'] }],
+    ['underdog-main-event', 'Underdog in main events', { sides: ['dog'], cond: ['main'] }],
+    ['vegas-pick-title', 'Vegas pick in title fights', { sides: ['fav'], cond: ['title'] }],
+    ['underdog-title', 'Underdog in title fights', { sides: ['dog'], cond: ['title'] }],
+    ['vegas-pick-vs-ko-loss', 'Vegas pick vs opponent off a KO loss', { sides: ['fav'], cond: ['oppko'] }],
+    ['underdog-vs-ko-loss', 'Underdog vs opponent off a KO loss', { sides: ['dog'], cond: ['oppko'] }],
+    ['vegas-pick-vs-layoff', 'Vegas pick vs opponent out 1 year+', { sides: ['fav'], cond: ['opprust'] }],
+    ['underdog-vs-layoff', 'Underdog vs opponent out 1 year+', { sides: ['dog'], cond: ['opprust'] }],
+    ['vegas-pick-vs-moving-up', 'Vegas pick vs opponent moving up', { sides: ['fav'], cond: ['oppup'] }],
+    ['underdog-vs-moving-up', 'Underdog vs opponent moving up', { sides: ['dog'], cond: ['oppup'] }],
+    ['vegas-pick-moving-down', 'Vegas pick moving down', { sides: ['fav'], cond: ['medown'] }],
+    ['underdog-moving-down', 'Underdog moving down', { sides: ['dog'], cond: ['medown'] }],
+    ['vegas-pick-vs-debut', 'Vegas pick vs UFC debut', { sides: ['fav'], cond: ['oppdebut'] }],
+    ['underdog-vs-debut', 'Underdog vs UFC debut', { sides: ['dog'], cond: ['oppdebut'] }],
+    ['model-pick-main-event', "Model's pick in main events", { sides: ['model'], cond: ['main'] }],
+    ['model-conviction-10', 'Model, 10pp+ conviction', { sides: ['model'], conv: [10, 60] }],
+    ['model-conviction-30', 'Model, 30pp+ conviction', { sides: ['model'], conv: [30, 60] }],
+    ['model-underdog-plus150', "Model's underdog at +150 or longer", { sides: ['model', 'dog'], cond: ['plus150'] }],
+    ['model-edge-5', 'Model, 5pp+ edge over Vegas', { sides: ['model'], edge: [5, 30] }],
+    ['model-edge-10', 'Model, 10pp+ edge over Vegas', { sides: ['model'], edge: [10, 30] }],
+    ['vegas-pick-model', 'Vegas pick + model agrees', { sides: ['fav', 'model'] }],
+    ['vegas-pick-younger', 'Vegas pick + younger', { sides: ['fav', 'young'] }],
+    ['underdog-younger', 'Underdog + younger', { sides: ['dog', 'young'] }],
+    ['vegas-pick-longer-reach', 'Vegas pick + longer reach', { sides: ['fav', 'reach'] }],
+    ['underdog-longer-reach', 'Underdog + longer reach', { sides: ['dog', 'reach'] }],
+    ['vegas-pick-hotter-streak', 'Vegas pick + hotter streak', { sides: ['fav', 'streak'] }],
+    ['underdog-hotter-streak', 'Underdog + hotter streak', { sides: ['dog', 'streak'] }],
+    ['vegas-pick-fresher', 'Vegas pick + fresher', { sides: ['fav', 'fresh'] }],
+    ['better-wrestler', 'Better wrestler', { sides: ['style'], axes: ['grappling_offense'] }],
+    ['better-finisher', 'Better finisher', { sides: ['style'], axes: ['finishing'] }],
+  ] as [string, string, Partial<Strategy>][]
+).map(([id, name, s]) => ({ id, name, strategy: { ...BASE, ...s } }))
+
+/** The preset with this id, if any. */
+export const presetById = (id: string | null | undefined): Preset | undefined =>
+  id ? PRESETS.find((p) => p.id === id) : undefined
 
 const ord = (n: number) => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
 
@@ -276,35 +290,48 @@ export interface RunOptions {
   since?: string | null
 }
 
+/**
+ * Whether the strategy bets this fight, before its result is known: true to
+ * back fighter A, false for B, null for no bet. Every filter but the date and
+ * weight class lives here, so a settled fight and an upcoming one are judged
+ * by the same rules.
+ */
+export function placeBet(f: BettingPick, s: Strategy): boolean | null {
+  const a = backsA(f, s)
+  if (a == null) return null
+  const odds = a ? f.odds_a : f.odds_b
+  if (narrowed(s.conv, CONV) && (f.conviction == null || !inRange(f.conviction * 100, s.conv, CONV))) return null
+  if (narrowed(s.edge, EDGE)) {
+    if (f.win_prob_a == null) return null
+    const edge = ((a ? f.win_prob_a : 1 - f.win_prob_a) - (a ? f.implied_prob_a : f.implied_prob_b)) * 100
+    if (!inRange(edge, s.edge, EDGE)) return null
+  }
+  if (s.axes.length > 1) {
+    // Several skills: the backed fighter leads on every one (the style side already does).
+    if (styleAheadA(f, s) !== a) return null
+  } else if (s.axes.length === 1) {
+    const p = f.style?.[s.axes[0]]
+    if (!p || p[0] == null || p[1] == null) return null
+    const me = a ? p[0] : p[1], them = a ? p[1] : p[0]
+    if (me < s.mine[0] || me > s.mine[1] || them < s.opp[0] || them > s.opp[1]) return null
+  }
+  const cond = new Set(s.cond)
+  if (cond.has('plus150') && odds < 150) return null
+  if (s.cond.some((k) => SITUATION_KEYS.has(k) && !inSituation(f, a, k as Situation))) return null
+  if (cond.has('gap3') && (f.age_diff_years == null || Math.abs(f.age_diff_years) < 3)) return null
+  if (cond.has('title') && !f.is_title_fight) return null
+  return a
+}
+
 /** Every bet the strategy makes, oldest first. */
 export function runStrategy(picks: BettingPick[], s: Strategy, { stake, weightClass, since }: RunOptions): Bet[] {
-  const cond = new Set(s.cond)
   const out: Bet[] = []
   for (const f of picks) {
     if (since && f.event_date < since) continue
     if (weightClass && f.weight_class !== weightClass) continue
-    const a = backsA(f, s)
+    const a = placeBet(f, s)
     if (a == null) continue
     const odds = a ? f.odds_a : f.odds_b
-    if (narrowed(s.conv, CONV) && (f.conviction == null || !inRange(f.conviction * 100, s.conv, CONV))) continue
-    if (narrowed(s.edge, EDGE)) {
-      if (f.win_prob_a == null) continue
-      const edge = ((a ? f.win_prob_a : 1 - f.win_prob_a) - (a ? f.implied_prob_a : f.implied_prob_b)) * 100
-      if (!inRange(edge, s.edge, EDGE)) continue
-    }
-    if (s.axes.length > 1) {
-      // Several skills: the backed fighter leads on every one (the style side already does).
-      if (styleAheadA(f, s) !== a) continue
-    } else if (s.axes.length === 1) {
-      const p = f.style?.[s.axes[0]]
-      if (!p || p[0] == null || p[1] == null) continue
-      const me = a ? p[0] : p[1], them = a ? p[1] : p[0]
-      if (me < s.mine[0] || me > s.mine[1] || them < s.opp[0] || them > s.opp[1]) continue
-    }
-    if (cond.has('plus150') && odds < 150) continue
-    if (s.cond.some((k) => SITUATION_KEYS.has(k) && !inSituation(f, a, k as Situation))) continue
-    if (cond.has('gap3') && (f.age_diff_years == null || Math.abs(f.age_diff_years) < 3)) continue
-    if (cond.has('title') && !f.is_title_fight) continue
     const win = a === f.a_won
     const favA = f.odds_a < f.odds_b
     const fav = f.odds_a === f.odds_b ? 0 : favA === f.a_won ? payout(favA ? f.odds_a : f.odds_b) : -1
@@ -340,14 +367,18 @@ export function affordable(bets: Bet[], stake: number, start = START): Bet[] {
 }
 
 /**
- * The presets by return, best first. Strategies with fewer than SMALL_SAMPLE
- * bets come after all the others, so a handful of lucky bets never tops the list.
+ * The presets by return, best first, each with its rank on that list and the
+ * luck figures the builder's verdict uses. Strategies with fewer than
+ * SMALL_SAMPLE bets come after all the others, so a handful of lucky bets never
+ * tops the list.
  */
-export function rankPresets(picks: BettingPick[]): ({ name: string; strategy: Strategy } & Summary)[] {
+export function rankPresets(picks: BettingPick[]): (Preset & Stats & { rank: number })[] {
   const small = (bets: number) => (bets < SMALL_SAMPLE ? 1 : 0)
-  return PRESETS.map(([name, strategy]) => ({
-    name, strategy, ...summarize(affordable(runStrategy(picks, strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE),
-  })).sort((a, b) => small(a.bets) - small(b.bets) || b.roi - a.roi)
+  return PRESETS.map((p) => ({
+    ...p, ...strategyStats(affordable(runStrategy(picks, p.strategy, { stake: DEFAULT_STAKE }), DEFAULT_STAKE), DEFAULT_STAKE, START),
+  }))
+    .sort((a, b) => small(a.bets) - small(b.bets) || b.roi - a.roi)
+    .map((r, i) => ({ ...r, rank: i + 1 }))
 }
 
 export type Ranked = ReturnType<typeof rankPresets>[number]
@@ -453,13 +484,16 @@ export interface Stats extends Summary {
   luck: number
 }
 
+/** True when a profit (or loss) is bigger than luck alone usually makes it. */
+export const beyondLuck = (profit: number, luck: number) => Math.abs(profit) > luck
+
 /**
  * The builder's verdict on a profit, after "so ". Crossing the luck line is not
  * proof: the board ranks every preset, and at this line (about two standard
  * deviations) a couple of 50 are expected to cross it by chance alone.
  */
 export function luckVerdict(profit: number, luck: number): string {
-  return Math.abs(profit) > luck
+  return beyondLuck(profit, luck)
     ? `this is bigger than normal luck, though with ${PRESETS.length} strategies a couple are expected to cross that line by chance.`
     : 'this could still be luck.'
 }

@@ -8,8 +8,8 @@ import BankrollChart from '@components/features/BankrollChart'
 import { BetList, UpsetList } from '@components/features/BettingLists'
 import StrategyBoard from '@components/features/StrategyBoard'
 import {
-  AXES, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, PCT, PRESETS, SMALL_SAMPLE, START, affordable, calibrate,
-  condLabel, confidenceBand, isFull, luckVerdict, modelPoints, pctText, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
+  AXES, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, PCT, SMALL_SAMPLE, START, affordable, calibrate,
+  condLabel, confidenceBand, isFull, luckVerdict, modelPoints, pctText, presetById, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
   vegasPoints, type CalBucket,
 } from '@utils/betting'
 import type { BettingPick } from '@t/api'
@@ -125,7 +125,20 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     : more.r ? 'linear-gradient(to right, #000 80%, transparent)'
     : more.l ? 'linear-gradient(to left, #000 80%, transparent)' : undefined
 
-  const [slip, setSlip] = useState<Slip>(FRESH_SLIP)
+  // A ?preset= link (from the Upcoming card) opens the builder on that strategy.
+  const [slip, setSlip] = useState<Slip>(() => {
+    const p = presetById(params.get('preset'))
+    return p ? { ...p.strategy, wc: '', stake: DEFAULT_STAKE } : FRESH_SLIP()
+  })
+  // The link has done its job once the slip is loaded; drop it so editing the slip doesn't leave a stale one.
+  useEffect(() => {
+    if (!params.has('preset')) return
+    setParams((p) => {
+      const n = new URLSearchParams(p)
+      n.delete('preset')
+      return n
+    }, { replace: true })
+  }, [params, setParams])
   // On a phone the slip is a bottom sheet behind "Edit strategy".
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
@@ -185,10 +198,10 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     setSlip(FRESH_SLIP())
     redraw()
   }
-  const load = (name: string) => {
-    const preset = PRESETS.find((p) => p[0] === name)
+  const load = (id: string) => {
+    const preset = presetById(id)
     if (!preset) return
-    setSlip((cur) => ({ ...preset[1], wc: '', stake: cur.stake }))
+    setSlip((cur) => ({ ...preset.strategy, wc: '', stake: cur.stake }))
     redraw()
     setTab('build')
     window.scrollTo({ top: 0, behavior: 'smooth' })

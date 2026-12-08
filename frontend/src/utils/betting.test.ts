@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick } from '@t/api'
 import {
-  CONV, EDGE, PCT, affordable, calibrate, confidenceBand, rankPresets, readBoardSort, runStrategy, SMALL_SAMPLE, sortBoard, strategyStats, toggleSide, upsets, type Strategy,
+  CONV, EDGE, PCT, affordable, calibrate, presetById, PRESETS, confidenceBand, rankPresets, readBoardSort, runStrategy, SMALL_SAMPLE, sortBoard, strategyStats, toggleSide, upsets, type Strategy,
 } from './betting'
 
 function pick(over: Partial<BettingPick> = {}): BettingPick {
@@ -224,5 +224,19 @@ describe('sortBoard', () => {
     expect(readBoardSort(new URLSearchParams('sort=wins&dir=asc'))).toEqual({ by: 'return', dir: 'desc' })
     expect(readBoardSort(new URLSearchParams('sort=record&dir=asc'))).toEqual({ by: 'record', dir: 'asc' })
     expect(readBoardSort(new URLSearchParams('sort=profit'))).toEqual({ by: 'profit', dir: 'desc' })
+  })
+})
+
+describe('preset ids', () => {
+  it('gives every preset a unique, link-safe id', () => {
+    const ids = PRESETS.map((p) => p.id)
+    expect(new Set(ids).size).toBe(PRESETS.length)
+    for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+  })
+
+  it('finds a preset by id and ignores an unknown one', () => {
+    expect(presetById('dog-hunter')!.name).toBe('Dog hunter (+150 or longer)')
+    expect(presetById('nope')).toBeUndefined()
+    expect(presetById(null)).toBeUndefined()
   })
 })
