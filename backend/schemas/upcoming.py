@@ -23,6 +23,31 @@ class UpcomingFightPrediction(BaseModel):
     features_json: Optional[dict[str, Any]] = None
 
 
+class UpcomingFightTraits(BaseModel):
+    """What a Betting Insights strategy reads about the bout, known before it:
+    the same fields and meanings as a settled pick (schemas.analytics.BettingPick),
+    fighter A minus fighter B for each gap. Built by analytics/bout_traits.py."""
+    model_config = ConfigDict(from_attributes=False)
+
+    is_main_event: Optional[bool] = None   # null when the card order is unknown
+    age_diff_years: Optional[float] = None
+    reach_diff_inches: Optional[float] = None
+    height_diff_inches: Optional[float] = None
+    win_streak_diff: Optional[float] = None
+    # Each fighter coming in, from their UFC record before the event.
+    ufc_debut_a: bool = False
+    ufc_debut_b: bool = False
+    layoff_days_a: Optional[int] = None  # days since their last UFC fight; null on a debut
+    layoff_days_b: Optional[int] = None
+    ko_loss_last_a: bool = False  # their last fight was a KO/TKO loss
+    ko_loss_last_b: bool = False
+    weight_move_a: Optional[int] = None  # 1 up, -1 down, 0 same division as last time; null unknown
+    weight_move_b: Optional[int] = None
+    # Style axis key -> [fighter A percentile, fighter B percentile] in their
+    # division from fights before the event; null when unranked.
+    style: Optional[dict[str, list[Optional[int]]]] = None
+
+
 class UpcomingFightResponse(BaseModel):
     model_config = ConfigDict(from_attributes=False)
 
@@ -40,6 +65,8 @@ class UpcomingFightResponse(BaseModel):
     implied_prob_a: Optional[float] = None
     implied_prob_b: Optional[float] = None
     prediction:     Optional[UpcomingFightPrediction] = None
+    # Null when either fighter is not in the database yet (usually a debut).
+    traits:         Optional[UpcomingFightTraits] = None
 
 
 class UpcomingEventResponse(BaseModel):
