@@ -289,7 +289,7 @@ If everything is right:
 
 - The preview shows the live bar reading "Starts 4:00 PM" and "results hidden".
   The bar gives the time only, with no day, so on Thursday it means Saturday.
-- It also shows an "Up next" strip naming the first bout, section headers with local start times, and all 11 bouts marked Upcoming.
+- It also shows an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
 - The health check shows the window not open yet, opening 2026-12-12 20:45:00 UTC (3:45 PM Eastern), 15 minutes before the first section.
 - The poller's last request is under a minute old, with 15 requests and HTTP 200 for all of them in the last 15 minutes.
   The poller is called every minute all week, but it writes nothing until the window opens.
@@ -297,7 +297,7 @@ If everything is right:
 - The recorder trigger `kabes-maybes-recorder-dec12` is enabled, next run 2026-12-12 20:50:00 UTC (3:50 PM Eastern).
   Its last execution is the Dec 5 one, marked as before this event.
 - The health check ends with "No problems found." and exit code 0.
-- Its bout count (11 on our card) matches the card on UFC.com.
+- Its bout count matches the card on UFC.com (13 for UFC 335 after the Dec 8 run).
 
 Don't press "Reveal all results" or "Show result" in the rehearsal.
 The browser remembers that choice per event, so on fight night the preview would open with those results shown.
