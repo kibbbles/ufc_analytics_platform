@@ -63,7 +63,7 @@ function StrategyList({ id, groups, onPick }: {
                     <span className={`block text-xs ${SECONDARY_TEXT}`}>
                       <span className={`font-mono tabular-nums ${it.roi >= 0 ? UP : DOWN}`}>{roiLabel(it.roi)}</span>
                       {' · '}<span className="font-mono tabular-nums">{it.bets}</span> bets ·{' '}
-                      {it.beyondLuck ? 'Bigger than normal luck' : 'Within normal luck'}
+                      <span className="whitespace-nowrap">{it.beyondLuck ? 'Bigger than normal luck' : 'Within normal luck'}</span>
                     </span>
                   </span>
                   <svg aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${MUTED_TEXT}`} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
