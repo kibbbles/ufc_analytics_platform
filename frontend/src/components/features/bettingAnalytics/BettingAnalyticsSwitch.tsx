@@ -12,7 +12,7 @@ export default function BettingAnalyticsSwitch() {
       role="switch"
       aria-checked={on}
       onClick={() => setOn(!on)}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap pl-2 text-sm font-semibold ${PRIMARY_TEXT}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-semibold ${PRIMARY_TEXT}`}
     >
       Betting Analytics
       <span

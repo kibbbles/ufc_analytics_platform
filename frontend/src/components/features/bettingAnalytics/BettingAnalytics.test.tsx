@@ -86,7 +86,8 @@ describe('Betting Analytics on the Upcoming page', () => {
 
     // Pereira at +165 is the Dog hunter's; Pavlovich is the Vegas pick and the model's.
     const chip = await screen.findByRole('button', { name: /Dog hunter/ })
-    expect(chip.textContent).toMatch(/^#\d+ Dog hunter \(\+150 or longer\) \+1 more$/)
+    expect(chip.textContent).toMatch(/^#\d+ Dog hunter \+1$/)
+    expect(chip.getAttribute('title')).toBe('Dog hunter (+150 or longer)')
     expect(screen.getByText('No line yet: strategies bet once the odds are in.')).toBeTruthy()
 
     await userEvent.click(chip)

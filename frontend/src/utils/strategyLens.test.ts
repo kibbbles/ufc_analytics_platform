@@ -171,3 +171,11 @@ describe('boutBet and betOutcome', () => {
     expect(boutBet(fight(), preset('dog-hunter'))).toBeNull()
   })
 })
+
+describe('chip labels', () => {
+  it('gives every preset a unique short label that fits a 375px chip', () => {
+    const chips = PRESETS.map((p) => p.chip)
+    expect(new Set(chips).size).toBe(PRESETS.length)
+    for (const c of chips) expect(c.length).toBeLessThanOrEqual(22)
+  })
+})

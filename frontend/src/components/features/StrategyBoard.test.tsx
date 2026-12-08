@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 let rank = 0
 const row = (name: string, bets: number, wins: number, profit: number): Ranked => ({
-  id: name.toLowerCase().replace(/ /g, '-'), name, strategy: DEFAULT_STRATEGY, rank: ++rank,
+  id: name.toLowerCase().replace(/ /g, '-'), name, chip: name, strategy: DEFAULT_STRATEGY, rank: ++rank,
   bets, wins, profit, roi: profit / (bets * 50), favProfit: 0, biggestWin: 0, worstSkid: 0, luck: 0,
 })
 

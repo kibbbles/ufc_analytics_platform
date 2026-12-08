@@ -26,14 +26,16 @@ function ChipButton({ chip, open, controls, onClick, align }: {
       type="button"
       aria-expanded={open}
       aria-controls={controls}
+      aria-label={`#${chip.top.rank} ${chip.top.name}${chip.more ? `, and ${chip.more} more` : ''}. Show the strategies betting this bout.`}
+      title={chip.top.name}
       onClick={onClick}
       className={`inline-flex min-h-11 max-w-full items-center ${align === 'right' ? 'justify-end' : ''}`}
     >
       <span
-        className={`inline-block max-w-full rounded-full border px-2 py-0.5 text-left text-xs font-semibold leading-snug transition-colors ${BORDER} ${SURFACE} ${PRIMARY_TEXT} hover:border-[var(--color-text-muted)] active:border-[var(--color-text-muted)]`}
+        className={`inline-block max-w-full truncate whitespace-nowrap rounded-full border px-2 py-0.5 text-left text-xs font-semibold leading-snug transition-colors ${BORDER} ${SURFACE} ${PRIMARY_TEXT} hover:border-[var(--color-text-muted)] active:border-[var(--color-text-muted)]`}
       >
-        <span className="font-mono tabular-nums">#{chip.top.rank}</span> {chip.top.name}
-        {chip.more > 0 && <span className={`font-normal ${SECONDARY_TEXT}`}> +{chip.more} more</span>}
+        <span className="font-mono tabular-nums">#{chip.top.rank}</span> {chip.top.chip}
+        {chip.more > 0 && <span className={`font-normal ${SECONDARY_TEXT}`}> +{chip.more}</span>}
       </span>
     </button>
   )

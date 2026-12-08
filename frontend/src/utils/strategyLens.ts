@@ -103,6 +103,8 @@ export const boutSides = (f: UpcomingFight): Record<string, BoutSide> =>
 export interface LensEntry {
   id: string
   name: string
+  /** The preset's short label, for chips. */
+  chip: string
   /** Position on the Ranked strategies table, best return first. */
   rank: number
   /** Profit per dollar staked over the settled fights. */
@@ -139,7 +141,7 @@ export function boutChips(f: UpcomingFight, ranked: Ranked[]): BoutChips {
     if (r.bets < SMALL_SAMPLE || !runsOnUpcoming(r.strategy)) continue
     const side = boutSide(f, r.strategy)
     if (!side) continue
-    list[side].push({ id: r.id, name: r.name, rank: r.rank, roi: r.roi, bets: r.bets, beyondLuck: beyondLuck(r.profit, r.luck) })
+    list[side].push({ id: r.id, name: r.name, chip: r.chip, rank: r.rank, roi: r.roi, bets: r.bets, beyondLuck: beyondLuck(r.profit, r.luck) })
   }
   const chip = (l: LensEntry[]): Chip | null => (l.length ? { top: l[0], more: l.length - 1 } : null)
   return { a: chip(list.a), b: chip(list.b), list }

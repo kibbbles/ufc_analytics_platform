@@ -37,8 +37,8 @@ function Upcoming() {
   return (
     <div className="mx-auto max-w-[1100px]">
       <div className="mb-6">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="type-page-title">Upcoming Events</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h1 className="type-page-title whitespace-nowrap">Upcoming Events</h1>
           <BettingAnalyticsSwitch />
         </div>
         <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
