@@ -84,10 +84,10 @@ export default function UpcomingFightCard({ fight, live }: Props) {
         to={`/upcoming/fights/${fight.id}`}
         className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} after:absolute after:inset-0 after:content-[''] sm:flex sm:items-baseline sm:justify-between sm:gap-4`}
       >
-        <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+        <span className="flex min-w-0 flex-col gap-0.5 max-sm:justify-between sm:flex-row sm:items-baseline sm:gap-3">
           <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
             {betSide === 'a' && <BetTag />}
-            <span className="truncate">{fighter_a_name ?? EMPTY}</span>
+            <span className="min-w-0 break-words sm:truncate">{fighter_a_name ?? EMPTY}</span>
           </span>
           <span className="flex items-baseline gap-2">
             {betSide === 'a' && <BetTag phone />}
@@ -97,9 +97,9 @@ export default function UpcomingFightCard({ fight, live }: Props) {
             {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>}
           </span>
         </span>
-        <span className="flex min-w-0 flex-col items-end gap-0.5 text-right sm:flex-row-reverse sm:items-baseline sm:gap-3">
+        <span className="flex min-w-0 flex-col items-end gap-0.5 text-right max-sm:justify-between sm:flex-row-reverse sm:items-baseline sm:gap-3">
           <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
-            <span className="truncate">{fighter_b_name ?? EMPTY}</span>
+            <span className="min-w-0 break-words sm:truncate">{fighter_b_name ?? EMPTY}</span>
             {betSide === 'b' && <BetTag />}
           </span>
           <span className="flex items-baseline gap-2">
