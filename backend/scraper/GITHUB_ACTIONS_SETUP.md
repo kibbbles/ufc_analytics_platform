@@ -109,13 +109,13 @@ git push origin main
 ## Schedules
 
 ### Daily Keepalive
-- **When**: Every day at 3:00 AM UTC
+- **When**: Every day at 02:37 UTC
 - **What**: Simple database query to keep Supabase active
 - **Duration**: ~30 seconds
 - **Cost**: Free (uses ~15 minutes/month)
 
 ### Weekly Scraper
-- **When**: Every Sunday at 6:00 PM UTC
+- **When**: Every Sunday at 13:43 UTC, started by Cloud Scheduler job `dispatch-scraper-sun`
 - **What**: Scrapes new UFC events from UFCStats.com
 - **Duration**: ~1-2 minutes
 - **Cost**: Free (uses ~8 minutes/month)
@@ -168,19 +168,21 @@ For daily keepalive (`.github/workflows/daily-keepalive.yml`):
 ```yaml
 on:
   schedule:
-    - cron: '0 15 * * *'  # Change to 3 PM UTC (10 AM ET)
+    - cron: '23 15 * * *'  # e.g. 15:23 UTC (10:23 AM ET)
 ```
 
-For weekly scraper (`.github/workflows/weekly-ufc-scraper.yml`):
-```yaml
-on:
-  schedule:
-    - cron: '0 18 * * 0'  # Sunday 6 PM UTC (1 PM ET)
+The weekly scraper and the Saturday upcoming-predictions run have no GitHub cron.
+Cloud Scheduler starts them (jobs `dispatch-scraper-sun` and `dispatch-upcoming-sat` in project `kabes-maybes`), so change their times there, for example:
+```bash
+gcloud scheduler jobs update http dispatch-scraper-sun --location us-central1 --schedule "43 13 * * 0"
 ```
 
 **Cron syntax**: `'minute hour day month weekday'`
-- `'0 3 * * *'` = 3:00 AM UTC every day
-- `'0 18 * * 0'` = 6:00 PM UTC every Sunday (0 = Sunday)
+- `'37 2 * * *'` = 02:37 UTC every day
+- `'43 13 * * 0'` = 13:43 UTC every Sunday (0 = Sunday)
+
+Keep the minute off :00, and preferably off :15, :30 and :45.
+GitHub delays scheduled runs at busy times, and the top of the hour is the busiest: the Sunday scraper started 7.5 hours late on 2026-12-06 while it was set to :00.
 
 **After editing**, commit and push changes:
 ```bash

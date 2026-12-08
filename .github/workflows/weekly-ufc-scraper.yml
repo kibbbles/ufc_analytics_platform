@@ -1,11 +1,16 @@
 name: Weekly UFC Scraper
 
-# Scrapes new UFC events every Sunday
-# Runs at 14:00 UTC (9 AM EST)
+# Scrapes new UFC events every Sunday at 13:43 UTC (8:43 AM EST), then starts
+# the chain: ETL, feature engineering, retrain and deploy.
+#
+# There is no cron here. GitHub started scheduled runs of this workflow up to
+# 7.5 hours late, so Cloud Scheduler starts it instead: job
+# dispatch-scraper-sun (project kabes-maybes, us-central1) calls the workflow
+# dispatch API. One trigger means a late duplicate can never start a second
+# retrain and deploy. Daily Pipeline Health flags a week with no dispatched
+# run, which also catches an expired token.
 on:
-  schedule:
-    - cron: '0 14 * * 0'  # Every Sunday at 14:00 UTC (9 AM EST)
-  workflow_dispatch:  # Allow manual trigger
+  workflow_dispatch:  # Sunday 13:43 UTC from Cloud Scheduler, or by hand
 
 jobs:
   scrape:

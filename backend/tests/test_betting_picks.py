@@ -11,6 +11,7 @@ Run from backend/:
 """
 
 import os
+import re
 import sys
 from datetime import date
 
@@ -78,21 +79,37 @@ def test_a_result_naming_neither_fighter_is_left_out():
     assert betting_picks.to_pick(row, None) is None
 
 
-def test_height_reach_and_age_cover_every_pick():
-    """These come from the fighter table, so they never depend on which
-    features an archived model version happened to keep."""
-    picks = _picks()
+def test_height_and_reach_are_from_before_the_fight():
+    """Each gap is one known before the bout: never one the model saw as
+    unknown, and never a value from a profile it cannot vouch for. Most picks
+    still have one, and every pick has an age gap."""
+    picks = {p["fight_id"]: p for p in _picks()}
     with engine.connect() as c:
-        tott = {fid: (h, r) for fid, h, r in c.execute(text(
-            "SELECT fighter_id, height_inches, reach_inches FROM fighter_tott"))}
-    for p in picks:
-        a, b = tott.get(p["fighter_a_id"]), tott.get(p["fighter_b_id"])
-        if a and b and a[0] is not None and b[0] is not None:
-            assert p["height_diff_inches"] == round(float(a[0]) - float(b[0]), 1)
-        if a and b and a[1] is not None and b[1] is not None:
-            assert p["reach_diff_inches"] == round(float(a[1]) - float(b[1]), 1)
-    assert sum(p["height_diff_inches"] is not None for p in picks) > 0.9 * len(picks)
-    assert sum(p["reach_diff_inches"] is not None for p in picks) > 0.9 * len(picks)
+        rows = c.execute(text("""
+            SELECT DISTINCT ON (fight_id) fight_id, features_json, traits_source,
+                   height_a_inches, height_b_inches, reach_a_inches, reach_b_inches
+            FROM scored_predictions WHERE prediction_source = 'pre_fight_archive'
+            ORDER BY fight_id
+        """)).mappings().all()
+    checked = 0
+    for r in rows:
+        p = picks.get(r["fight_id"])
+        if p is None:
+            continue
+        f = r["features_json"] or {}
+        for kind in ("height", "reach"):
+            gap = p[f"{kind}_diff_inches"]
+            stored = (r[f"{kind}_a_inches"], r[f"{kind}_b_inches"])
+            if r["traits_source"] != "snapshot" and f"{kind}_diff_inches" in f:
+                if f[f"{kind}_diff_inches"] is None:
+                    assert gap is None, (r["fight_id"], kind)
+                checked += 1
+            elif None in stored:
+                assert gap is None, (r["fight_id"], kind)
+    assert checked
+    picks = list(picks.values())
+    assert sum(p["height_diff_inches"] is not None for p in picks) > 0.85 * len(picks)
+    assert sum(p["reach_diff_inches"] is not None for p in picks) > 0.85 * len(picks)
     assert sum(p["age_diff_years"] is not None for p in picks) > 0.9 * len(picks)
 
 
@@ -138,3 +155,84 @@ def test_picks_count_the_same_fights_as_the_home_page_baseline():
     picks = _picks()
     assert len(picks) == summary["baseline_sample"]
     assert all(p["win_prob_a"] is not None and p["model_picked_a"] is not None for p in picks)
+
+
+# --- Traits as they stood before the fight (migration 022) ---------------------
+
+def _row(**kw):
+    return {"traits_source": "streak_recomputed", "height_a_inches": None, "height_b_inches": None,
+            "reach_a_inches": None, "reach_b_inches": None, **kw}
+
+
+def test_a_snapshot_decides_height_and_reach():
+    r = _row(traits_source="snapshot", height_a_inches=73.0, height_b_inches=71.0,
+             reach_a_inches=None, reach_b_inches=70.0)
+    f = {"height_diff_inches": -9.0, "reach_diff_inches": 9.0}
+    assert betting_picks._gap_before(r, f, "height") == 2.0
+    # Unknown before the fight stays unknown, whatever the fighter table says now.
+    assert betting_picks._gap_before(r, f, "reach") is None
+
+
+def test_without_a_snapshot_the_model_inputs_decide_even_when_unknown():
+    r = _row()
+    assert betting_picks._gap_before(r, {"reach_diff_inches": 1.25}, "reach") == 1.2
+    assert betting_picks._gap_before(r, {"height_diff_inches": None}, "height") is None
+
+
+def test_an_older_row_uses_values_proven_before_the_fight_or_none():
+    proven = _row(height_a_inches=70.0, height_b_inches=72.0)
+    assert betting_picks._gap_before(proven, {}, "height") == -2.0
+    # Not in the model inputs and not proven: unknown, so no strategy bets on it.
+    assert betting_picks._gap_before(proven, {}, "reach") is None
+
+
+def test_picks_never_read_height_or_reach_from_todays_fighter_table():
+    # fighter_tott's columns, not the stored height_a_inches and the like.
+    assert not re.search(r"(height|reach)_inches", betting_picks._PICKS_SQL)
+
+
+def test_the_stored_streaks_replace_the_model_input():
+    base = {"fighter_a_id": "A", "fighter_b_id": "B", "actual_winner_id": "A",
+            "fighter_a_name": "a", "fighter_b_name": "b", "fight_id": "F", "event_name": "E",
+            "event_date": date(2026, 5, 1), "weight_class": "Lightweight",
+            "is_title_fight": False, "actual_method": "KO/TKO", "predicted_winner_id": "A",
+            "win_prob_a": 0.6, "confidence": 0.2, "odds_a": -150, "odds_b": 130,
+            "implied_prob_a": 0.6, "implied_prob_b": 0.4,
+            "features_json": {"win_streak_diff": 3.0}}
+    assert betting_picks.to_pick(base, None)["win_streak_diff"] == 3.0
+    stored = {**base, "win_streak_a": 1, "win_streak_b": 2}
+    assert betting_picks.to_pick(stored, None)["win_streak_diff"] == -1.0
+
+
+def test_win_streaks_count_results_before_the_date():
+    """Fixed results from the live database: a no contest is skipped, a draw
+    ends the streak, the day of the fight itself does not count."""
+    from analytics.pre_fight_traits import win_streaks
+    with engine.connect() as c:
+        ids = dict(c.execute(text("""
+            SELECT "FIRST" || ' ' || "LAST", id FROM fighter_details
+            WHERE "URL" IN ('http://ufcstats.com/fighter-details/787bb1f087ccff8a',
+                            'http://ufcstats.com/fighter-details/06626b6287e1ae1e')
+        """)).all())
+        got = win_streaks(c, [
+            (ids["Ciryl Gane"], date(2026, 11, 14)),     # W, NC, W, W, then L
+            (ids["Ciryl Gane"], date(2026, 6, 14)),      # before the Pereira win
+            (ids["Chris Padilla"], date(2026, 8, 22)),   # last fight a draw
+            ("nobody", date(2026, 1, 1)),
+        ])
+    assert got[(ids["Ciryl Gane"], date(2026, 11, 14))] == 3
+    assert got[(ids["Ciryl Gane"], date(2026, 6, 14))] == 2
+    assert got[(ids["Chris Padilla"], date(2026, 8, 22))] == 0
+    assert got[("nobody", date(2026, 1, 1))] == 0
+
+
+def test_every_settled_pick_has_its_streaks_from_before_the_fight():
+    """After the 022 backfill every archived pick carries stored streaks, so no
+    win_streak_diff comes from a model input computed before the e2e9787 fix."""
+    with engine.connect() as c:
+        missing = c.execute(text("""
+            SELECT COUNT(*) FROM scored_predictions
+            WHERE prediction_source = 'pre_fight_archive'
+              AND (win_streak_a IS NULL OR win_streak_b IS NULL)
+        """)).scalar()
+    assert missing == 0

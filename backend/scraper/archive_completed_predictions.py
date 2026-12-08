@@ -28,6 +28,7 @@ sys.path.insert(0, backend_dir)
 
 from sqlalchemy import text
 
+from analytics import pre_fight_traits
 from db.database import engine
 
 # ---------------------------------------------------------------------------
@@ -131,6 +132,9 @@ def run(dry_run: bool = False) -> None:
                 up.explanation_status,
                 up.pipeline_version,
                 up.predicted_at      AS pre_fight_predicted_at,
+                up.height_a_inches, up.height_b_inches,
+                up.reach_a_inches, up.reach_b_inches,
+                up.win_streak_a, up.win_streak_b,
                 fd.id                AS fight_id,
                 fd.event_id,
                 e."EVENT"            AS event_name,
@@ -268,6 +272,10 @@ def run(dry_run: bool = False) -> None:
             "odds_b":                r.get("odds_b"),
             "implied_prob_a":        r.get("implied_prob_a"),
             "implied_prob_b":        r.get("implied_prob_b"),
+            # Height, reach and win streak as they stood when the prediction
+            # froze (migration 022). A prediction written before that has none.
+            **{c: r[c] for c in pre_fight_traits.COLUMNS},
+            "traits_source":         "snapshot" if r["win_streak_a"] is not None else None,
             **integrity_flags(r),
         }
         if archive_row["prediction_after_start"] or archive_row["odds_after_start"]:
@@ -303,7 +311,9 @@ def run(dry_run: bool = False) -> None:
                     prediction_source, pipeline_version, pre_fight_predicted_at, features_json,
                     explanation_json, explanation_status,
                     odds_a, odds_b, implied_prob_a, implied_prob_b,
-                    odds_scraped_at, section_start_at, prediction_after_start, odds_after_start
+                    odds_scraped_at, section_start_at, prediction_after_start, odds_after_start,
+                    height_a_inches, height_b_inches, reach_a_inches, reach_b_inches,
+                    win_streak_a, win_streak_b, traits_source
                 ) VALUES (
                     :id, :fight_id, :event_id, :event_name, :event_date,
                     :fighter_a_id, :fighter_b_id, :fighter_a_name, :fighter_b_name,
@@ -316,7 +326,9 @@ def run(dry_run: bool = False) -> None:
                     :prediction_source, :pipeline_version, :pre_fight_predicted_at, :features_json,
                     :explanation_json, :explanation_status,
                     :odds_a, :odds_b, :implied_prob_a, :implied_prob_b,
-                    :odds_scraped_at, :section_start_at, :prediction_after_start, :odds_after_start
+                    :odds_scraped_at, :section_start_at, :prediction_after_start, :odds_after_start,
+                    :height_a_inches, :height_b_inches, :reach_a_inches, :reach_b_inches,
+                    :win_streak_a, :win_streak_b, :traits_source
                 )
                 ON CONFLICT (fight_id, prediction_source) DO NOTHING
             """), archive_row)

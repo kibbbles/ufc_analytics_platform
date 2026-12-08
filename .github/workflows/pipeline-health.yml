@@ -11,7 +11,10 @@ name: Daily Pipeline Health
 # one. Healthy again: closes it.
 on:
   schedule:
-    - cron: '0 6 * * *'  # Daily at 6 AM UTC
+    # Off the busy top of the hour. It must come after the Sunday chain: a
+    # Saturday card counts as unarchived from Monday's run, 16.7 hours after
+    # the Sunday scraper is due.
+    - cron: '23 6 * * *'  # Daily at 06:23 UTC
   workflow_dispatch:
 
 permissions:
@@ -75,6 +78,32 @@ jobs:
             esac
           done
           exit $failed
+
+      # Cloud Scheduler starts these two through the workflow dispatch API
+      # (Saturday 14:41 and Sunday 13:43 UTC). A dispatch that never reaches
+      # GitHub, from an expired token say, leaves no run at all, so the step
+      # above cannot see it. Any manually started run counts, whatever its
+      # result: a failed run is the step above's job. 7 days 6 hours allows a
+      # week plus a late start.
+      - name: Check the Saturday and Sunday runs were started
+        id: dispatched
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          missed=0
+          cutoff=$(date -u -d '-7 days -6 hours' +%Y-%m-%dT%H:%M:%SZ)
+          for wf in upcoming-predictions.yml weekly-ufc-scraper.yml; do
+            last=$(gh run list --workflow "$wf" --event workflow_dispatch --limit 1 \
+                     --json createdAt --jq '.[0].createdAt // empty') \
+              || last="unreadable"
+            echo "$wf: last dispatched run ${last:-none}"
+            if [ "$last" = unreadable ] || [ -z "$last" ] || [[ "$last" < "$cutoff" ]]; then
+              missed=1
+              echo "- \`$wf\` last dispatched run: ${last:-none} (expected one since $cutoff)" >> missed_runs.txt
+            fi
+          done
+          exit $missed
 
       # Round labels, fights with a result but no stats, and dates of birth that
       # don't match their DOB text are checked here rather than by failing the
@@ -143,13 +172,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DATA_OK: ${{ steps.data.outcome == 'success' }}
           RUNS_OK: ${{ steps.runs.outcome == 'success' }}
+          DISPATCH_OK: ${{ steps.dispatched.outcome == 'success' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           gh label create pipeline-failure --color B60205 \
             --description "Opened by Daily Pipeline Health" 2>/dev/null || true
           open=$(gh issue list --label pipeline-failure --state open --json number --jq '.[0].number // empty')
 
-          if [ "$DATA_OK" = true ] && [ "$RUNS_OK" = true ]; then
+          if [ "$DATA_OK" = true ] && [ "$RUNS_OK" = true ] && [ "$DISPATCH_OK" = true ]; then
             if [ -n "$open" ]; then
               gh issue close "$open" --comment "Healthy again as of $RUN_URL"
             fi
@@ -162,6 +192,13 @@ jobs:
             if [ -f failed_runs.txt ]; then
               echo "**Failing workflows**"
               cat failed_runs.txt
+              echo
+            fi
+            if [ -f missed_runs.txt ]; then
+              echo "**Runs Cloud Scheduler should have started**"
+              echo "Check the dispatch-upcoming-sat and dispatch-scraper-sun jobs in Cloud Scheduler,"
+              echo "and whether their GitHub token has expired."
+              cat missed_runs.txt
               echo
             fi
             if [ "$DATA_OK" != true ]; then
