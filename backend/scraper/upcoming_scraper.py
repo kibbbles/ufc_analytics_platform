@@ -171,7 +171,7 @@ class UpcomingScraper:
             is_title = any(kw in page_text for kw in [
                 'title bout', 'championship bout', 'title fight',
                 'for the ufc', 'ufc title',
-            ])
+            ]) and 'bmf' not in page_text
             is_interim = is_title and 'interim' in page_text
             return is_title, is_interim
         except Exception as e:
@@ -383,7 +383,7 @@ class UpcomingScraper:
                 is_title_fight = any(kw in row_text for kw in [
                     'championship', 'title bout', 'title fight', 'title match',
                     'for the ufc', 'ufc title', 'world title',
-                ])
+                ]) and 'bmf' not in row_text
                 is_interim = is_title_fight and 'interim' in row_text
                 if not is_title_fight and fight_url:
                     is_title_fight, is_interim = self._fight_is_title(fight_url)
