@@ -98,7 +98,7 @@ describe('Betting Analytics on the Upcoming page', () => {
     await userEvent.click(within(list).getByRole('button', { name: /Dog hunter \(\+150 or longer\)/ }))
     expect(picker.value).toBe('dog-hunter')
     expect(screen.getByText(/Bold: model's pick · BET: this strategy's bet\. Bets 1 of these 2 bouts at \$50 each/)).toBeTruthy()
-    expect(screen.getByText('BET')).toBeTruthy()
+    expect(screen.getAllByText('BET')).toHaveLength(2) // one beside the name (sm up), one on the percent row (phone)
     expect(screen.getByText('$50 on Pereira wins $83')).toBeTruthy()
     expect(screen.getByText('No bet: no line yet.')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Open in the builder' }).getAttribute('href')).toBe('/analytics/betting-insights?preset=dog-hunter')
@@ -142,12 +142,12 @@ describe('Betting Analytics on fight night', () => {
     expect(await screen.findByText('$50 on Pereira wins $83')).toBeTruthy()
     cleanup()
     renderLive(live('2030-01-02T02:20:00Z', 'in_progress'))
-    expect(await screen.findByText('$50 on Pereira at +165, locked when the section started')).toBeTruthy()
+    expect(await screen.findByText('$50 on Pereira at +165, locked')).toBeTruthy()
   })
 
   it('hides the bet result with the fight result, and shows it once revealed', async () => {
     renderLive(live('2030-01-02T02:40:00Z', 'final', 'b'))
-    expect(await screen.findByText('$50 on Pereira at +165 · bet result hidden with the fight result')).toBeTruthy()
+    expect(await screen.findByText('$50 on Pereira at +165 · result hidden')).toBeTruthy()
     expect(screen.queryByText(/lost/)).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Show result' }))
     expect(screen.getByText('lost $50')).toBeTruthy()

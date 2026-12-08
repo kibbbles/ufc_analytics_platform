@@ -103,7 +103,7 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
     const c = boutChips(fight, ranked)
     if (!c.a && !c.b) {
       return (
-        <p className={`relative mt-1 text-xs ${MUTED_TEXT}`}>
+        <p className={`relative mt-3 text-xs ${MUTED_TEXT}`}>
           {hasLine(fight) ? 'No ranked strategy bets this bout.' : 'No line yet: strategies bet once the odds are in.'}
         </p>
       )
@@ -128,7 +128,7 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
   const bet = boutBet(fight, preset.strategy)
   if (!bet) {
     return (
-      <p className={`relative mt-1 text-xs ${MUTED_TEXT}`}>
+      <p className={`relative mt-3 text-xs ${MUTED_TEXT}`}>
         {hasLine(fight) ? 'No bet on this bout.' : 'No bet: no line yet.'}
       </p>
     )
@@ -138,15 +138,15 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
   let line: ReactNode = `$${bet.stake} on ${who} wins ${dollars(bet.toWin)}`
   if (off) line = `${at}: the bout is off, so no bet.`
   else if (live?.status === 'final' && live.result) {
-    if (!live.revealed) line = `${at} · bet result hidden with the fight result`
+    if (!live.revealed) line = `${at} · result hidden`
     else {
       const o = betOutcome(bet, live.result)
       line = !o ? at : o.kind === 'push'
         ? `${at}: stake returned (${live.result.outcome === 'draw' ? 'draw' : 'no contest'})`
         : <>{at}: <b className={o.kind === 'won' ? UP : DOWN}>{o.kind === 'won' ? `won ${dollars(o.amount)}` : `lost ${dollars(o.amount)}`}</b></>
     }
-  } else if (live?.locked) line = `${at}, locked when the section started`
+  } else if (live?.locked) line = `${at}, locked`
   return (
-    <p className={`relative mt-1 text-xs ${SECONDARY_TEXT} ${bet.side === 'a' ? 'text-left' : 'text-right'}`}>{line}</p>
+    <p className={`relative mt-3 text-xs ${SECONDARY_TEXT} ${bet.side === 'a' ? 'text-left' : 'text-right'}`}>{line}</p>
   )
 }

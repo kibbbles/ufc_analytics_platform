@@ -12,10 +12,15 @@ interface Props {
   live?: BoutLive
 }
 
-/** Marks the fighter the chosen strategy bets on. */
-function BetTag() {
+/**
+ * Marks the fighter the chosen strategy bets on: beside the name from sm up, and
+ * on the percent row on a phone, where the name needs the whole width.
+ */
+function BetTag({ phone }: { phone?: boolean }) {
   return (
-    <span className="shrink-0 rounded border border-current px-1 py-px text-[10px] font-bold leading-none tracking-wide">
+    <span
+      className={`type-badge shrink-0 self-center rounded border border-current px-1 leading-4 ${phone ? 'sm:hidden' : 'hidden sm:inline-block'}`}
+    >
       BET
     </span>
   )
@@ -85,6 +90,7 @@ export default function UpcomingFightCard({ fight, live }: Props) {
             <span className="truncate">{fighter_a_name ?? EMPTY}</span>
           </span>
           <span className="flex items-baseline gap-2">
+            {betSide === 'a' && <BetTag phone />}
             <span className={`font-mono text-md tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probA)}
             </span>
@@ -101,6 +107,7 @@ export default function UpcomingFightCard({ fight, live }: Props) {
             <span className={`font-mono text-md tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probB)}
             </span>
+            {betSide === 'b' && <BetTag phone />}
           </span>
         </span>
       </Link>
