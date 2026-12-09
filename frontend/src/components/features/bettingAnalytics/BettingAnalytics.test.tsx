@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { StrictMode } from 'react'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import type { BettingPick, LiveEvent, UpcomingFight } from '@t/api'
 import { CalculatorProvider } from '@store/CalculatorContext'
 import { StrategyLensProvider } from '@store/StrategyLensProvider'
@@ -54,14 +55,26 @@ afterEach(() => {
   localStorage.clear()
 })
 
-async function openPage() {
+function Where() {
+  return <output data-testid="search">{useLocation().search}</output>
+}
+
+// StrictMode as in main.tsx: it runs effects twice on mount, which a card open from the URL must survive.
+function renderAt(url: string) {
   render(
-    <MemoryRouter initialEntries={['/upcoming']}>
-      <CalculatorProvider>
-        <UpcomingPage />
-      </CalculatorProvider>
-    </MemoryRouter>,
+    <StrictMode>
+      <MemoryRouter initialEntries={[url]}>
+        <CalculatorProvider>
+          <UpcomingPage />
+        </CalculatorProvider>
+        <Where />
+      </MemoryRouter>
+    </StrictMode>,
   )
+}
+
+async function openPage() {
+  renderAt('/upcoming')
   await userEvent.click(await screen.findByRole('button', { name: /UFC 335: Test/ }))
   await screen.findByText('Alex Pereira')
 }
@@ -109,6 +122,47 @@ describe('Betting Analytics on the Upcoming page', () => {
     await openPage()
     expect(screen.getByRole('switch', { name: 'Betting Analytics' }).getAttribute('aria-checked')).toBe('true')
     expect(await screen.findByRole('combobox', { name: /Strategy/ })).toBeTruthy()
+  })
+})
+
+describe('The Upcoming view in the URL', () => {
+  const search = () => screen.getByTestId('search').textContent
+
+  it('keeps the open card, the open list and the strategy in the URL', async () => {
+    localStorage.setItem('betting-analytics', 'on')
+    await openPage()
+    expect(search()).toBe('?event=E1')
+    await userEvent.click(await screen.findByRole('button', { name: /Dog hunter/ }))
+    expect(search()).toBe('?event=E1&list=U1')
+    const list = screen.getByText('Backing Alex Pereira').closest('div')!.parentElement!
+    await userEvent.click(within(list).getByRole('button', { name: /Dog hunter \(\+150 or longer\)/ }))
+    expect(search()).toBe('?event=E1&strategy=dog-hunter')
+  })
+
+  it('opens a shared link on the same card and list, with Betting Analytics on even where it was left off', async () => {
+    renderAt('/upcoming?event=E1&list=U1')
+    expect(await screen.findByText('Backing Alex Pereira')).toBeTruthy()
+    expect(screen.getByRole('switch', { name: 'Betting Analytics' }).getAttribute('aria-checked')).toBe('true')
+    expect(localStorage.getItem('betting-analytics')).toBeNull()
+  })
+
+  it('shows the top 5 strategies, then every one after "Show all"', async () => {
+    renderAt('/upcoming?event=E1&list=U1')
+    const chips = await screen.findAllByRole('button', { name: /Show the strategies betting this bout/ })
+    const total = chips.reduce((n, c) => n + 1 + Number(c.getAttribute('aria-label')!.match(/and (\d+) more/)?.[1] ?? 0), 0)
+    const rows = () => screen.getAllByText(/Within normal luck|Bigger than normal luck/).length
+    expect(total).toBeGreaterThan(5)
+    expect(rows()).toBeLessThanOrEqual(6)
+    await userEvent.click(screen.getByRole('button', { name: `Show all ${total}` }))
+    expect(rows()).toBe(total)
+    expect(search()).toBe('?event=E1&list=U1&all=1')
+  })
+
+  it('turning the switch off clears the strategy and the open list', async () => {
+    renderAt('/upcoming?event=E1&list=U1&strategy=dog-hunter')
+    await userEvent.click(await screen.findByRole('switch', { name: 'Betting Analytics' }))
+    expect(search()).toBe('?event=E1')
+    expect(screen.getByRole('switch', { name: 'Betting Analytics' }).getAttribute('aria-checked')).toBe('false')
   })
 })
 

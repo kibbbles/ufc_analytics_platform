@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { analyticsService } from '@services/analyticsService'
 import type { BettingPick } from '@t/api'
 import { useBettingAnalytics } from '@hooks/useBettingAnalytics'
+import { useUrlState } from '@hooks/useUrlState'
 import { useCalculator } from '@hooks/useCalculator'
 import { PRESETS, presetById, rankPresets } from '@utils/betting'
 import { StrategyLensContext, type StrategyChoice, type StrategyLensValue } from './strategyLensContextValue'
@@ -20,42 +20,45 @@ function loadPicks(): Promise<BettingPick[]> {
   return picksRequest
 }
 
+/** URL keys that only mean something with Betting Analytics on: the strategy, and a bout's open strategy list. */
+const LENS_KEYS = { strategy: null, list: null, all: null }
+
 /**
  * Betting Analytics for the Upcoming page: the switch, the strategy chosen in
  * the picker (kept in the URL as ?strategy=, absent for All strategies), and
  * the ranking from Betting Insights, fetched only once the switch is on.
+ *
+ * A link that carries a strategy or an open list shows Betting Analytics even
+ * where the switch was left off, so it opens the view it was shared from;
+ * the saved setting changes only when the switch is used.
  */
 export function StrategyLensProvider({ children }: { children: ReactNode }) {
-  const [on, setOn] = useBettingAnalytics()
+  const [saved, setOn] = useBettingAnalytics()
   const { setOpen: setCalculatorOpen } = useCalculator()
-  const [params, setParams] = useSearchParams()
+  const [params, patch] = useUrlState()
+  const on = saved || params.has('strategy') || params.has('list')
   const preset = useMemo(() => {
     const p = presetById(params.get('strategy'))
     return p ?? null
   }, [params])
   const choice: StrategyChoice = preset?.id ?? 'all'
 
+  // Choosing a strategy leaves the chips, so any open list closes with it.
   const setChoice = useCallback(
-    (c: StrategyChoice) =>
-      setParams(
-        (p) => {
-          const n = new URLSearchParams(p)
-          if (c === 'all') n.delete('strategy')
-          else n.set('strategy', c)
-          return n
-        },
-        { replace: true },
-      ),
-    [setParams],
+    (c: StrategyChoice) => patch({ strategy: c === 'all' ? null : c, list: null, all: null }),
+    [patch],
   )
 
   const switchTo = useCallback(
     (next: boolean) => {
       setOn(next)
-      // Off hides the calculator too, so close it rather than leave it open behind a hidden button.
-      if (!next) setCalculatorOpen(false)
+      if (!next) {
+        // Off hides the calculator too, so close it rather than leave it open behind a hidden button.
+        setCalculatorOpen(false)
+        patch(LENS_KEYS)
+      }
     },
-    [setOn, setCalculatorOpen],
+    [setOn, setCalculatorOpen, patch],
   )
 
   const [picks, setPicks] = useState<BettingPick[] | null>(null)

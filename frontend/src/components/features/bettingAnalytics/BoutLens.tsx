@@ -1,8 +1,9 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { LiveBoutStatus, LiveResult, UpcomingFight } from '@t/api'
 import { useStrategyLens } from '@hooks/useStrategyLens'
+import { useUrlState } from '@hooks/useUrlState'
 import { oddsLabel, roiLabel } from '@utils/betting'
-import { betOutcome, boutBet, boutChips, hasLine, missingTraits, type Chip, type LensEntry } from '@utils/strategyLens'
+import { LIST_TOP, betOutcome, boutBet, boutChips, hasLine, listShown, missingTraits, type Chip, type LensEntry } from '@utils/strategyLens'
 import { BORDER, DOWN, MUTED_TEXT, PRIMARY_TEXT, SECONDARY_TEXT, SURFACE, UP } from './styles'
 
 /** What the live card knows about a bout on fight night. */
@@ -41,8 +42,14 @@ function ChipButton({ chip, open, controls, onClick, align }: {
   )
 }
 
-function StrategyList({ id, groups, onPick }: {
-  id: string; groups: { title: string; items: LensEntry[] }[]; onPick: (id: string) => void
+function StrategyList({ id, groups, total, anyBeyondLuck, onShowAll, onPick }: {
+  id: string
+  groups: { title: string; items: LensEntry[] }[]
+  total: number
+  /** Over every strategy on the bout, shown or not. */
+  anyBeyondLuck: boolean
+  onShowAll: (() => void) | null
+  onPick: (id: string) => void
 }) {
   return (
     <div id={id} className={`mt-1.5 overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]`}>
@@ -75,9 +82,18 @@ function StrategyList({ id, groups, onPick }: {
           </ul>
         </div>
       ))}
+      {onShowAll && (
+        <button
+          type="button"
+          onClick={onShowAll}
+          className={`flex min-h-11 w-full items-center justify-center border-t px-2.5 text-sm font-semibold transition-colors ${BORDER} ${PRIMARY_TEXT} hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30`}
+        >
+          Show all {total}
+        </button>
+      )}
       <p className={`border-t px-2.5 py-2 text-xs leading-normal ${BORDER} ${MUTED_TEXT}`}>
         Strategies overlap, so how many back a fighter is not evidence.
-        {groups.every((g) => g.items.every((it) => !it.beyondLuck))
+        {!anyBeyondLuck
           ? ' None of these has beaten normal luck.'
           : ' With 50 strategies, a couple beat normal luck by chance.'}{' '}
         Tap one to see this card through it.
@@ -93,7 +109,10 @@ function StrategyList({ id, groups, onPick }: {
  */
 export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?: BoutLive }) {
   const lens = useStrategyLens()
-  const [open, setOpen] = useState(false)
+  // The open list and whether it shows every strategy are ?list= and ?all=, so Back and a shared link reopen it.
+  const [params, patch] = useUrlState()
+  const open = params.get('list') === fight.id
+  const showAll = open && params.get('all') === '1'
   const listId = useId()
   if (!lens || !lens.on || lens.status !== 'ready') return null
   const { preset, ranked, setChoice } = lens
@@ -108,11 +127,13 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
         </p>
       )
     }
+    const shown = listShown(c, showAll)
+    const total = c.list.a.length + c.list.b.length
     const groups = [
-      { title: `Backing ${fight.fighter_a_name ?? 'TBA'}`, items: c.list.a },
-      { title: `Backing ${fight.fighter_b_name ?? 'TBA'}`, items: c.list.b },
+      { title: `Backing ${fight.fighter_a_name ?? 'TBA'}`, items: shown.a },
+      { title: `Backing ${fight.fighter_b_name ?? 'TBA'}`, items: shown.b },
     ].filter((g) => g.items.length)
-    const toggle = () => setOpen((o) => !o)
+    const toggle = () => patch({ list: open ? null : fight.id, all: null })
     return (
       // relative: above the row's stretched link, so taps reach the chips.
       <div className="relative">
@@ -120,7 +141,16 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
           <span className="min-w-0">{c.a && <ChipButton chip={c.a} open={open} controls={listId} onClick={toggle} align="left" />}</span>
           <span className="min-w-0 text-right">{c.b && <ChipButton chip={c.b} open={open} controls={listId} onClick={toggle} align="right" />}</span>
         </div>
-        {open && <StrategyList id={listId} groups={groups} onPick={(id) => { setOpen(false); setChoice(id) }} />}
+        {open && (
+          <StrategyList
+            id={listId}
+            groups={groups}
+            total={total}
+            anyBeyondLuck={[...c.list.a, ...c.list.b].some((it) => it.beyondLuck)}
+            onShowAll={!showAll && total > LIST_TOP ? () => patch({ all: 1 }) : null}
+            onPick={setChoice}
+          />
+        )}
       </div>
     )
   }

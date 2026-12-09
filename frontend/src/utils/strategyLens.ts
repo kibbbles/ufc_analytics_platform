@@ -153,6 +153,23 @@ export function boutChips(f: UpcomingFight, ranked: Ranked[]): BoutChips {
   return { a: chip(list.a), b: chip(list.b), list }
 }
 
+/** How many strategies a bout's list shows before "Show all". */
+export const LIST_TOP = 5
+
+/**
+ * The strategies a bout's list shows, by the fighter they back: every one, or
+ * the LIST_TOP best-ranked across both fighters. Each fighter's chip strategy
+ * is always shown, so tapping a chip never opens a list without it; that can
+ * make one more than LIST_TOP.
+ */
+export function listShown(c: BoutChips, all: boolean): BoutChips['list'] {
+  if (all) return c.list
+  const top = new Set([...c.list.a, ...c.list.b].sort((x, y) => x.rank - y.rank).slice(0, LIST_TOP).map((e) => e.id))
+  if (c.a) top.add(c.a.top.id)
+  if (c.b) top.add(c.b.top.id)
+  return { a: c.list.a.filter((e) => top.has(e.id)), b: c.list.b.filter((e) => top.has(e.id)) }
+}
+
 /** A strategy's record on Betting Insights, as the single-strategy view states it. */
 export interface StrategyRecord {
   rank: number

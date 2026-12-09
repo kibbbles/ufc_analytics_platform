@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Header from './Header'
+import ScrollRestorer from './ScrollRestorer'
 import { ToastContainer } from '@components/common'
 import ChatWidget from '@components/features/ChatWidget/ChatWidget'
 import { useCalculator } from '@hooks/useCalculator'
@@ -18,6 +19,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)] text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
+      <ScrollRestorer />
       <Header />
       {/* pb-24 (96px) clears the floating chat button (56px, 16px from the
           bottom), so the last thing on a page, often its pagination, can

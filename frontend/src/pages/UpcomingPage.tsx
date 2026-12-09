@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import { useApi } from '@hooks/useApi'
+import { useUrlState } from '@hooks/useUrlState'
 import { upcomingService } from '@services/upcomingService'
 import UpcomingEventAccordion from '@components/features/UpcomingEventAccordion'
 import LoadingSkeleton from '@components/common/LoadingSkeleton'
@@ -25,13 +25,15 @@ function Calculator() {
 function Upcoming() {
   const { data, loading, error } = useApi(() => upcomingService.getEvents(), [])
 
-  // All collapsed by default — user opens what they want
-  const [openId, setOpenId] = useState<string>('')
+  // All collapsed by default; the open card is ?event=, so Back and a shared link reopen it.
+  const [params, patch] = useUrlState()
+  const openId = params.get('event') ?? ''
 
   const events = data?.data ?? []
 
+  // A bout's strategy list belongs to the card it is on, so switching cards closes it.
   function handleToggle(id: string) {
-    setOpenId((prev) => (prev === id ? '' : id))
+    patch({ event: openId === id ? null : id, list: null, all: null })
   }
 
   return (

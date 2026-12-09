@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { BettingPick, UpcomingFight, UpcomingFightTraits } from '@t/api'
 import { PRESETS, SMALL_SAMPLE, placeBet, presetById, rankPresets, type Ranked } from './betting'
 import {
-  asPick, betOutcome, boutBet, boutChips, boutSide, boutSides, hasLine, missingTraits, needsTraits, strategyRecord,
+  LIST_TOP, asPick, betOutcome, boutBet, boutChips, boutSide, boutSides, hasLine, listShown, missingTraits, needsTraits, strategyRecord,
 } from './strategyLens'
 
 function fight(over: Partial<UpcomingFight> = {}, prob: number | null = 0.62): UpcomingFight {
@@ -246,5 +246,25 @@ describe('chip labels', () => {
     const chips = PRESETS.map((p) => p.chip)
     expect(new Set(chips).size).toBe(PRESETS.length)
     for (const c of chips) expect(c.length).toBeLessThanOrEqual(22)
+  })
+})
+
+describe('listShown', () => {
+  const entry = (id: string, rank: number) => ({ id, name: id, chip: id, rank, roi: 0, bets: 60, beyondLuck: false })
+  const chips = (a: ReturnType<typeof entry>[], b: ReturnType<typeof entry>[]) =>
+    ({ a: a.length ? { top: a[0], more: a.length - 1 } : null, b: b.length ? { top: b[0], more: b.length - 1 } : null, list: { a, b } })
+
+  it('shows the 5 best-ranked across both fighters, or every one', () => {
+    const c = chips([entry('a1', 1), entry('a2', 4), entry('a3', 9)], [entry('b1', 2), entry('b2', 3), entry('b3', 5), entry('b4', 7)])
+    const top = listShown(c, false)
+    expect([...top.a, ...top.b].map((e) => e.id)).toEqual(['a1', 'a2', 'b1', 'b2', 'b3'])
+    expect(listShown(c, true)).toBe(c.list)
+  })
+
+  it("keeps each fighter's chip strategy even when it ranks below the top 5", () => {
+    const c = chips([entry('a1', 1), entry('a2', 2), entry('a3', 3), entry('a4', 4), entry('a5', 5)], [entry('b1', 12), entry('b2', 20)])
+    const top = listShown(c, false)
+    expect(top.a).toHaveLength(LIST_TOP)
+    expect(top.b.map((e) => e.id)).toEqual(['b1'])
   })
 })
