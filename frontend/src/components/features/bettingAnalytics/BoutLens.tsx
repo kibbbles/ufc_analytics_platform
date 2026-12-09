@@ -2,7 +2,7 @@ import { useId, useState, type ReactNode } from 'react'
 import type { LiveBoutStatus, LiveResult, UpcomingFight } from '@t/api'
 import { useStrategyLens } from '@hooks/useStrategyLens'
 import { oddsLabel, roiLabel } from '@utils/betting'
-import { betOutcome, boutBet, boutChips, hasLine, type Chip, type LensEntry } from '@utils/strategyLens'
+import { betOutcome, boutBet, boutChips, hasLine, missingTraits, type Chip, type LensEntry } from '@utils/strategyLens'
 import { BORDER, DOWN, MUTED_TEXT, PRIMARY_TEXT, SECONDARY_TEXT, SURFACE, UP } from './styles'
 
 /** What the live card knows about a bout on fight night. */
@@ -129,7 +129,11 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
   if (!bet) {
     return (
       <p className={`relative mt-3 text-xs ${MUTED_TEXT}`}>
-        {hasLine(fight) ? 'No bet on this bout.' : 'No bet: no line yet.'}
+        {!hasLine(fight)
+          ? 'No bet: no line yet.'
+          : missingTraits(fight, preset.strategy)
+            ? "No bet: a fighter isn't in the database yet, so this strategy can't judge the bout."
+            : 'No bet on this bout.'}
       </p>
     )
   }

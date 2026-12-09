@@ -4,8 +4,7 @@ import { analyticsService } from '@services/analyticsService'
 import type { BettingPick } from '@t/api'
 import { useBettingAnalytics } from '@hooks/useBettingAnalytics'
 import { useCalculator } from '@hooks/useCalculator'
-import { presetById, rankPresets } from '@utils/betting'
-import { UPCOMING_PRESETS } from '@utils/strategyLens'
+import { PRESETS, presetById, rankPresets } from '@utils/betting'
 import { StrategyLensContext, type StrategyChoice, type StrategyLensValue } from './strategyLensContextValue'
 
 // The settled picks change once a week, so one fetch serves the whole visit.
@@ -32,7 +31,7 @@ export function StrategyLensProvider({ children }: { children: ReactNode }) {
   const [params, setParams] = useSearchParams()
   const preset = useMemo(() => {
     const p = presetById(params.get('strategy'))
-    return p && UPCOMING_PRESETS.includes(p) ? p : null
+    return p ?? null
   }, [params])
   const choice: StrategyChoice = preset?.id ?? 'all'
 
@@ -75,7 +74,7 @@ export function StrategyLensProvider({ children }: { children: ReactNode }) {
   const ranked = useMemo(() => (picks ? rankPresets(picks) : []), [picks])
   const options = useMemo(() => {
     const rank = new Map(ranked.map((r) => [r.id, r.rank]))
-    return [...UPCOMING_PRESETS].sort((a, b) => (rank.get(a.id) ?? 99) - (rank.get(b.id) ?? 99))
+    return [...PRESETS].sort((a, b) => (rank.get(a.id) ?? 99) - (rank.get(b.id) ?? 99))
   }, [ranked])
 
   const value: StrategyLensValue = {
