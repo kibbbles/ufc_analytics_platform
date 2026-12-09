@@ -2,7 +2,7 @@
 
 Routes:
     GET /upcoming/events            All upcoming events ordered by date ASC
-    GET /upcoming/events/{id}       Single event + full fight card + predictions
+    GET /upcoming/events/{id}       Single event + full fight card + predictions + pre-fight traits
     GET /upcoming/bouts             Every predicted bout, light, for the odds calculator
     GET /upcoming/fights/{id}       Single fight + prediction
     GET /upcoming/fights/{id}/breakdown  Style percentiles + why the model leans
@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from analytics.bout_traits import upcoming_traits
 from api.dependencies import get_db
 from api.v1.fight_breakdown import build_breakdown
 from schemas.upcoming import (
@@ -140,11 +141,13 @@ def get_upcoming_event(event_id: str, db: Session = Depends(get_db)):
         ORDER BY uf.position ASC NULLS LAST, uf.id ASC
     """), {"event_id": event_id}).mappings().all()
 
+    traits = upcoming_traits(db.connection(), [dict(r) for r in fight_rows])
     fights = [
         UpcomingFightResponse(
             **{k: v for k, v in dict(r).items()
                if k in UpcomingFightResponse.model_fields},
             prediction=_prediction_from_row(r),
+            traits=traits[r["id"]],
         )
         for r in fight_rows
     ]
@@ -234,6 +237,7 @@ def get_upcoming_fight(fight_id: str, db: Session = Depends(get_db)):
         **{k: v for k, v in dict(row).items()
            if k in UpcomingFightResponse.model_fields},
         prediction=_prediction_from_row(row),
+        traits=upcoming_traits(db.connection(), [dict(row)])[row["id"]],
     )
 
 

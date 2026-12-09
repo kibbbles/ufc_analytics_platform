@@ -19,7 +19,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from analytics import betting_picks, style_profile
+from analytics import betting_picks, bout_traits, style_profile
 from api.main import app
 from db.database import engine
 
@@ -137,7 +137,7 @@ def test_each_fighters_situation_matches_their_previous_fight():
 
 
 def test_weight_moves_compare_divisions_on_one_ladder():
-    move = betting_picks.weight_move
+    move = bout_traits.weight_move
     assert move("Welterweight", "Lightweight") == 1
     assert move("Lightweight", "Welterweight") == -1
     assert move("Lightweight", "Lightweight") == 0
@@ -168,22 +168,22 @@ def test_a_snapshot_decides_height_and_reach():
     r = _row(traits_source="snapshot", height_a_inches=73.0, height_b_inches=71.0,
              reach_a_inches=None, reach_b_inches=70.0)
     f = {"height_diff_inches": -9.0, "reach_diff_inches": 9.0}
-    assert betting_picks._gap_before(r, f, "height") == 2.0
+    assert bout_traits._gap_before(r, f, "height") == 2.0
     # Unknown before the fight stays unknown, whatever the fighter table says now.
-    assert betting_picks._gap_before(r, f, "reach") is None
+    assert bout_traits._gap_before(r, f, "reach") is None
 
 
 def test_without_a_snapshot_the_model_inputs_decide_even_when_unknown():
     r = _row()
-    assert betting_picks._gap_before(r, {"reach_diff_inches": 1.25}, "reach") == 1.2
-    assert betting_picks._gap_before(r, {"height_diff_inches": None}, "height") is None
+    assert bout_traits._gap_before(r, {"reach_diff_inches": 1.25}, "reach") == 1.2
+    assert bout_traits._gap_before(r, {"height_diff_inches": None}, "height") is None
 
 
 def test_an_older_row_uses_values_proven_before_the_fight_or_none():
     proven = _row(height_a_inches=70.0, height_b_inches=72.0)
-    assert betting_picks._gap_before(proven, {}, "height") == -2.0
+    assert bout_traits._gap_before(proven, {}, "height") == -2.0
     # Not in the model inputs and not proven: unknown, so no strategy bets on it.
-    assert betting_picks._gap_before(proven, {}, "reach") is None
+    assert bout_traits._gap_before(proven, {}, "reach") is None
 
 
 def test_picks_never_read_height_or_reach_from_todays_fighter_table():
