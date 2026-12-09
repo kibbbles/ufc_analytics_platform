@@ -93,7 +93,13 @@ CREATE TABLE upcoming_predictions (
     predicted_at     TIMESTAMPTZ,
     pipeline_version TEXT,
     explanation_json   JSONB,
-    explanation_status TEXT
+    explanation_status TEXT,
+    height_a_inches  DOUBLE PRECISION,
+    height_b_inches  DOUBLE PRECISION,
+    reach_a_inches   DOUBLE PRECISION,
+    reach_b_inches   DOUBLE PRECISION,
+    win_streak_a     INTEGER,
+    win_streak_b     INTEGER
 );
 """
 
