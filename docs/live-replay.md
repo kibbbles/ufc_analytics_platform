@@ -281,19 +281,38 @@ It reads the database as `live_preview` and Google Cloud through `gcloud`, and c
 It shows the event's poll window, the poller's last request and its HTTP status, polls and errors in the last 15 minutes, each bout's status and whether its result is shown or held, and the recorder's trigger and last execution.
 It ends with "No problems found." and exit code 0, or a list under "Problems" and exit code 1.
 
-### Dress rehearsal on the day
+### Dress rehearsal
 
-Run the preview and the health check a few hours before the window opens (15 minutes before the first section).
-Do it after the Saturday prediction refresh, which runs at 14:41 UTC through Cloud Scheduler (`dispatch-upcoming-sat`) and may change the card.
+Run the preview and the health check any time from 00:00 UTC on the day before the event, when the live bar first appears.
+For UFC 335 (Saturday Dec 12) that is any time from 00:00 UTC on Dec 11, which is 7 PM Eastern on Thursday Dec 10.
 If everything is right:
 
-- The preview shows the live bar with "Starts" and the first section's local time, an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
-- The health check shows the window not open yet, the poller's last request under a minute old with HTTP 200 throughout the last 15 minutes, no polls and no bouts yet, and the recorder trigger enabled for that evening.
-  The recorder's last execution is an earlier one, marked as before this event.
-  It ends with "No problems found."
-- The health check's bout count matches the card on UFC.com.
+- The preview shows the live bar reading "Starts 4:00 PM" and "results hidden".
+  The bar gives the time only, with no day, so on Thursday it means Saturday.
+- It also shows an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
+- The health check shows the window not open yet, opening 2026-12-12 20:45:00 UTC (3:45 PM Eastern), 15 minutes before the first section.
+- The poller's last request is under a minute old, with 15 requests and HTTP 200 for all of them in the last 15 minutes.
+  The poller is called every minute all week, but it writes nothing until the window opens.
+- There are no polls and no bouts with a result yet.
+- The recorder trigger `kabes-maybes-recorder-dec12` is enabled, next run 2026-12-12 20:50:00 UTC (3:50 PM Eastern).
+  Its last execution is the Dec 5 one, marked as before this event.
+- The health check ends with "No problems found." and exit code 0.
+- Its bout count matches the card on UFC.com (13 for UFC 335 after the Dec 8 run).
+
+Don't press "Reveal all results" or "Show result" in the rehearsal.
+The browser remembers that choice per event, so on fight night the preview would open with those results shown.
+If you pressed one, press "Hide all results" before you close the page.
+
+The card can still change after the rehearsal: the Friday prediction run (17:47 UTC) and the Saturday one (14:41 UTC, Cloud Scheduler `dispatch-upcoming-sat`) both refresh it.
+On fight night, check the bout count against UFC.com again when you start the preview.
 
 If the live bar is missing, check the API window for a `/live/events/<id>` request: a 404 there means the API was not started with this script.
+
+### Starting late on fight night
+
+The poller, the recorder and the prediction runs run in Google Cloud and GitHub, so none of them need this computer.
+The preview only reads what the poller has already written, so starting it after the card has begun shows every bout so far, with each result hidden until you reveal it.
+Start it with the same two commands, from the checkout whose `.env` holds `LIVE_PREVIEW_DATABASE_URL`.
 
 ## Automated checks
 
