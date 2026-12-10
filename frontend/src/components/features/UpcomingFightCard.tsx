@@ -2,9 +2,28 @@ import { Link } from 'react-router-dom'
 import type { UpcomingFight } from '@t/api'
 import { Badge } from '@components/common'
 import { EMPTY } from '@utils/format'
+import { useStrategyLens } from '@hooks/useStrategyLens'
+import { boutSide } from '@utils/strategyLens'
+import BoutLens, { type BoutLive } from './bettingAnalytics/BoutLens'
 
 interface Props {
   fight: UpcomingFight
+  /** Fight-night state, from the live card: locks the bet and hides its result with the fight's. */
+  live?: BoutLive
+}
+
+/**
+ * Marks the fighter the chosen strategy bets on: beside the name from sm up, and
+ * on the percent row on a phone, where the name needs the whole width.
+ */
+function BetTag({ phone }: { phone?: boolean }) {
+  return (
+    <span
+      className={`type-badge shrink-0 self-center rounded border border-current px-1 leading-4 ${phone ? 'sm:hidden' : 'hidden sm:inline-block'}`}
+    >
+      BET
+    </span>
+  )
 }
 
 function pct(value: number | null): string {
@@ -29,7 +48,7 @@ const SECONDARY_TEXT = 'text-[var(--color-text-secondary-light)] dark:text-[var(
 const MUTED_TEXT = 'text-[var(--color-text-muted)]'
 const ACCENT_TEXT = 'text-[var(--color-accent-light)] dark:text-[var(--color-accent)]'
 
-export default function UpcomingFightCard({ fight }: Props) {
+export default function UpcomingFightCard({ fight, live }: Props) {
   const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_interim_title,
           prediction, implied_prob_a, odds_a, odds_b } = fight
 
@@ -40,6 +59,8 @@ export default function UpcomingFightCard({ fight }: Props) {
   const conviction = hasPrediction ? (Math.max(probA, probB) - 0.5) * 2 : null
   const hasLine = implied_prob_a != null
   const hasOdds = odds_a != null && odds_b != null
+  const lens = useStrategyLens()
+  const betSide = lens?.on && lens.preset ? boutSide(fight, lens.preset.strategy) : null
 
   return (
     // The whole row is the link: the Link's ::after stretches over the row.
@@ -63,26 +84,30 @@ export default function UpcomingFightCard({ fight }: Props) {
         to={`/upcoming/fights/${fight.id}`}
         className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} after:absolute after:inset-0 after:content-[''] sm:flex sm:items-baseline sm:justify-between sm:gap-4`}
       >
-        <span className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
-          <span className={`truncate text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
-            {fighter_a_name ?? EMPTY}
+        <span className="flex min-w-0 flex-col gap-0.5 max-sm:justify-between sm:flex-row sm:items-baseline sm:gap-3">
+          <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
+            {betSide === 'a' && <BetTag />}
+            <span className="min-w-0 break-words sm:truncate">{fighter_a_name ?? EMPTY}</span>
           </span>
           <span className="flex items-baseline gap-2">
+            {betSide === 'a' && <BetTag phone />}
             <span className={`font-mono text-md tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probA)}
             </span>
             {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>}
           </span>
         </span>
-        <span className="flex min-w-0 flex-col items-end gap-0.5 text-right sm:flex-row-reverse sm:items-baseline sm:gap-3">
-          <span className={`truncate text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
-            {fighter_b_name ?? EMPTY}
+        <span className="flex min-w-0 flex-col items-end gap-0.5 text-right max-sm:justify-between sm:flex-row-reverse sm:items-baseline sm:gap-3">
+          <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
+            <span className="min-w-0 break-words sm:truncate">{fighter_b_name ?? EMPTY}</span>
+            {betSide === 'b' && <BetTag />}
           </span>
           <span className="flex items-baseline gap-2">
             {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_b)}</span>}
             <span className={`font-mono text-md tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
               {pct(probB)}
             </span>
+            {betSide === 'b' && <BetTag phone />}
           </span>
         </span>
       </Link>
@@ -117,6 +142,8 @@ export default function UpcomingFightCard({ fight }: Props) {
       ) : (
         <p className={`mt-2 text-xs ${MUTED_TEXT}`}>No prediction for this bout yet.</p>
       )}
+
+      <BoutLens fight={fight} live={live} />
     </div>
   )
 }

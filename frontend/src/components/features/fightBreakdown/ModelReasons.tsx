@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useUrlState } from '@hooks/useUrlState'
 import type { ModelExplanation } from '@t/api'
 import { surname } from '@utils/fightSides'
 
@@ -83,7 +83,9 @@ function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string;
 }
 
 export default function ModelReasons({ explanation: e, note, nameA, nameB, past = false }: Props) {
-  const [showAll, setShowAll] = useState(false)
+  // ?inputs=all, so Back to the fight keeps every input showing.
+  const [params, patch] = useUrlState()
+  const showAll = params.get('inputs') === 'all'
   const lastA = surname(nameA)
   const lastB = surname(nameB)
 
@@ -174,7 +176,7 @@ export default function ModelReasons({ explanation: e, note, nameA, nameB, past 
 
       <button
         type="button"
-        onClick={() => setShowAll(s => !s)}
+        onClick={() => patch({ inputs: showAll ? null : 'all' })}
         aria-pressed={showAll}
         className="min-h-11 self-start rounded-md border border-[var(--color-border-light)] px-3.5 text-xs font-medium text-[var(--color-text-primary-light)] transition-colors hover:border-[var(--color-primary)] active:border-[var(--color-primary)] dark:border-[var(--color-border)] dark:text-[var(--color-text-primary)]"
       >

@@ -5,6 +5,8 @@ import UpcomingFightCard from './UpcomingFightCard'
 import LiveCard from './LiveCard'
 import LoadingSpinner from '@components/common/LoadingSpinner'
 import { useLiveEvent } from '@hooks/useLiveEvent'
+import StrategyPicker from './bettingAnalytics/StrategyPicker'
+import { sectionStarted } from '@utils/liveCard'
 
 interface Props {
   event: UpcomingEventListItem
@@ -46,21 +48,27 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
   // Lazy-fetch: only load fight card on first open. The ref guard dedupes
   // rather than a state flag, so nothing is set synchronously in the effect
   // body. The cancelled flag drops a resolved response if the accordion
-  // unmounts mid-flight instead of setting state on a dead component.
+  // unmounts mid-flight instead of setting state on a dead component; a
+  // request cancelled before it settled releases the guard, so a remount (or
+  // React's development double run of a card that starts open) asks again.
   useEffect(() => {
     if (!isOpen || requestedRef.current) return
     requestedRef.current = true
     let cancelled = false
+    let settled = false
     upcomingService
       .getEventWithFights(event.id)
       .then((data) => {
+        settled = true
         if (!cancelled) setFightCard(data)
       })
       .catch((err: Error) => {
+        settled = true
         if (!cancelled) setError(err.message)
       })
     return () => {
       cancelled = true
+      if (!settled) requestedRef.current = false
     }
   }, [isOpen, event.id, attempt])
 
@@ -166,7 +174,21 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
               </button>
             </div>
           )}
-          {fightCard && !loading && live && <LiveCard live={live} fights={fightCard.fights} />}
+          {fightCard && !loading && live && (
+            <LiveCard
+              live={live}
+              fights={fightCard.fights}
+              header={
+                <StrategyPicker
+                  fights={fightCard.fights}
+                  anyLocked={live.sections.some(sec => sectionStarted(live, sec.key))}
+                />
+              }
+            />
+          )}
+          {fightCard && !loading && !live && fightCard.fights.length > 0 && (
+            <StrategyPicker fights={fightCard.fights} />
+          )}
           {fightCard && !loading && !live && (
             fightCard.fights.length > 0 ? (
               fightCard.fights.map((fight) => <UpcomingFightCard key={fight.id} fight={fight} />)

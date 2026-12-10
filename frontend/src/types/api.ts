@@ -401,6 +401,31 @@ export interface UpcomingFight {
   implied_prob_a: number | null
   implied_prob_b: number | null
   prediction: UpcomingFightPrediction | null
+  /**
+   * Everything a Betting Insights strategy reads about the bout before it,
+   * with the same names and meanings as a settled pick. Null when either
+   * fighter is not in the database yet; absent from an API older than it.
+   */
+  traits?: UpcomingFightTraits | null
+}
+
+/** A bout's pre-fight traits: fighter A minus fighter B for each gap. */
+export interface UpcomingFightTraits {
+  /** Null when the card order is unknown. */
+  is_main_event: boolean | null
+  age_diff_years: number | null
+  reach_diff_inches: number | null
+  height_diff_inches: number | null
+  win_streak_diff: number | null
+  ufc_debut_a: boolean
+  ufc_debut_b: boolean
+  layoff_days_a: number | null
+  layoff_days_b: number | null
+  ko_loss_last_a: boolean
+  ko_loss_last_b: boolean
+  weight_move_a: number | null
+  weight_move_b: number | null
+  style: StylePercentiles | null
 }
 
 export interface UpcomingEventWithFights extends UpcomingEventListItem {

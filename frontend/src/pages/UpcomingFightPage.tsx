@@ -11,6 +11,7 @@ import StyleComparison from '@components/features/fightBreakdown/StyleComparison
 import ModelReasons from '@components/features/fightBreakdown/ModelReasons'
 import OddsCalculator from '@components/features/OddsCalculator'
 import { useCalculator } from '@hooks/useCalculator'
+import { useBettingAnalytics } from '@hooks/useBettingAnalytics'
 import { boutFromFight } from '@utils/calculatorBout'
 import { EMPTY } from '@utils/format'
 
@@ -69,6 +70,8 @@ export default function UpcomingFightPage() {
   // Point the shared calculator at this bout. It keeps whatever was typed for it on
   // the Upcoming page, and stays open if it was open there.
   const { show } = useCalculator()
+  // The calculator is a betting feature: it shows only with Betting Analytics on.
+  const [bettingOn] = useBettingAnalytics()
   useEffect(() => {
     if (fight) show(boutFromFight(fight))
   }, [fight, show])
@@ -98,7 +101,7 @@ export default function UpcomingFightPage() {
         </div>
       )}
 
-      {fight && <OddsCalculator />}
+      {fight && bettingOn && <OddsCalculator />}
 
       {fight && !loading && (
         <div className="flex flex-col gap-5">

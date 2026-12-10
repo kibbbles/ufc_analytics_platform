@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useApi } from '@hooks/useApi'
 import { useDebounce } from '@hooks/useDebounce'
+import { useThrottledUrlWrite, useUrlState } from '@hooks/useUrlState'
+import { parsePageParam } from '@utils/pagination'
 import { fightsService } from '@services/fightsService'
 import { LoadingSkeleton, Pagination } from '@components/common'
 import FightSearchCard from './FightSearchCard'
@@ -25,19 +27,23 @@ const METHODS = ['KO/TKO', 'Submission', 'Decision', 'No Contest', 'DQ']
 
 const PAGE_SIZE = 25
 
+/**
+ * Fight search. The filters and page are in the URL (?q=, ?wc=, ?method=,
+ * ?page=), so Back from a fight and a shared link return to the same results.
+ */
 export default function FightSearchTab() {
-  const [fighterQuery, setFighterQuery] = useState('')
-  const [weightClass, setWeightClass] = useState('')
-  const [method, setMethod] = useState('')
-  const [page, setPage] = useState(1)
-
+  const [params, patch] = useUrlState()
+  const weightClass = params.get('wc') ?? ''
+  const method = params.get('method') ?? ''
+  const page = parsePageParam(params.get('page'))
+  const setPage = (p: number) => patch({ page: p > 1 ? p : null })
+  // The box shows what is typed; the URL, and the search, follow 300 ms later.
+  const [fighterQuery, setFighterQuery] = useState(() => params.get('q') ?? '')
   const debouncedFighter = useDebounce(fighterQuery, 300)
-
-  // Reset page on any filter change (adjust-during-render, no effect)
-  const filterKey = `${debouncedFighter}|${weightClass}|${method}`
-  const [prevFilterKey, setPrevFilterKey] = useState(filterKey)
-  if (filterKey !== prevFilterKey) {
-    setPrevFilterKey(filterKey)
+  useThrottledUrlWrite(patch, { q: debouncedFighter })
+  // A new search starts again at page 1.
+  const search = (q: string) => {
+    setFighterQuery(q)
     setPage(1)
   }
 
@@ -65,13 +71,13 @@ export default function FightSearchTab() {
             type="text"
             placeholder="Search by fighter name…"
             value={fighterQuery}
-            onChange={(e) => setFighterQuery(e.target.value)}
+            onChange={(e) => search(e.target.value)}
             aria-label="Search by fighter name"
             className="w-full rounded-md border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           />
           {fighterQuery && (
             <button
-              onClick={() => setFighterQuery('')}
+              onClick={() => search('')}
               aria-label="Clear search"
               className="absolute right-2 top-1/2 -translate-y-1/2 text-lg leading-none text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)]"
             >
@@ -82,7 +88,7 @@ export default function FightSearchTab() {
 
         <select
           value={weightClass}
-          onChange={(e) => setWeightClass(e.target.value)}
+          onChange={(e) => patch({ wc: e.target.value, page: null })}
           aria-label="Filter by weight class"
           className={selectClass}
         >
@@ -94,7 +100,7 @@ export default function FightSearchTab() {
 
         <select
           value={method}
-          onChange={(e) => setMethod(e.target.value)}
+          onChange={(e) => patch({ method: e.target.value, page: null })}
           aria-label="Filter by method"
           className={selectClass}
         >
@@ -151,8 +157,8 @@ export default function FightSearchTab() {
             totalPages={data.meta.total_pages}
             total={data.meta.total}
             pageSize={PAGE_SIZE}
-            onPrev={() => setPage((p) => p - 1)}
-            onNext={() => setPage((p) => p + 1)}
+            onPrev={() => setPage(page - 1)}
+            onNext={() => setPage(page + 1)}
           />
         </>
       )}

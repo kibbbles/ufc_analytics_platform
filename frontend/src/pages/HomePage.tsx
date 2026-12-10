@@ -1,7 +1,10 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { useClampPage } from '@hooks/useClampPage'
+import { useDebounce } from '@hooks/useDebounce'
+import { useThrottledUrlWrite, useUrlState } from '@hooks/useUrlState'
+import { parsePageParam } from '@utils/pagination'
 import { pastPredictionsService } from '@services/pastPredictionsService'
 import { LoadingSkeleton, Pagination } from '@components/common'
 import ScorecardModal, { type ScorecardModalMode } from '@components/features/ScorecardModal'
@@ -25,14 +28,26 @@ const PAGE_SIZE = 10
 
 type ScorecardTab = 'events' | 'fights'
 
+const MODES: ScorecardModalMode[] = ['backtest', 'pre_fight']
+
+/**
+ * The scorecard's view lives in the URL, so Back from a fight or an event and
+ * a shared link open it again: ?view=fights, ?q= (the search), ?year=,
+ * ?page= and ?scorecard= (the open breakdown window).
+ */
 function ModelScorecard() {
-  const [modal, setModal]           = useState<ScorecardModalMode | null>(null)
-  const [tab, setTab]               = useState<ScorecardTab>('events')
-  const [page, setPage]             = useState(1)
-  const [search, setSearch]         = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
-  const [year, setYear]             = useState<number | undefined>(undefined)
-  const debounceTimer               = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [params, patch] = useUrlState()
+  const modal = MODES.find((m) => m === params.get('scorecard')) ?? null
+  const setModal = (m: ScorecardModalMode | null) => patch({ scorecard: m })
+  const tab: ScorecardTab = params.get('view') === 'fights' ? 'fights' : 'events'
+  const page = parsePageParam(params.get('page'))
+  const setPage = (p: number) => patch({ page: p > 1 ? p : null })
+  const yearParam = Number(params.get('year'))
+  const year = Number.isInteger(yearParam) && yearParam > 0 ? yearParam : undefined
+  // The box shows what is typed; the URL, and the search, follow 300 ms later.
+  const [search, setSearch]         = useState(() => params.get('q') ?? '')
+  const debouncedSearch             = useDebounce(search, 300)
+  useThrottledUrlWrite(patch, { q: debouncedSearch })
 
   // Summary (fetched once; includes available_years)
   const { data: summaryData, loading: summaryLoading, error: summaryError } = useApi(
@@ -82,36 +97,23 @@ function ModelScorecard() {
   }
 
   function handleTabChange(t: ScorecardTab) {
-    setTab(t)
     setSearch('')
-    setDebouncedSearch('')
-    setPage(1)
-    setYear(undefined)
+    patch({ view: t === 'events' ? null : t, q: null, page: null, year: null })
   }
 
   function handleSearchChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const val = e.target.value
-    setSearch(val)
+    setSearch(e.target.value)
     setPage(1)
-    if (debounceTimer.current) clearTimeout(debounceTimer.current)
-    debounceTimer.current = setTimeout(() => setDebouncedSearch(val), 300)
   }
 
   function clearSearch() {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current)
     setSearch('')
-    setDebouncedSearch('')
-    setPage(1)
+    patch({ q: null, page: null })
   }
 
   function handleYearChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    setYear(e.target.value ? Number(e.target.value) : undefined)
-    setPage(1)
+    patch({ year: e.target.value || null, page: null })
   }
-
-  useEffect(() => {
-    return () => { if (debounceTimer.current) clearTimeout(debounceTimer.current) }
-  }, [])
 
   return (
     <section>
@@ -236,8 +238,8 @@ function ModelScorecard() {
             <Pagination
               page={page}
               totalPages={eventsData.total_pages}
-              onPrev={() => setPage((p) => p - 1)}
-              onNext={() => setPage((p) => p + 1)}
+              onPrev={() => setPage(page - 1)}
+              onNext={() => setPage(page + 1)}
               onPageChange={setPage}
             />
           </>
@@ -272,8 +274,8 @@ function ModelScorecard() {
             <Pagination
               page={page}
               totalPages={fightsData.total_pages}
-              onPrev={() => setPage((p) => p - 1)}
-              onNext={() => setPage((p) => p + 1)}
+              onPrev={() => setPage(page - 1)}
+              onNext={() => setPage(page + 1)}
             />
           </>
         ) : (

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useUrlState } from '@hooks/useUrlState'
 import { analyticsService } from '@services/analyticsService'
 import { useApi } from '@hooks/useApi'
 import WeightClassFilter from '@components/features/WeightClassFilter'
@@ -45,8 +45,12 @@ function finishLede(rows: StyleEvolutionPoint[]): string | null {
 }
 
 export default function StyleEvolutionPage() {
-  const [weightClass, setWeightClass] = useState<string | null>(null)
-  const [showBreakdown, setShowBreakdown] = useState(false)
+  // ?wc= and ?view=breakdown, so Back and a shared link keep the division and the chart view.
+  const [params, patch] = useUrlState()
+  const weightClass = params.get('wc')
+  const setWeightClass = (wc: string | null) => patch({ wc })
+  const showBreakdown = params.get('view') === 'breakdown'
+  const setShowBreakdown = (on: boolean) => patch({ view: on ? 'breakdown' : null })
 
   const { data, loading, error } = useApi(
     () => analyticsService.getStyleEvolution(weightClass ?? undefined),

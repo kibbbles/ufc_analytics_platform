@@ -37,16 +37,24 @@ function setup(url: string) {
   )
 }
 
-describe('BettingInsightsPage ?preset= link', () => {
-  it('opens the builder on the linked strategy and drops the link', async () => {
+describe('BettingInsightsPage strategy in the URL', () => {
+  it('opens the builder on a ?preset= link and keeps the link while the strategy is that preset', async () => {
     setup('/analytics/betting-insights?preset=dog-hunter')
     expect(await screen.findByText(/\+150 or longer · /)).toBeTruthy()
-    await waitFor(() => expect(screen.getByTestId('search').textContent).toBe(''))
+    await waitFor(() => expect(screen.getByTestId('search').textContent).toBe('?preset=dog-hunter'))
   })
 
-  it('ignores an unknown preset and opens on the default strategy', async () => {
+  it('drops an unknown preset and opens on the default strategy', async () => {
     setup('/analytics/betting-insights?preset=nope&tab=board')
     await screen.findByRole('table')
     await waitFor(() => expect(screen.getByTestId('search').textContent).toBe('?tab=board'))
+  })
+
+  it('opens a strategy written field by field, with its stake and date range', async () => {
+    setup('/analytics/betting-insights?back=model,young&conv=10_60&stake=100&range=3M')
+    expect(await screen.findByText(/conviction \+?10pp or more/)).toBeTruthy()
+    expect(screen.getByText(/\$100 a bet/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: '3M' }).getAttribute('aria-pressed')).toBe('true')
+    await waitFor(() => expect(screen.getByTestId('search').textContent).toBe('?back=model,young&conv=10_60&stake=100&range=3M'))
   })
 })

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
+import { useThrottledUrlWrite, useUrlState } from '@hooks/useUrlState'
+import { paramsToSlip, slipToParams, type RangeId } from '@utils/slipParams'
 import { analyticsService } from '@services/analyticsService'
 import { StrategyTicker } from '@components/features/StrategyTicker'
 import StrategySlip, { type Slip } from '@components/features/StrategySlip'
@@ -22,8 +23,7 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-const RANGES = [['1M', 30], ['3M', 91], ['6M', 182], ['All', null]] as const
-type RangeId = (typeof RANGES)[number][0]
+const RANGES: readonly (readonly [RangeId, number | null])[] = [['1M', 30], ['3M', 91], ['6M', 182], ['All', null]]
 const RANGE_WORDS: Record<RangeId, string> = { '1M': 'month', '3M': '3 months', '6M': '6 months', All: '' }
 /** Slip changes that pick different fights redraw the line; sliders and the stake reshape it in place. */
 const REDRAW: (keyof Slip)[] = ['sides', 'cond', 'axes', 'wc']
@@ -88,16 +88,10 @@ export default function BettingInsightsPage() {
 }
 
 function Insights({ picks }: { picks: BettingPick[] }) {
-  const [params, setParams] = useSearchParams()
+  const [params, patch] = useUrlState()
   const asked = params.get('tab')
   const tab: TabId = TABS.find((t) => t.id === asked)?.id ?? 'build'
-  const setTab = (t: TabId) =>
-    setParams((p) => {
-      const n = new URLSearchParams(p)
-      if (t === 'build') n.delete('tab')
-      else n.set('tab', t)
-      return n
-    }, { replace: true })
+  const setTab = (t: TabId) => patch({ tab: t === 'build' ? null : t })
   // On a phone the tabs scroll sideways; keep the selected one in view.
   const tabList = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -125,20 +119,12 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     : more.r ? 'linear-gradient(to right, #000 80%, transparent)'
     : more.l ? 'linear-gradient(to left, #000 80%, transparent)' : undefined
 
-  // A ?preset= link (from the Upcoming card) opens the builder on that strategy.
-  const [slip, setSlip] = useState<Slip>(() => {
-    const p = presetById(params.get('preset'))
-    return p ? { ...p.strategy, wc: '', stake: DEFAULT_STAKE } : FRESH_SLIP()
-  })
-  // The link has done its job once the slip is loaded; drop it so editing the slip doesn't leave a stale one.
-  useEffect(() => {
-    if (!params.has('preset')) return
-    setParams((p) => {
-      const n = new URLSearchParams(p)
-      n.delete('preset')
-      return n
-    }, { replace: true })
-  }, [params, setParams])
+  // The strategy and date range live in the URL (utils/slipParams), so Back,
+  // a reload and a shared link open them again. A ?preset= link, as from the
+  // Upcoming card, opens the builder on that strategy. The slip is edited in
+  // state and written to the URL a few times a second at most, as sliders move.
+  const [initial] = useState(() => paramsToSlip(params))
+  const [slip, setSlip] = useState<Slip>(initial.slip)
   // On a phone the slip is a bottom sheet behind "Edit strategy".
   const [sheetOpen, setSheetOpen] = useState(false)
   const closeSheet = useCallback(() => setSheetOpen(false), [])
@@ -152,7 +138,8 @@ function Insights({ picks }: { picks: BettingPick[] }) {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  const [range, setRange] = useState<RangeId>('All')
+  const [range, setRange] = useState<RangeId>(initial.range)
+  useThrottledUrlWrite(patch, slipToParams(slip, range))
   const [drawKey, setDrawKey] = useState(0)
   const redraw = () => setDrawKey((k) => k + 1)
 
