@@ -238,12 +238,12 @@ export interface AgeByWeightClassPoint {
 export interface FighterStatsByWeightClass {
   weight_class: string
   avg_slpm: number
-  avg_str_acc: number    // 0–1
+  avg_str_acc: number // 0–1
   avg_sapm: number
-  avg_str_def: number    // 0–1
+  avg_str_def: number // 0–1
   avg_td_avg: number
-  avg_td_acc: number     // 0–1
-  avg_td_def: number     // 0–1
+  avg_td_acc: number // 0–1
+  avg_td_def: number // 0–1
   avg_sub_avg: number
   fighter_count: number
 }
@@ -252,12 +252,12 @@ export interface StyleStatsByWeightClassPoint {
   year: number
   weight_class: string
   avg_slpm: number
-  avg_str_acc: number         // 0–1
+  avg_str_acc: number // 0–1
   avg_sapm: number
-  avg_str_def: number         // 0–1
+  avg_str_def: number // 0–1
   avg_td_per_fight: number
-  avg_td_acc: number          // 0–1
-  avg_td_def: number          // 0–1
+  avg_td_acc: number // 0–1
+  avg_td_def: number // 0–1
   avg_sub_per_fight: number
   avg_ctrl_seconds: number
   fight_count: number
@@ -405,6 +405,71 @@ export interface UpcomingFight {
 
 export interface UpcomingEventWithFights extends UpcomingEventListItem {
   fights: UpcomingFight[]
+}
+
+// ── Live fight night (GET /live/events/{id}) ─────────────────────────────────
+
+export type LiveBoutStatus =
+  | 'upcoming'
+  | 'in_progress'
+  | 'final'
+  | 'pending'
+  | 'cancelled'
+  | 'off_card'
+
+/** What a corrected result said before UFC.com changed it. */
+export interface LivePreviousResult {
+  outcome: 'win' | 'draw' | 'no_contest' | null
+  winner_name: string | null
+  method: string | null
+  end_round: number | null
+  end_time: string | null
+}
+
+export interface LiveResult {
+  outcome: 'win' | 'draw' | 'no_contest'
+  winner_side: 'a' | 'b' | null
+  winner_name: string | null
+  method: string | null
+  end_round: number | null
+  end_time: string | null
+  /** ESPN posted the same result. False: shown from UFC.com alone, after the ESPN wait. */
+  cross_checked: boolean
+  /** Set when UFC.com changed this result after it was first shown. */
+  corrected_at: string | null
+  /** The result before that change; set with corrected_at. */
+  previous: LivePreviousResult | null
+}
+
+export interface LiveSection {
+  key: string
+  label: string
+  starts_at: string | null
+}
+
+export interface LiveBout {
+  upcoming_fight_id: string | null // null: on UFC.com's card but not ours
+  section: string | null
+  fighter_a_name: string | null
+  fighter_b_name: string | null
+  status: LiveBoutStatus
+  live_round: number | null
+  has_prediction: boolean
+  result: LiveResult | null // only when status is 'final'
+  note: string | null
+}
+
+export interface LiveEvent {
+  event_id: string
+  event_name: string | null
+  now: string
+  state: 'not_started' | 'live' | 'complete'
+  updates_paused: boolean
+  provisional: boolean
+  last_polled_at: string | null
+  sections: LiveSection[]
+  /** Card order, main event first. Bouts are fought in reverse, so the next to start is the last upcoming one. */
+  bouts: LiveBout[]
 }
 
 // ── Past Predictions (Model Scorecard) ───────────────────────────────────────

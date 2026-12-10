@@ -1,0 +1,8 @@
+{
+  "name": "sources_disagree",
+  "description": "ESPN posts Cannonier vs. Aliskerov with the wrong winner (Cannonier) and corrects it 8 minutes later; UFC.com has Aliskerov throughout. While they disagree the bout must read 'result pending', never either winner, and once the disagreement passes 5 minutes each poll logs an error. After ESPN corrects, Aliskerov's win shows.",
+  "edits": [
+    {"source": "espn", "fight_id": 13192, "from": "unofficial_winner", "until_minutes": 8,
+     "bout": {"competitors": [{"winner": true}, {"winner": false}]}}
+  ]
+}

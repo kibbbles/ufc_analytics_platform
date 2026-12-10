@@ -1,0 +1,9 @@
+{
+  "name": "espn_malformed",
+  "description": "ESPN answers HTTP 200 with a scoreboard in a shape the parser does not know (a competitor without an athlete) for 12 minutes, from 5 minutes before Topuria vs. Luna's result is posted. Each poll must log the unreadable reply as an error and still record UFC.com's statuses and results. Topuria's result reads 'Result pending' for the ESPN wait, then shows as not cross-checked, and as cross-checked once ESPN is readable again.",
+  "bad_replies": [
+    {"source": "espn", "fight_id": 13194, "from": "results", "offset_minutes": -5, "minutes": 12,
+     "body": {"events": [{"id": "600057999", "competitions": [{"id": "401835999", "status": {"type": {"name": "STATUS_SCHEDULED", "state": "pre"}},
+              "competitors": [{"id": "1", "winner": false}, {"id": "2", "winner": false}]}]}]}}
+  ]
+}

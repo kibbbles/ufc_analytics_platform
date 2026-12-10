@@ -6,11 +6,12 @@ Included in api/main.py under the prefix /api/v1, so final paths are:
     /api/v1/events
     /api/v1/analytics
     /api/v1/past-predictions
+    /api/v1/live
 """
 
 from fastapi import APIRouter
 
-from api.v1.endpoints import analytics, chat, events, fighters, fights, past_predictions, upcoming
+from api.v1.endpoints import analytics, chat, events, fighters, fights, live, past_predictions, upcoming
 
 v1_router = APIRouter()
 
@@ -19,5 +20,6 @@ v1_router.include_router(fights.router,          prefix="/fights",           tag
 v1_router.include_router(events.router,          prefix="/events",           tags=["events"])
 v1_router.include_router(analytics.router,       prefix="/analytics",        tags=["analytics"])
 v1_router.include_router(upcoming.router,        prefix="/upcoming",         tags=["upcoming"])
+v1_router.include_router(live.router,            prefix="/live",             tags=["live"])
 v1_router.include_router(past_predictions.router, prefix="/past-predictions", tags=["past-predictions"])
 v1_router.include_router(chat.router,            prefix="/chat",             tags=["chat"])

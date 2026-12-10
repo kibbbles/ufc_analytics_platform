@@ -1,0 +1,20 @@
+# Throwaway PostgreSQL for live-results replays (docs/live-replay.md).
+# Data lives in memory (tmpfs): stopping the container discards it.
+#
+#   docker compose -f backend/live/replay/docker-compose.yml up -d
+#   docker compose -f backend/live/replay/docker-compose.yml down
+services:
+  replay-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: replay
+      POSTGRES_DB: kabes_replay
+    ports:
+      - "127.0.0.1:54329:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d kabes_replay"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

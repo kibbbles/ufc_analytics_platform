@@ -1,0 +1,137 @@
+{
+ "recording": "ufc-1352",
+ "event": {
+  "id": "H3E2AS",
+  "event_name": "UFC Fight Night: Adesanya vs. Kopylov",
+  "date_proper": "2026-12-05",
+  "ufc_event_fmid": 1352
+ },
+ "fights": [
+  {
+   "id": "30K4ML",
+   "fighter_a_name": "Israel Adesanya",
+   "fighter_b_name": "Roman Kopylov",
+   "position": 0,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Middleweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "LJC4YJ",
+   "fighter_a_name": "Ian Machado Garry",
+   "fighter_b_name": "Yaroslav Amosov",
+   "position": 1,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Welterweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "AFJIUE",
+   "fighter_a_name": "Luke Riley",
+   "fighter_b_name": "Gabriel Santos",
+   "position": 2,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Featherweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "F4AGT2",
+   "fighter_a_name": "Levan Chokheli",
+   "fighter_b_name": "Islam Dulatov",
+   "position": 3,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Welterweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "JJAXFP",
+   "fighter_a_name": "Mairon Santos",
+   "fighter_b_name": "Akbar Abdullaev",
+   "position": 4,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Lightweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "DE4QKM",
+   "fighter_a_name": "Magomed Tuchalov",
+   "fighter_b_name": "Ion Cutelaba",
+   "position": 5,
+   "section_start_at": "2026-12-05T18:00:00+00:00",
+   "weight_class": "Light Heavyweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "3MVNDA",
+   "fighter_a_name": "Uran Satybaldiev",
+   "fighter_b_name": "Ivan Gnizditskiy",
+   "position": 6,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Light Heavyweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "L1PXEV",
+   "fighter_a_name": "Abdul Hussein",
+   "fighter_b_name": "Hecher Sosa",
+   "position": 7,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Bantamweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "UT24ME",
+   "fighter_a_name": "Mateusz Rebecki",
+   "fighter_b_name": "Elves Brener",
+   "position": 8,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Lightweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "R0LOAZ",
+   "fighter_a_name": "Modestino Rodrigues",
+   "fighter_b_name": "Matthieu Duclos",
+   "position": 9,
+   "section_start_at": "2026-12-05T15:00:00+00:00",
+   "weight_class": "Middleweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "5QOTNM",
+   "fighter_a_name": "Bruno Silva",
+   "fighter_b_name": "Jafel Filho",
+   "position": 10,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Flyweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "P9RR1I",
+   "fighter_a_name": "Pavel Andrusca",
+   "fighter_b_name": "Mahammadali Osmanli",
+   "position": 11,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Bantamweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "2WV5YL",
+   "fighter_a_name": "Marco Tulio",
+   "fighter_b_name": "JunYong Park",
+   "position": 12,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Middleweight",
+   "is_title_fight": false
+  },
+  {
+   "id": "3Q8XR4",
+   "fighter_a_name": "Anvarbek Daniyalbekov",
+   "fighter_b_name": "Robert Bryczek",
+   "position": 13,
+   "section_start_at": "2026-12-05T14:50:00+00:00",
+   "weight_class": "Middleweight",
+   "is_title_fight": false
+  }
+ ]
+}
