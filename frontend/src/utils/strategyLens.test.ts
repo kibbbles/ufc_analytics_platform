@@ -250,7 +250,7 @@ describe('chip labels', () => {
 })
 
 describe('listShown', () => {
-  const entry = (id: string, rank: number) => ({ id, name: id, chip: id, rank, roi: 0, bets: 60, beyondLuck: false })
+  const entry = (id: string, rank: number) => ({ id, name: id, chip: id, rank, roi: 0, bets: 60, wins: 30, beyondLuck: false })
   const chips = (a: ReturnType<typeof entry>[], b: ReturnType<typeof entry>[]) =>
     ({ a: a.length ? { top: a[0], more: a.length - 1 } : null, b: b.length ? { top: b[0], more: b.length - 1 } : null, list: { a, b } })
 

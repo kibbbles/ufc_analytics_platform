@@ -48,6 +48,7 @@ vi.mock('@services/upcomingService', () => ({
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver
+  window.scrollBy = () => {}
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 })
 afterEach(() => {
@@ -106,7 +107,7 @@ describe('Betting Analytics on the Upcoming page', () => {
     await userEvent.click(chip)
     const list = screen.getByText('Backing Alex Pereira').closest('div')!.parentElement!
     expect(within(list).getByText('Backing Sergei Pavlovich')).toBeTruthy()
-    expect(within(list).getAllByText(/Within normal luck|Bigger than normal luck/).length).toBeGreaterThan(2)
+    expect(within(list).getAllByRole('listitem').length).toBeGreaterThan(2)
 
     await userEvent.click(within(list).getByRole('button', { name: /Dog hunter \(\+150 or longer\)/ }))
     expect(picker.value).toBe('dog-hunter')
@@ -146,16 +147,28 @@ describe('The Upcoming view in the URL', () => {
     expect(localStorage.getItem('betting-analytics')).toBeNull()
   })
 
-  it('shows the top 5 strategies, then every one after "Show all"', async () => {
+  it('shows the top 5 strategies, every one after "Show all", and the top 5 again after "Show top 5"', async () => {
     renderAt('/upcoming?event=E1&list=U1')
     const chips = await screen.findAllByRole('button', { name: /Show the strategies betting this bout/ })
     const total = chips.reduce((n, c) => n + 1 + Number(c.getAttribute('aria-label')!.match(/and (\d+) more/)?.[1] ?? 0), 0)
-    const rows = () => screen.getAllByText(/Within normal luck|Bigger than normal luck/).length
+    const rows = () => screen.getAllByRole('listitem').length
     expect(total).toBeGreaterThan(5)
     expect(rows()).toBeLessThanOrEqual(6)
     await userEvent.click(screen.getByRole('button', { name: `Show all ${total}` }))
     expect(rows()).toBe(total)
     expect(search()).toBe('?event=E1&list=U1&all=1')
+    await userEvent.click(screen.getByRole('button', { name: 'Show top 5' }))
+    expect(rows()).toBeLessThanOrEqual(6)
+    expect(search()).toBe('?event=E1&list=U1')
+  })
+
+  it("shows each strategy's record, won-lost", async () => {
+    renderAt('/upcoming?event=E1&list=U1')
+    const list = (await screen.findByText('Backing Alex Pereira')).closest('div')!.parentElement!
+    const row = within(list).getByRole('button', { name: /Dog hunter \(\+150 or longer\)/ })
+    // Dog hunter bets the +170 underdogs: 60 bets, the underdog winning 1 in 3.
+    expect(row.textContent).toMatch(/20-40 won-lost · won 33% · return /)
+    expect(row.textContent).not.toMatch(/luck/)
   })
 
   it('turning the switch off clears the strategy and the open list', async () => {

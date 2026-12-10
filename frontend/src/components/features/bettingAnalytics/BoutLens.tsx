@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { LiveBoutStatus, LiveResult, UpcomingFight } from '@t/api'
 import { useStrategyLens } from '@hooks/useStrategyLens'
 import { useUrlState } from '@hooks/useUrlState'
@@ -42,56 +42,91 @@ function ChipButton({ chip, open, controls, onClick, align }: {
   )
 }
 
-function StrategyList({ id, groups, total, anyBeyondLuck, onShowAll, onPick }: {
+function StrategyList({ id, groups, total, anyBeyondLuck, showAll, onShowAll, onPick }: {
   id: string
-  groups: { title: string; items: LensEntry[] }[]
+  groups: { side: 'a' | 'b'; title: string; items: LensEntry[] }[]
   total: number
   /** Over every strategy on the bout, shown or not. */
   anyBeyondLuck: boolean
-  onShowAll: (() => void) | null
+  showAll: boolean
+  /** Shows every strategy, or back to the top LIST_TOP; null when there are no more than that. */
+  onShowAll: ((all: boolean) => void) | null
   onPick: (id: string) => void
 }) {
+  // Collapsing a long list would pull the page up under the reader; keep the
+  // button where it was on screen instead.
+  const toggleRef = useRef<HTMLButtonElement>(null)
+  const anchor = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    if (anchor.current == null || !toggleRef.current) return
+    window.scrollBy(0, toggleRef.current.getBoundingClientRect().top - anchor.current)
+    anchor.current = null
+  }, [showAll])
+  // From sm up, each fighter's strategies sit under that fighter, as the bout row
+  // above does: the left fighter's on the left, the right fighter's mirrored on the
+  // right, arrows pointing in. A phone stacks them, the left fighter's first.
+  const split = groups.length === 2
   return (
     <div id={id} className={`mt-1.5 overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]`}>
-      {groups.map((g) => (
-        <div key={g.title}>
-          <p className={`px-2.5 pt-2 pb-0.5 text-xs font-semibold ${SECONDARY_TEXT}`}>{g.title}</p>
-          <ul>
-            {g.items.map((it) => (
-              <li key={it.id}>
-                <button
-                  type="button"
-                  onClick={() => onPick(it.id)}
-                  className={`flex min-h-11 w-full items-center gap-2 border-t px-2.5 py-1 text-left transition-colors ${BORDER} hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30`}
-                >
-                  <span className={`w-8 shrink-0 font-mono text-sm tabular-nums ${SECONDARY_TEXT}`}>#{it.rank}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className={`block text-sm font-medium ${PRIMARY_TEXT}`}>{it.name}</span>
-                    <span className={`block text-xs ${SECONDARY_TEXT}`}>
-                      <span className={`font-mono tabular-nums ${it.roi >= 0 ? UP : DOWN}`}>{roiLabel(it.roi)}</span>
-                      {' · '}<span className="font-mono tabular-nums">{it.bets}</span> bets ·{' '}
-                      <span className="whitespace-nowrap">{it.beyondLuck ? 'Bigger than normal luck' : 'Within normal luck'}</span>
-                    </span>
-                  </span>
-                  <svg aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${MUTED_TEXT}`} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 3l4 4-4 4" />
-                  </svg>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div className={split ? 'sm:grid sm:grid-cols-2' : ''}>
+        {groups.map((g) => {
+          const mirror = split && g.side === 'b'
+          return (
+            <div key={g.side} className={mirror ? `sm:border-l ${BORDER}` : ''}>
+              <p className={`px-2.5 pt-2 pb-0.5 text-xs font-semibold ${SECONDARY_TEXT} ${mirror ? 'sm:text-right' : ''}`}>{g.title}</p>
+              <ul>
+                {g.items.map((it) => (
+                  <li key={it.id}>
+                    <button
+                      type="button"
+                      onClick={() => onPick(it.id)}
+                      className={`flex min-h-11 w-full items-center gap-2 border-t px-2.5 py-1 text-left transition-colors ${BORDER} hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30 ${mirror ? 'sm:flex-row-reverse sm:text-right' : ''}`}
+                    >
+                      <span className={`w-8 shrink-0 font-mono text-sm tabular-nums ${SECONDARY_TEXT}`}>#{it.rank}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block text-sm font-medium ${PRIMARY_TEXT}`}>{it.name}</span>
+                        {/* Nearly every strategy is within normal luck, so only the exception says so; the note below covers the rest. */}
+                        <span className={`block text-xs ${SECONDARY_TEXT}`}>
+                          <span className="font-mono tabular-nums" title={`${it.wins} won, ${it.bets - it.wins} lost`}>
+                            {it.wins}-{it.bets - it.wins}
+                          </span>
+                          <span className="sr-only"> won-lost</span>
+                          {' · '}
+                          <span className="whitespace-nowrap">
+                            won <span className="font-mono tabular-nums">{Math.round((it.wins / it.bets) * 100)}%</span>
+                          </span>
+                          {' · '}
+                          <span className="whitespace-nowrap">
+                            return <span className={`font-mono tabular-nums ${it.roi >= 0 ? UP : DOWN}`}>{roiLabel(it.roi)}</span>
+                          </span>
+                          {it.beyondLuck && <span className={`whitespace-nowrap font-semibold ${PRIMARY_TEXT}`}> · Bigger than normal luck</span>}
+                        </span>
+                      </span>
+                      <svg aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${MUTED_TEXT} ${mirror ? 'sm:rotate-180' : ''}`} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M5 3l4 4-4 4" />
+                      </svg>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </div>
       {onShowAll && (
         <button
+          ref={toggleRef}
           type="button"
-          onClick={onShowAll}
+          onClick={() => {
+            if (showAll) anchor.current = toggleRef.current?.getBoundingClientRect().top ?? null
+            onShowAll(!showAll)
+          }}
           className={`flex min-h-11 w-full items-center justify-center border-t px-2.5 text-sm font-semibold transition-colors ${BORDER} ${PRIMARY_TEXT} hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30`}
         >
-          Show all {total}
+          {showAll ? `Show top ${LIST_TOP}` : `Show all ${total}`}
         </button>
       )}
-      <p className={`border-t px-2.5 py-2 text-xs leading-normal ${BORDER} ${MUTED_TEXT}`}>
+      <p className={`border-t px-2.5 py-2 text-xs leading-normal ${BORDER} ${MUTED_TEXT} ${split ? 'sm:text-center' : ''}`}>
         Strategies overlap, so how many back a fighter is not evidence.
         {!anyBeyondLuck
           ? ' None of these has beaten normal luck.'
@@ -129,9 +164,12 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
     }
     const shown = listShown(c, showAll)
     const total = c.list.a.length + c.list.b.length
+    const top = listShown(c, false)
+    // Whether the top LIST_TOP leave any out; with each chip's strategy kept, a list of 6 can show whole.
+    const capped = top.a.length + top.b.length < total
     const groups = [
-      { title: `Backing ${fight.fighter_a_name ?? 'TBA'}`, items: shown.a },
-      { title: `Backing ${fight.fighter_b_name ?? 'TBA'}`, items: shown.b },
+      { side: 'a' as const, title: `Backing ${fight.fighter_a_name ?? 'TBA'}`, items: shown.a },
+      { side: 'b' as const, title: `Backing ${fight.fighter_b_name ?? 'TBA'}`, items: shown.b },
     ].filter((g) => g.items.length)
     const toggle = () => patch({ list: open ? null : fight.id, all: null })
     return (
@@ -147,7 +185,8 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
             groups={groups}
             total={total}
             anyBeyondLuck={[...c.list.a, ...c.list.b].some((it) => it.beyondLuck)}
-            onShowAll={!showAll && total > LIST_TOP ? () => patch({ all: 1 }) : null}
+            showAll={showAll}
+            onShowAll={capped ? (all) => patch({ all: all ? 1 : null }) : null}
             onPick={setChoice}
           />
         )}

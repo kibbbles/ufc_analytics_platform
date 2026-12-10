@@ -116,6 +116,8 @@ export interface LensEntry {
   /** Profit per dollar staked over the settled fights. */
   roi: number
   bets: number
+  /** Bets won; the rest lost. */
+  wins: number
   /** Whether its result is bigger than normal luck, as the builder judges it. */
   beyondLuck: boolean
 }
@@ -147,7 +149,7 @@ export function boutChips(f: UpcomingFight, ranked: Ranked[]): BoutChips {
     if (r.bets < SMALL_SAMPLE) continue
     const side = boutSide(f, r.strategy)
     if (!side) continue
-    list[side].push({ id: r.id, name: r.name, chip: r.chip, rank: r.rank, roi: r.roi, bets: r.bets, beyondLuck: beyondLuck(r.profit, r.luck) })
+    list[side].push({ id: r.id, name: r.name, chip: r.chip, rank: r.rank, roi: r.roi, bets: r.bets, wins: r.wins, beyondLuck: beyondLuck(r.profit, r.luck) })
   }
   const chip = (l: LensEntry[]): Chip | null => (l.length ? { top: l[0], more: l.length - 1 } : null)
   return { a: chip(list.a), b: chip(list.b), list }
