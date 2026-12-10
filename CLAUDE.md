@@ -106,7 +106,7 @@ GET  /api/v1/analytics/style-evolution              finish rates + output metric
 GET  /api/v1/analytics/fighter-endurance/{id}       round-by-round performance profile
 GET  /api/v1/analytics/betting-insights/picks       settled live picks with odds; the page computes strategies from them
 GET  /api/v1/upcoming/events                        list upcoming events (ordered by date ASC)
-GET  /api/v1/upcoming/events/{id}                   event card + fight list + pre-computed predictions
+GET  /api/v1/upcoming/events/{id}                   event card + fight list + pre-computed predictions + pre-fight traits
 GET  /api/v1/upcoming/fights/{id}                   single fight prediction + full feature differentials
 GET  /api/v1/upcoming/fights/{id}/breakdown         style percentiles + the model's stored reasons
 GET  /api/v1/past-predictions                       model scorecard — summary + recent outcomes
