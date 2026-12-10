@@ -1,0 +1,13 @@
+{
+  "name": "late_replacement",
+  "description": "Tahir Abdullayev withdraws on fight day and Rinat Fakhretdinov steps in against Jake Matthews. Both feeds list the new pairing from the start of the window. Our card still has Matthews vs. Abdullayev: that bout must show as off the card, and the new bout must appear in its place with no prediction.",
+  "edits": [
+    {"source": "ufc", "fight_id": 13193, "from": "window_start",
+     "bout": {"Fighters": [{}, {"Name": {"FirstName": "Rinat", "LastName": "Fakhretdinov", "NickName": "Gladiator"},
+                                "FighterId": 99001, "MMAId": 99001,
+                                "UFCLink": "http://www.ufc.com/athlete/Rinat-Fakhretdinov"}]}},
+    {"source": "espn", "fight_id": 13193, "from": "window_start",
+     "bout": {"competitors": [{}, {"athlete": {"fullName": "Rinat Fakhretdinov", "displayName": "Rinat Fakhretdinov",
+                                               "shortName": "R. Fakhretdinov"}}]}}
+  ]
+}

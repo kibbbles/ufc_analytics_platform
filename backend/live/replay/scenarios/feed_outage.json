@@ -1,0 +1,7 @@
+{
+  "name": "feed_outage",
+  "description": "UFC.com's feed returns HTTP 503 for 12 minutes, from 5 minutes before Horiguchi vs. Almabayev ends until well after its result is posted. During the outage every unfinished bout must read 'results pending', results already confirmed stay, and every poll must log the failure. When the feed returns, the missed result appears.",
+  "outages": [
+    {"source": "ufc", "fight_id": 13195, "from": "fight_over", "offset_minutes": -5, "minutes": 12, "http_status": 503}
+  ]
+}

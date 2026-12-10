@@ -2,7 +2,9 @@ import { useState, useEffect, useRef } from 'react'
 import { upcomingService } from '@services/upcomingService'
 import type { UpcomingEventListItem, UpcomingEventWithFights } from '@t/api'
 import UpcomingFightCard from './UpcomingFightCard'
+import LiveCard from './LiveCard'
 import LoadingSpinner from '@components/common/LoadingSpinner'
+import { useLiveEvent } from '@hooks/useLiveEvent'
 
 interface Props {
   event: UpcomingEventListItem
@@ -20,6 +22,14 @@ function formatDate(iso: string | null): string {
     year: 'numeric',
     timeZone: 'UTC',
   })
+}
+
+/** Cards dated yesterday, today or tomorrow (UTC) can be live; nothing else polls. */
+function mayBeLive(iso: string | null): boolean {
+  if (!iso) return false
+  const eventDay = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`)
+  const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`)
+  return Math.abs(eventDay - today) <= 86_400_000
 }
 
 function isHighlighted(name: string | null): boolean {
@@ -66,6 +76,10 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
   const loading = isOpen && fightCard === null && error === null
 
   const highlighted = isHighlighted(event.event_name)
+
+  // Live state for fight-day cards, only while the card is open. If it fails,
+  // the card below still renders from the upcoming endpoint as before.
+  const { data: live } = useLiveEvent(event.id, isOpen && mayBeLive(event.event_date))
 
   return (
     <div className="overflow-hidden rounded-lg border border-[var(--color-border-light)] bg-white dark:border-[var(--color-border)] dark:bg-[var(--color-surface)]">
@@ -152,7 +166,8 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
               </button>
             </div>
           )}
-          {fightCard && !loading && (
+          {fightCard && !loading && live && <LiveCard live={live} fights={fightCard.fights} />}
+          {fightCard && !loading && !live && (
             fightCard.fights.length > 0 ? (
               fightCard.fights.map((fight) => <UpcomingFightCard key={fight.id} fight={fight} />)
             ) : (

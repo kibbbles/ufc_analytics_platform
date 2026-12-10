@@ -38,6 +38,9 @@ step() { printf '\n==> %s\n' "$1"; }
 step "Unit tests"
 python -m pytest scraper/tests -q
 
+step "Live results: replay scenarios"
+python -m pytest live/tests -q
+
 step "Workflow bot pushes"
 python -m pytest ../scripts/tests -q
 

@@ -28,6 +28,7 @@ Holds:
 - `DATABASE_URL` - Supabase, direct host. Used by all local scripts and by the FastAPI dev server.
 - `ANTHROPIC_API_KEY` - local tooling only.
 - `GROQ_API_KEY` - Groq LLM, used by the chat endpoint when run locally.
+- `LIVE_PREVIEW_DATABASE_URL` - Supabase, direct host, user `live_preview`: read-only login for the private live preview and the fight-night health check (migration 021, 2026-12-07). It exists only in this `.env`, in the `ufc-betting` worktree. To rotate, run `ALTER ROLE live_preview PASSWORD '<new>';` in the Supabase SQL editor and replace the password in that `.env` entry. Rotating the `postgres` password does not touch it.
 - `ODDS_API_KEY` - betting-odds provider, used by the upcoming-predictions scraper when run locally.
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY` - Supabase project URL and anon key (the anon key is public by design).
 
