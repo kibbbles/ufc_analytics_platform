@@ -1,7 +1,7 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { eventsService } from '@services/eventsService'
-import { LoadingSkeleton, Card } from '@components/common'
+import { BackLink, LoadingSkeleton, Card } from '@components/common'
 import { FightHistoryRow } from '@components/features'
 import { formatDate } from '@utils/format'
 
@@ -15,12 +15,7 @@ export default function EventDetailPage() {
 
   return (
     <div>
-      <Link
-        to="/events"
-        className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-6"
-      >
-        ← All events
-      </Link>
+      <BackLink to="/events">All events</BackLink>
 
       {loading && (
         <div className="space-y-4">

@@ -1,8 +1,8 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { fightersService } from '@services/fightersService'
 import { fightsService } from '@services/fightsService'
-import { LoadingSkeleton, Card } from '@components/common'
+import { BackLink, LoadingSkeleton, Card } from '@components/common'
 import { FighterProfileHeader, FightHistoryRow } from '@components/features'
 
 export default function FighterDetailPage() {
@@ -22,12 +22,7 @@ export default function FighterDetailPage() {
 
   return (
     <div>
-      <Link
-        to="/fighters"
-        className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-6"
-      >
-        ← Fighter Lookup
-      </Link>
+      <BackLink to="/fighters">Fighter Lookup</BackLink>
 
       {fighterError && (
         <div className="rounded-lg border border-[var(--color-error)]/30 bg-[var(--color-error)]/10 p-6 text-center text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">

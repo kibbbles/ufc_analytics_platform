@@ -4,7 +4,7 @@ import { useApi } from '@hooks/useApi'
 import { upcomingService } from '@services/upcomingService'
 import { fightersService } from '@services/fightersService'
 import { fightsService } from '@services/fightsService'
-import { Badge, Card, LoadingSkeleton } from '@components/common'
+import { BackLink, Badge, Card, LoadingSkeleton } from '@components/common'
 import TaleOfTape from '@components/features/TaleOfTape'
 import RecentFightMini from '@components/features/RecentFightMini'
 import StyleComparison from '@components/features/fightBreakdown/StyleComparison'
@@ -81,12 +81,8 @@ export default function UpcomingFightPage() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <Link
-        to="/upcoming"
-        className="mb-4 inline-flex min-h-11 items-center gap-1 text-sm text-[var(--color-text-secondary-light)] transition-colors hover:text-[var(--color-primary)] active:text-[var(--color-primary)] dark:text-[var(--color-text-secondary)]"
-      >
-        ← Upcoming
-      </Link>
+      {/* Reached some other way (a shared link), it opens Upcoming on this fight's card. */}
+      <BackLink to={fight?.event_id ? `/upcoming?event=${fight.event_id}` : '/upcoming'}>Upcoming</BackLink>
 
       {loading && (
         <div className="space-y-4">
