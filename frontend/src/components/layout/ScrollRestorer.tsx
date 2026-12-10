@@ -1,36 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
+import { entryKey, readScroll as read, saveScroll as save } from '@utils/historyEntries'
 
-const PREFIX = 'scroll:'
 /** Stop trying to reach a saved position after this long: whatever is still loading isn't coming. */
 const GIVE_UP_MS = 10_000
 /** Once at the saved position, keep it while content above it settles for this long. */
 const SETTLE_MS = 600
-
-/**
- * The storage key of a history entry. An entry the router made has a unique
- * key; a page loaded straight from its address (a link from elsewhere, a
- * reload) has the key "default", so its address tells those apart.
- */
-const entryKey = (l: { key: string; pathname: string; search: string }) =>
-  l.key === 'default' ? `default:${l.pathname}${l.search}` : l.key
-
-function read(key: string): number | null {
-  try {
-    const v = sessionStorage.getItem(PREFIX + key)
-    return v == null ? null : Number(v)
-  } catch {
-    return null
-  }
-}
-
-function save(key: string, y: number) {
-  try {
-    sessionStorage.setItem(PREFIX + key, String(Math.round(y)))
-  } catch {
-    // Storage blocked: Back starts at the top, as before.
-  }
-}
 
 /**
  * Scroll position per history entry, for the whole site.

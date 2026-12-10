@@ -1,9 +1,9 @@
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { pastPredictionsService } from '@services/pastPredictionsService'
 import { fightersService } from '@services/fightersService'
 import { fightsService } from '@services/fightsService'
-import { Card, LoadingSkeleton, Badge } from '@components/common'
+import { BackLink, Card, LoadingSkeleton, Badge } from '@components/common'
 import TaleOfTape from '@components/features/TaleOfTape'
 import RecentFightMini from '@components/features/RecentFightMini'
 import StyleComparison from '@components/features/fightBreakdown/StyleComparison'
@@ -14,7 +14,6 @@ import type { PastPredictionItem } from '@t/api'
 
 export default function PastPredictionFightPage() {
   const { fight_id } = useParams<{ fight_id: string }>()
-  const navigate     = useNavigate()
 
   // Base fight data — always loaded, drives the entire page
   const { data: fightDetail, loading, error } = useApi(
@@ -100,12 +99,10 @@ export default function PastPredictionFightPage() {
 
   return (
     <div className="mx-auto max-w-[1100px]">
-      <button
-        onClick={() => navigate(-1)}
-        className="inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] hover:text-[var(--color-primary)] transition-colors mb-6"
-      >
-        ← Back
-      </button>
+      {/* Reached from another page of the site it is Back; opened from a shared link, it goes to the fight's event. */}
+      <BackLink back="any" to={predItem?.event_id ? `/past-predictions/events/${predItem.event_id}` : '/'}>
+        Back
+      </BackLink>
 
       {loading && (
         <div className="space-y-4">

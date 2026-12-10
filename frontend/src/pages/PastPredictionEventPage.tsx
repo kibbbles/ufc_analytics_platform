@@ -1,7 +1,8 @@
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useApi } from '@hooks/useApi'
 import { pastPredictionsService } from '@services/pastPredictionsService'
 import LoadingSkeleton from '@components/common/LoadingSkeleton'
+import BackLink from '@components/common/BackLink'
 import PastPredictionCard from '@components/features/PastPredictionCard'
 import { formatDate } from '@utils/format'
 
@@ -18,13 +19,7 @@ export default function PastPredictionEventPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      {/* Back link */}
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1 text-sm text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)] hover:text-[var(--color-primary)] transition-colors mb-6"
-      >
-        ← Model Scorecard
-      </Link>
+      <BackLink to="/">Model Scorecard</BackLink>
 
       {loading && <LoadingSkeleton lines={8} />}
 
