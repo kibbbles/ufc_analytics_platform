@@ -64,6 +64,7 @@ class FightResponse(BaseModel):
     time: Optional[str] = None
     is_title_fight: Optional[bool] = None
     is_interim_title: Optional[bool] = None
+    is_bmf: Optional[bool] = None
     is_championship_rounds: Optional[bool] = None
     total_fight_time_seconds: Optional[int] = None
     stats: list[FightStatsResponse] = []
@@ -86,6 +87,7 @@ class FightListItem(BaseModel):
     winner_id: Optional[str] = None
     is_title_fight: Optional[bool] = None
     is_interim_title: Optional[bool] = None
+    is_bmf: Optional[bool] = None
 
 
 class FightListResponse(BaseModel):
@@ -114,6 +116,7 @@ class FightSearchItem(BaseModel):
     round: Optional[int] = None
     is_title_fight: Optional[bool] = None
     is_interim_title: Optional[bool] = None
+    is_bmf: Optional[bool] = None
     # Prediction fields — null when no past_prediction row exists
     win_prob_a: Optional[float] = None
     win_prob_b: Optional[float] = None

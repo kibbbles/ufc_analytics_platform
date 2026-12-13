@@ -60,6 +60,7 @@ class UpcomingFightResponse(BaseModel):
     weight_class:   Optional[str]   = None
     is_title_fight:  bool            = False
     is_interim_title: bool           = False
+    is_bmf:          bool            = False  # BMF belt: never a title fight
     odds_a:         Optional[int]   = None
     odds_b:         Optional[int]   = None
     implied_prob_a: Optional[float] = None

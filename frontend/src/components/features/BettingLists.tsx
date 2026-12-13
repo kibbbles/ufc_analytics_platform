@@ -26,9 +26,10 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
       title={`${f.fighter_a_name ?? '-'} vs ${f.fighter_b_name ?? '-'}`}
       meta={[f.event_name, formatDate(f.event_date), f.weight_class].filter(Boolean).join(' · ')}
       badges={
-        (f.is_title_fight || f.is_main_event) && (
+        (f.is_title_fight || f.is_bmf || f.is_main_event) && (
           <>
             {f.is_title_fight && <Badge variant="warning" className="shrink-0">{f.is_interim_title ? 'Interim' : 'Title'}</Badge>}
+            {f.is_bmf && <Badge variant="warning" className="shrink-0">BMF</Badge>}
             {f.is_main_event && <Badge className="shrink-0">Main event</Badge>}
           </>
         )

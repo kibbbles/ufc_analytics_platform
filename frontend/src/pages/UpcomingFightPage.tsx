@@ -107,12 +107,13 @@ export default function UpcomingFightPage() {
               <span className="text-sm font-normal text-[var(--color-text-muted)]">vs</span>
               <FighterName id={fight.fighter_b_id} name={nameB} />
             </h1>
-            {(fight.weight_class || fight.is_title_fight) && (
+            {(fight.weight_class || fight.is_title_fight || fight.is_bmf) && (
               <div className="flex items-center gap-2">
                 {fight.is_title_fight && !fight.is_interim_title && (
                   <Badge variant="warning">Title</Badge>
                 )}
                 {fight.is_interim_title && <Badge variant="warning">Interim</Badge>}
+                {fight.is_bmf && <Badge variant="warning">BMF</Badge>}
                 {fight.weight_class && (
                   <span className="text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
                     {fight.weight_class}

@@ -116,7 +116,8 @@ def get_event(event_id: str, db: Session = Depends(get_db)):
             fr."METHOD"     AS method,
             fr."ROUND"::int AS round,
             fr.is_title_fight,
-            fr.is_interim_title
+            fr.is_interim_title,
+            fr.is_bmf
         FROM fight_details fd
         LEFT JOIN fight_results fr ON fr.fight_id = fd.id
         LEFT JOIN fighter_details fa ON fa.id = fd.fighter_a_id

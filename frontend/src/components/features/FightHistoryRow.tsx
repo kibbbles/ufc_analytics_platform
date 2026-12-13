@@ -68,6 +68,7 @@ export default function FightHistoryRow({ fight, viewingFighterId }: FightRowPro
         <div className="mt-0.5 flex items-center gap-1.5">
           {fight.is_title_fight && !fight.is_interim_title && <Badge variant="warning">Title</Badge>}
           {fight.is_interim_title && <Badge variant="warning">Interim</Badge>}
+          {fight.is_bmf && <Badge variant="warning">BMF</Badge>}
           <span className="text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
             {fight.weight_class ?? EMPTY}
           </span>

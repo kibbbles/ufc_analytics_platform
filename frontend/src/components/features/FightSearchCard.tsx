@@ -43,6 +43,11 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
             Interim
           </span>
         )}
+        {fight.is_bmf && (
+          <span className="type-badge shrink-0 px-1.5 py-0.5 rounded bg-[var(--color-warning)]/20 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]">
+            BMF
+          </span>
+        )}
       </div>
 
       {/* Winner + method */}

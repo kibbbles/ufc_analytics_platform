@@ -8,6 +8,7 @@ Columns added to fight_results:
   weight_class          TEXT     canonical weight class extracted from WEIGHTCLASS
   is_title_fight        BOOLEAN  TRUE if WEIGHTCLASS contains 'Title'
   is_interim_title      BOOLEAN  TRUE if WEIGHTCLASS contains 'Interim' (subset of title)
+  is_bmf                BOOLEAN  TRUE if WEIGHTCLASS contains 'BMF' (never a title fight)
   is_championship_rounds BOOLEAN TRUE if TIME FORMAT is '5 Rnd (5-5-5-5-5)'
 
 Notes:
@@ -74,6 +75,7 @@ def add_columns(conn):
         ("weight_class",           "TEXT"),
         ("is_title_fight",         "BOOLEAN"),
         ("is_interim_title",       "BOOLEAN"),
+        ("is_bmf",                 "BOOLEAN"),
         ("is_championship_rounds", "BOOLEAN"),
     ]
     for col, dtype in col_defs:
@@ -108,6 +110,8 @@ def populate_is_title_fight(conn):
             "WEIGHTCLASS" LIKE '%Title%'
             AND "WEIGHTCLASS" NOT LIKE '%Tournament%'
             AND "WEIGHTCLASS" NOT LIKE '%Road%'
+            -- "UFC BMF Title" (UFC 335): the BMF belt is not a divisional title.
+            AND "WEIGHTCLASS" NOT ILIKE '%BMF%'
         )
         WHERE "WEIGHTCLASS" IS NOT NULL
     """)).rowcount
@@ -123,11 +127,25 @@ def populate_is_interim_title(conn):
             "WEIGHTCLASS" LIKE '%Interim%'
             AND "WEIGHTCLASS" NOT LIKE '%Tournament%'
             AND "WEIGHTCLASS" NOT LIKE '%Road%'
+            AND "WEIGHTCLASS" NOT ILIKE '%BMF%'
         )
         WHERE "WEIGHTCLASS" IS NOT NULL
     """)).rowcount
     conn.commit()
     log.info(f"  is_interim_title:        {n:,} rows updated")
+    return n
+
+
+def populate_is_bmf(conn):
+    # Recomputes all rows, like is_title_fight, so the flag follows the label.
+    n = conn.execute(text("""
+        UPDATE fight_results
+        SET is_bmf = ("WEIGHTCLASS" ILIKE '%BMF%')
+        WHERE "WEIGHTCLASS" IS NOT NULL
+          AND is_bmf IS DISTINCT FROM ("WEIGHTCLASS" ILIKE '%BMF%')
+    """)).rowcount
+    conn.commit()
+    log.info(f"  is_bmf:                  {n:,} rows updated")
     return n
 
 
@@ -212,6 +230,7 @@ def run_derived_columns():
         populate_weight_class(conn)
         populate_is_title_fight(conn)
         populate_is_interim_title(conn)
+        populate_is_bmf(conn)
         populate_is_championship_rounds(conn)
 
         verify(conn)

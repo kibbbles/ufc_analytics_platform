@@ -49,7 +49,7 @@ const MUTED_TEXT = 'text-[var(--color-text-muted)]'
 const ACCENT_TEXT = 'text-[var(--color-accent-light)] dark:text-[var(--color-accent)]'
 
 export default function UpcomingFightCard({ fight, live }: Props) {
-  const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_interim_title,
+  const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_interim_title, is_bmf,
           prediction, implied_prob_a, odds_a, odds_b } = fight
 
   const probA = prediction?.win_prob_a ?? null
@@ -70,6 +70,7 @@ export default function UpcomingFightCard({ fight, live }: Props) {
         <span className="flex min-w-0 items-center gap-2">
           {is_title_fight && !is_interim_title && <Badge variant="warning">Title</Badge>}
           {is_interim_title && <Badge variant="warning">Interim</Badge>}
+          {is_bmf && <Badge variant="warning">BMF</Badge>}
           <span className={`truncate text-xs ${MUTED_TEXT}`}>{weight_class ?? EMPTY}</span>
         </span>
         {conviction != null && (

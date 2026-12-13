@@ -169,6 +169,7 @@ class BettingPick(BaseModel):
     weight_class: Optional[str] = None
     is_title_fight: bool
     is_interim_title: bool = False
+    is_bmf: bool = False
     is_main_event: bool = False
     fighter_a_id: Optional[str] = None
     fighter_a_name: Optional[str] = None

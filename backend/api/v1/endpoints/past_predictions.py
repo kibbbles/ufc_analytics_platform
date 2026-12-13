@@ -331,7 +331,8 @@ def _build_past_predictions(db) -> PastPredictionsResponse:
                 odds_a, odds_b,
                 prediction_source, pre_fight_predicted_at,
                 (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
-                (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title
+                (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title,
+                (SELECT fr.is_bmf           FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_bmf
             FROM scored_predictions
             ORDER BY fight_id,
                      CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
@@ -511,7 +512,8 @@ def get_past_prediction_event(
         )
         SELECT listed.*,
             (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = listed.fight_id LIMIT 1) AS is_title_fight,
-            (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = listed.fight_id LIMIT 1) AS is_interim_title
+            (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = listed.fight_id LIMIT 1) AS is_interim_title,
+            (SELECT fr.is_bmf           FROM fight_results fr WHERE fr.fight_id = listed.fight_id LIMIT 1) AS is_bmf
         FROM listed
         LEFT JOIN fight_details fd ON fd.id = listed.fight_id
         LEFT JOIN LATERAL (
@@ -640,7 +642,8 @@ def search_past_prediction_fights(
             FROM (
                 SELECT {_FIGHT_COLS},
                     (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
-                    (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title
+                    (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title,
+                    (SELECT fr.is_bmf           FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_bmf
                 FROM scored_predictions
                 {where}
             ) pp
@@ -683,7 +686,8 @@ def search_past_prediction_fights(
                     odds_a, odds_b,
                     prediction_source, pre_fight_predicted_at,
                     (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
-                    (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title
+                    (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title,
+                    (SELECT fr.is_bmf           FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_bmf
                 FROM scored_predictions
                 ORDER BY fight_id,
                          CASE WHEN prediction_source = 'pre_fight_archive' THEN 0 ELSE 1 END
@@ -723,7 +727,8 @@ def get_past_prediction_fight(
     row = db.execute(text(f"""
         SELECT DISTINCT ON (fight_id) {_FIGHT_COLS},
             (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
-            (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title
+            (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title,
+            (SELECT fr.is_bmf           FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_bmf
         FROM scored_predictions
         WHERE fight_id = :fight_id
         ORDER BY fight_id,
