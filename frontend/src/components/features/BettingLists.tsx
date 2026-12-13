@@ -12,6 +12,9 @@ const DOWN = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]'
 const FIELD =
   'rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
 
+// Last names keep the Vegas row on one line at phone width.
+const lastName = (n: string | null | undefined) => n?.split(' ').pop() ?? '-'
+
 /** The home page's fight search card for a pick, with one extra row. */
 function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label: string; value: ReactNode }) {
   const pick = f.model_picked_a == null ? null : f.model_picked_a ? f.fighter_a_name : f.fighter_b_name
@@ -42,6 +45,16 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
           ),
         },
         { label: 'Conviction', value: <span className={`font-mono font-semibold tabular-nums ${RESULT_EMPHASIS}`}>{formatPct(f.conviction)}</span> },
+        {
+          label: 'Vegas',
+          value: (
+            <span>
+              {lastName(f.fighter_a_name)} <span className="font-mono tabular-nums">{oddsLabel(f.odds_a)}</span>
+              <span className="mx-1 text-[var(--color-text-muted)]">/</span>
+              {lastName(f.fighter_b_name)} <span className="font-mono tabular-nums">{oddsLabel(f.odds_b)}</span>
+            </span>
+          ),
+        },
         { label, value },
       ]}
     />
