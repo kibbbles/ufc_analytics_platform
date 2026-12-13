@@ -52,7 +52,7 @@ function ModalFightRow({ item }: { item: PastPredictionItem }) {
   if (!hasPrediction)  { indicator = '·'; indicatorColor = 'text-[var(--color-text-muted)]' }
   else if (isUpset)    { indicator = '~'; indicatorColor = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]' }
   else if (isCorrect)  { indicator = '✓'; indicatorColor = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
-  else                 { indicator = '✗'; indicatorColor = 'text-[var(--color-primary)]' }
+  else                 { indicator = '✗'; indicatorColor = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
 
   const rowBg = isUpset
     ? 'bg-[var(--color-warning)]/5'
@@ -242,7 +242,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                     <p className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       Avg conviction · wrong
                     </p>
-                    <p className="font-mono text-lg font-bold tabular-nums text-[var(--color-primary)] mt-0.5">
+                    <p className="font-mono text-lg font-bold tabular-nums text-[var(--color-error-light)] dark:text-[var(--color-error)] mt-0.5">
                       {section.avg_conf_incorrect != null ? formatPct(section.avg_conf_incorrect) : '—'}
                     </p>
                   </div>

@@ -25,6 +25,8 @@ const MUTED = 'text-[var(--color-text-muted)]'
 const SECONDARY = 'text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
 const WARNING_TEXT = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]'
+// Cyan marks anything happening now; red on this card means a wrong pick (docs/color-scheme.md).
+const LIVE_TEXT = 'text-[var(--color-accent-light)] dark:text-[var(--color-accent)]'
 // 44px minimum touch target, with an explicit active state for touch screens.
 const SMALL_BUTTON =
   'min-h-[44px] rounded border border-[var(--color-border)] px-3 text-xs font-semibold ' +
@@ -44,7 +46,7 @@ function StatusPill({ bout }: { bout: LiveBout }) {
   switch (bout.status) {
     case 'in_progress':
       return (
-        <Badge variant="primary">
+        <Badge variant="live">
           In progress{bout.live_round ? ` · R${bout.live_round}` : ''}
         </Badge>
       )
@@ -152,7 +154,7 @@ function SectionHeader({
           {localTime(section.starts_at, true)}
         </span>
         {underway && (
-          <span className="text-xs font-semibold text-[var(--color-primary)]">Under way</span>
+          <span className={`text-xs font-semibold ${LIVE_TEXT}`}>Under way</span>
         )}
         {settled && <span className={`text-xs ${MUTED}`}>Finished</span>}
       </div>
@@ -183,10 +185,11 @@ function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => 
       aria-label={`${kind === 'now' ? 'Now fighting' : 'Next up'}: ${names}${round ? `, round ${round}` : ''}. Go to this bout.`}
       className={
         'mb-3 flex min-h-[44px] w-full items-center gap-3 rounded-md border border-[var(--color-border)] px-3 py-2 ' +
-        'text-left transition-colors hover:border-[var(--color-primary)] active:border-[var(--color-primary)]'
+        'text-left transition-colors hover:border-[var(--color-accent-light)] active:border-[var(--color-accent-light)] ' +
+        'dark:hover:border-[var(--color-accent)] dark:active:border-[var(--color-accent)]'
       }
     >
-      <Badge variant={kind === 'now' ? 'primary' : 'default'}>
+      <Badge variant={kind === 'now' ? 'live' : 'default'}>
         {kind === 'now' ? 'Now' : 'Up next'}
       </Badge>
       <span className={`flex-1 text-sm font-medium leading-snug ${PRIMARY_TEXT}`}>
@@ -259,7 +262,7 @@ export default function LiveCard({ live, fights, header }: Props) {
         id={id}
         tabIndex={-1}
         className={`scroll-mt-20 rounded-md outline-none transition-shadow duration-300 motion-reduce:transition-none ${
-          flash === id ? 'ring-2 ring-[var(--color-primary)]/50' : ''
+          flash === id ? 'ring-2 ring-[var(--color-accent-light)]/60 dark:ring-[var(--color-accent)]/60' : ''
         }`}
       >
         {fight ? (
