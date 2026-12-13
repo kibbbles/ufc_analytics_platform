@@ -202,7 +202,8 @@ function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => 
         strokeWidth={2}
         aria-hidden="true"
       >
-        <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+        {/* A right arrow: the strip jumps to the bout, it never opens a list. */}
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
       </svg>
     </button>
   )
