@@ -36,6 +36,18 @@ from db.database import engine
 # fight with a result should be archived.
 ARCHIVE_DEADLINE_DAYS = 2
 
+# A fight with a frozen pre-fight row must not also have a backfill row: the
+# backtest section reads backfill rows without deduplicating, so UFC 332 was
+# counted twice there until 2026-12-13.
+DUPLICATE_SOURCES_SQL = """
+    SELECT pp.fight_id, MIN(pp.event_name) AS event_name, MIN(pp.event_date) AS event_date
+    FROM past_predictions pp
+    GROUP BY pp.fight_id
+    HAVING COUNT(*) FILTER (WHERE pp.prediction_source = 'pre_fight_archive') > 0
+       AND COUNT(*) FILTER (WHERE pp.prediction_source = 'backfill') > 0
+    ORDER BY MIN(pp.event_date)
+"""
+
 
 def main() -> int:
     with engine.connect() as conn:
@@ -58,8 +70,12 @@ def main() -> int:
             HAVING COUNT(*) FILTER (WHERE uf.archived IS NOT TRUE) > 0
             ORDER BY ue.date_proper
         """), {"deadline": ARCHIVE_DEADLINE_DAYS}).fetchall()
+        duplicates = conn.execute(text(DUPLICATE_SOURCES_SQL)).fetchall()
 
     failed = [c for c in cards if c.archived == 0]
+    for d in duplicates:
+        print(f"FAIL  {d.event_name} ({d.event_date}): fight {d.fight_id} has both a pre-fight archive row "
+              f"and a backfill row - backtest totals count it twice")
     for c in cards:
         if c.archived:
             print(f"WARN  {c.event_name} ({c.date_proper}): {c.waiting} prediction(s) "
@@ -71,8 +87,12 @@ def main() -> int:
     if failed:
         print(f"\nUnhealthy: {len(failed)} card(s) not archived. Check the Post-Scrape ETL runs, then run "
               f"python backend/scraper/archive_completed_predictions.py")
+    if duplicates:
+        print(f"\nUnhealthy: {len(duplicates)} fight(s) with both a pre-fight archive and a backfill row. "
+              f"Back up and delete the backfill rows; compute_past_predictions.py skips archived fights.")
+    if failed or duplicates:
         return 1
-    print("Healthy: every finished card with predictions has been archived")
+    print("Healthy: every finished card with predictions has been archived, and no fight is counted twice")
     return 0
 
 
