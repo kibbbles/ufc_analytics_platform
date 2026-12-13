@@ -37,6 +37,11 @@ class PastPredictionItem(BaseModel):
     is_correct: Optional[bool] = None
     confidence: Optional[float] = None
     is_upset: Optional[bool] = None
+    # Vegas moneyline (American odds) for each fighter, captured before the
+    # fight's card section started. Null when there was no line, or when it was
+    # captured after the start (the scored_predictions view blanks those).
+    odds_a: Optional[int] = None
+    odds_b: Optional[int] = None
     # Feature breakdown
     features_json: Optional[Dict[str, Any]] = None
     # Data quality / provenance

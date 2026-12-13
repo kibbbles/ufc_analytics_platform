@@ -523,6 +523,9 @@ export interface PastPredictionItem {
   is_correct: boolean | null
   confidence: number | null
   is_upset: boolean | null
+  /** Vegas moneyline (American odds) captured before the fight's section started; null without one. */
+  odds_a: number | null
+  odds_b: number | null
   model_version: string | null
   features_json: Record<string, number | null> | null
   // Data quality provenance

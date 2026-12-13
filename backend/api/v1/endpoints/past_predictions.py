@@ -328,6 +328,7 @@ def _build_past_predictions(db) -> PastPredictionsResponse:
                 predicted_winner_id, predicted_method,
                 actual_winner_id, actual_method,
                 is_correct, confidence, is_upset,
+                odds_a, odds_b,
                 prediction_source, pre_fight_predicted_at,
                 (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
                 (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title
@@ -474,6 +475,7 @@ def get_past_prediction_event(
                 predicted_winner_id, predicted_method,
                 actual_winner_id, actual_method,
                 is_correct, confidence, is_upset,
+                odds_a, odds_b,
                 prediction_source, pre_fight_predicted_at,
                 NULL::text AS not_scored_reason
             FROM scored_predictions
@@ -493,6 +495,9 @@ def get_past_prediction_event(
                 NULL::text AS predicted_winner_id, NULL::text AS predicted_method,
                 actual_winner_id, actual_method,
                 NULL::boolean AS is_correct, NULL::float AS confidence, NULL::boolean AS is_upset,
+                -- The scored_predictions rule: a line captured after the start is not shown.
+                CASE WHEN odds_after_start IS FALSE THEN odds_a END AS odds_a,
+                CASE WHEN odds_after_start IS FALSE THEN odds_b END AS odds_b,
                 prediction_source, NULL::timestamptz AS pre_fight_predicted_at,
                 'written_after_start'::text AS not_scored_reason
             FROM past_predictions
@@ -549,6 +554,7 @@ _FIGHT_COLS = """
     predicted_winner_id, predicted_method,
     actual_winner_id, actual_method,
     is_correct, confidence, is_upset,
+    odds_a, odds_b,
     features_json,
     prediction_source, pre_fight_predicted_at
 """
@@ -565,6 +571,7 @@ _DEDUP_CTE = """
             predicted_winner_id, predicted_method,
             actual_winner_id, actual_method,
             is_correct, confidence, is_upset,
+            odds_a, odds_b,
             features_json,
             prediction_source, pre_fight_predicted_at
         FROM scored_predictions
@@ -673,6 +680,7 @@ def search_past_prediction_fights(
                     predicted_winner_id, predicted_method,
                     actual_winner_id, actual_method,
                     is_correct, confidence, is_upset,
+                    odds_a, odds_b,
                     prediction_source, pre_fight_predicted_at,
                     (SELECT fr.is_title_fight  FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_title_fight,
                     (SELECT fr.is_interim_title FROM fight_results fr WHERE fr.fight_id = scored_predictions.fight_id LIMIT 1) AS is_interim_title

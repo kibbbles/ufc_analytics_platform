@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Badge } from '@components/common'
 import { formatDate, formatPct, EMPTY } from '@utils/format'
+import { oddsLabel } from '@utils/betting'
 import type { PastPredictionItem } from '@t/api'
 import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
@@ -11,6 +12,56 @@ function winnerName(item: PastPredictionItem, id: string | null | undefined): st
   if (id === item.fighter_a_id) return item.fighter_a_name ?? '—'
   if (id === item.fighter_b_id) return item.fighter_b_name ?? '—'
   return '—'
+}
+
+const lastName = (n: string | null | undefined) => n?.split(' ').pop() ?? EMPTY
+
+/**
+ * The Vegas favorite: 'a', 'b', or null for a pick'em (the same odds on both)
+ * or no line. The shorter price is the favorite.
+ */
+function vegasFavorite(item: PastPredictionItem): 'a' | 'b' | null {
+  if (item.odds_a == null || item.odds_b == null || item.odds_a === item.odds_b) return null
+  return item.odds_a < item.odds_b ? 'a' : 'b'
+}
+
+/** Both moneylines, for the label-and-value rows of a search card. */
+function VegasOdds({ item }: { item: PastPredictionItem }) {
+  return (
+    <span>
+      {lastName(item.fighter_a_name)} <span className="font-mono tabular-nums">{oddsLabel(item.odds_a ?? 0)}</span>
+      <span className="mx-1 text-[var(--color-text-muted)]">/</span>
+      {lastName(item.fighter_b_name)} <span className="font-mono tabular-nums">{oddsLabel(item.odds_b ?? 0)}</span>
+    </span>
+  )
+}
+
+const PICK_RIGHT = 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+const PICK_WRONG = 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+
+/** Both fighters' moneylines and whether the Vegas favorite won, laid out like the Model line. */
+function VegasLine({ item }: { item: PastPredictionItem }) {
+  if (item.odds_a == null || item.odds_b == null) return null
+  const fav = vegasFavorite(item)
+  const favWon = fav != null && item.actual_winner_id === (fav === 'a' ? item.fighter_a_id : item.fighter_b_id)
+  const settled = item.actual_winner_id === item.fighter_a_id || item.actual_winner_id === item.fighter_b_id
+  return (
+    <div className="flex items-center gap-2 flex-wrap">
+      <span className="type-label text-[var(--color-text-muted)]">Vegas</span>
+      <span className="text-xs font-mono tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
+        {lastName(item.fighter_a_name)} {oddsLabel(item.odds_a)}
+        <span className="mx-1 text-[var(--color-text-muted)]">/</span>
+        {lastName(item.fighter_b_name)} {oddsLabel(item.odds_b)}
+      </span>
+      {fav == null ? (
+        <span className="text-xs text-[var(--color-text-muted)]">pick'em</span>
+      ) : settled ? (
+        <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${favWon ? PICK_RIGHT : PICK_WRONG}`}>
+          {favWon ? '✓' : '✗'} {lastName(fav === 'a' ? item.fighter_a_name : item.fighter_b_name)}
+        </span>
+      ) : null}
+    </div>
+  )
 }
 
 function methodColor(m: string | null | undefined): string {
@@ -78,6 +129,9 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
           label: 'Conviction',
           value: <span className="font-mono font-semibold tabular-nums">{formatPct(item.confidence)}</span>,
         },
+        ...(item.odds_a != null && item.odds_b != null
+          ? [{ label: 'Vegas', value: <VegasOdds item={item} /> }]
+          : []),
       ]}
     />
   )
@@ -182,6 +236,8 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
           <span className="text-xs text-[var(--color-text-muted)]">{EMPTY} no prediction</span>
         )}
       </div>
+
+      <VegasLine item={item} />
     </>
   )
 
