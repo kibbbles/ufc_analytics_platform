@@ -86,7 +86,7 @@ session.close()
 - **Date Range**: 1994-03-11 to 2025-12-07 (UFC Fight Night: Covington vs. Buckley)
 - **Foreign Keys**: ✅ All relationships populated (99.75%+ coverage)
 - **Typed columns**: fight_stats (sig_str_landed, ctrl_seconds, kd_int, etc.), fight_results (fight_time_seconds, total_fight_time_seconds), fighter_tott (height_inches, weight_lbs, reach_inches, dob_date)
-- **Derived columns**: fight_results.weight_class, is_title_fight, is_interim_title, is_championship_rounds
+- **Derived columns**: fight_results.weight_class, is_title_fight, is_interim_title, is_bmf (BMF belt, never a title fight), is_championship_rounds
 
 ### FastAPI Backend
 

@@ -21,6 +21,7 @@ class PastPredictionItem(BaseModel):
     weight_class: Optional[str] = None
     is_title_fight: Optional[bool] = None
     is_interim_title: Optional[bool] = None
+    is_bmf: Optional[bool] = None  # BMF belt: never a title fight
     model_version: Optional[str] = None
     # Prediction
     win_prob_a: Optional[float] = None

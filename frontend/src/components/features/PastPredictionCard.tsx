@@ -197,6 +197,7 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
       <div className="flex items-center gap-1.5 flex-wrap">
         {item.is_title_fight && !item.is_interim_title && <Badge variant="warning">Title</Badge>}
         {item.is_interim_title && <Badge variant="warning">Interim</Badge>}
+        {item.is_bmf && <Badge variant="warning">BMF</Badge>}
         <p className="text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
           {item.event_name ?? '—'}
           {item.event_date ? ` · ${formatDate(item.event_date)}` : ''}

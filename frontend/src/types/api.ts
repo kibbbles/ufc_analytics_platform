@@ -121,6 +121,8 @@ export interface FightListItem {
   winner_id: string | null
   is_title_fight: boolean | null
   is_interim_title: boolean | null
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
 }
 
 export interface FightListResponse {
@@ -144,6 +146,8 @@ export interface FightSearchItem {
   round: number | null
   is_title_fight: boolean | null
   is_interim_title: boolean | null
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
   // null when no past_prediction exists
   win_prob_a: number | null
   win_prob_b: number | null
@@ -173,6 +177,8 @@ export interface FightResponse {
   time: string | null
   is_title_fight: boolean | null
   is_interim_title: boolean | null
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
   is_championship_rounds: boolean | null
   total_fight_time_seconds: number | null
   stats: FightStatsResponse[]
@@ -307,6 +313,8 @@ export interface BettingPick {
   weight_class: string | null
   is_title_fight: boolean
   is_interim_title: boolean
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
   is_main_event: boolean
   fighter_a_id: string | null
   fighter_a_name: string | null
@@ -396,6 +404,8 @@ export interface UpcomingFight {
   weight_class: string | null
   is_title_fight: boolean
   is_interim_title: boolean
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
   odds_a: number | null
   odds_b: number | null
   implied_prob_a: number | null
@@ -511,6 +521,8 @@ export interface PastPredictionItem {
   weight_class: string | null
   is_title_fight: boolean | null
   is_interim_title: boolean | null
+  /** The BMF belt: never a title fight, shown with its own badge. */
+  is_bmf?: boolean | null
   win_prob_a: number | null
   win_prob_b: number | null
   pred_method_ko_tko: number | null

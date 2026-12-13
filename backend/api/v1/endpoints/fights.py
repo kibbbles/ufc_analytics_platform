@@ -95,6 +95,7 @@ def list_fights(
             fr."TIME"          AS time,
             fr.is_title_fight,
             fr.is_interim_title,
+            fr.is_bmf,
             fr.is_championship_rounds
         FROM fight_details fd
         LEFT JOIN fight_results fr ON fr.fight_id = fd.id
@@ -184,6 +185,7 @@ def search_fights(
             fr."ROUND"::int                                                 AS round,
             fr.is_title_fight,
             fr.is_interim_title,
+            fr.is_bmf,
             pp.win_prob_a,
             pp.win_prob_b,
             pp.predicted_winner_id,
@@ -224,6 +226,7 @@ def get_fight(fight_id: str, db: Session = Depends(get_db)):
             fr."TIME"                    AS time,
             fr.is_title_fight,
             fr.is_interim_title,
+            fr.is_bmf,
             fr.is_championship_rounds,
             fr.total_fight_time_seconds
         FROM fight_details fd

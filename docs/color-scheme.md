@@ -15,7 +15,7 @@ The unsuffixed token is the dark-mode value and the `-light` token is the light-
 | Live: happening right now | `--color-accent` | `#0e7490` | `#4cc9f0` | "In progress" badge, "Now" on the Now strip, a section's "Under way", the outline after jumping to a bout |
 | Wrong pick, loss, money lost | `--color-error` | `#dc2626` | `#f87171` | The ✗ on scorecard rows, "Avg conviction · wrong", L badges, losses on the betting page |
 | Correct pick, win, money won | `--color-success` | `#16a34a` | `#4ade80` | The ✓ on scorecard rows, W badges, profit |
-| Upset, pending, caution | `--color-warning` | `#d97706` | `#fbbf24` | The ~ on upsets, "Result pending", Title badges in a fighter's fight history |
+| Upset, pending, caution | `--color-warning` | `#d97706` | `#fbbf24` | The ~ on upsets, "Result pending", Title and BMF badges |
 | Neutral | `--color-text-*`, `--color-surface-*` | | | "Final", "Cancelled", "Up next", everything else |
 
 ## Rules

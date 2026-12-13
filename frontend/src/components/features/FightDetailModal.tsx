@@ -56,7 +56,7 @@ function fmt(label: string, raw: number): string {
 }
 
 export default function FightDetailModal({ fight, onClose }: Props) {
-  const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, prediction } = fight
+  const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_bmf, prediction } = fight
 
   // Close on Escape
   useEffect(() => {
@@ -119,6 +119,11 @@ export default function FightDetailModal({ fight, onClose }: Props) {
                 {is_title_fight && (
                   <span className="type-badge rounded-sm bg-[var(--color-primary)] px-1.5 py-0.5 text-white">
                     Title
+                  </span>
+                )}
+                {is_bmf && (
+                  <span className="type-badge rounded-sm bg-[var(--color-primary)] px-1.5 py-0.5 text-white">
+                    BMF
                   </span>
                 )}
               </div>

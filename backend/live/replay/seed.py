@@ -67,6 +67,7 @@ CREATE TABLE upcoming_fights (
     weight_class     TEXT,
     is_title_fight   BOOLEAN,
     is_interim_title BOOLEAN,
+    is_bmf           BOOLEAN NOT NULL DEFAULT FALSE,
     ufcstats_url     TEXT,
     scraped_at       TIMESTAMPTZ,
     position         INTEGER,

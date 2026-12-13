@@ -162,6 +162,7 @@ export default function PastPredictionFightPage() {
             <div className="mt-2 flex justify-center gap-2 flex-wrap items-center">
               {predItem?.is_title_fight && !predItem?.is_interim_title && <Badge variant="warning">Title</Badge>}
               {predItem?.is_interim_title && <Badge variant="warning">Interim</Badge>}
+              {predItem?.is_bmf && <Badge variant="warning">BMF</Badge>}
               {/* One text run, so a wrapped line never starts with a separator. */}
               <span className="text-xs text-[var(--color-text-muted)]">
                 {[fightDetail.weight_class, predItem?.event_name, predItem?.event_date ? formatDate(predItem.event_date) : null]
