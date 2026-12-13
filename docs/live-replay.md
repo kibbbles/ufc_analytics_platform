@@ -287,10 +287,11 @@ Run the preview and the health check any time from 00:00 UTC on the day before t
 For UFC 335 (Saturday Dec 12) that is any time from 00:00 UTC on Dec 11, which is 7 PM Eastern on Thursday Dec 10.
 If everything is right:
 
-- The preview shows the live bar reading "Starts 4:00 PM" and "results hidden".
+- The preview shows the live bar reading "Starts 5:00 PM EST" and "results hidden".
+  The first section (early prelims) starts at 22:00 UTC, which is 5:00 PM Eastern.
   The bar gives the time only, with no day, so on Thursday it means Saturday.
 - It also shows an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
-- The health check shows the window not open yet, opening 2026-12-12 20:45:00 UTC (3:45 PM Eastern), 15 minutes before the first section.
+- The health check shows the window not open yet, opening 2026-12-12 21:45:00 UTC (4:45 PM Eastern), 15 minutes before the first section.
 - The poller's last request is under a minute old, with 15 requests and HTTP 200 for all of them in the last 15 minutes.
   The poller is called every minute all week, but it writes nothing until the window opens.
 - There are no polls and no bouts with a result yet.
