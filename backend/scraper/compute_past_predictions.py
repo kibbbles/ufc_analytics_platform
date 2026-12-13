@@ -119,6 +119,25 @@ def _fetch_fight_meta(fight_ids: list[str]) -> dict:
     return {r["fight_id"]: dict(r) for r in rows}
 
 
+def _fetch_archived_fight_ids(fight_ids: list[str]) -> set:
+    """Fights that already have a frozen pre-fight prediction.
+
+    The backfill never writes a row for these: the pre-fight snapshot is the
+    real record, and a second 'backfill' row for the same fight would be
+    counted twice by any reader that does not deduplicate (UFC 332, Oct 2026).
+    """
+    if not fight_ids:
+        return set()
+    with engine.connect() as conn:
+        rows = conn.execute(text("""
+            SELECT DISTINCT fight_id
+            FROM past_predictions
+            WHERE prediction_source = 'pre_fight_archive'
+              AND fight_id = ANY(:ids)
+        """), {"ids": fight_ids})
+        return {r[0] for r in rows}
+
+
 def _fetch_fighter_names() -> dict:
     """Load all fighter names as {id: 'First Last'}."""
     with engine.connect() as conn:
@@ -174,6 +193,9 @@ def run(date_from: str = "2022-01-01") -> None:
     fight_meta    = _fetch_fight_meta(fight_ids)
     fighter_names = _fetch_fighter_names()
     existing_ids  = _load_existing_ids()
+    archived      = _fetch_archived_fight_ids(fight_ids)
+    if archived:
+        logger.info("Skipping %d fights that have a pre-fight archive row", len(archived))
 
     logger.info("Metadata ready. Starting inference...")
 
@@ -184,6 +206,9 @@ def run(date_from: str = "2022-01-01") -> None:
     for i, (_, row) in enumerate(df.iterrows(), 1):
         fight_id = row.get('fight_id')
         if not fight_id or pd.isna(fight_id):
+            skipped += 1
+            continue
+        if fight_id in archived:
             skipped += 1
             continue
 
@@ -344,7 +369,7 @@ def run(date_from: str = "2022-01-01") -> None:
     hc_correct= sum(1 for u in hc if u["is_correct"])
     hc_acc    = hc_correct / len(hc) * 100 if hc else 0.0
 
-    print(f"\n=== Past Predictions Backfill Complete ===")
+    print("\n=== Past Predictions Backfill Complete ===")
     print(f"  Date range : >= {date_from}")
     print(f"  Total rows : {len(upserts)}  (skipped {skipped})")
     print(f"  Accuracy   : {correct}/{len(upserts)} = {accuracy:.1f}%")
