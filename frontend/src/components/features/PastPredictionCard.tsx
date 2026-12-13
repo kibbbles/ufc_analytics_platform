@@ -44,7 +44,7 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
   let color: string
   if (isUpset)        { indicator = '~'; color = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]' }
   else if (isCorrect) { indicator = '✓'; color = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
-  else                { indicator = '✗'; color = 'text-[var(--color-primary)]' }
+  else                { indicator = '✗'; color = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
 
   return (
     <ResultCard

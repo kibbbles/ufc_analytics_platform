@@ -69,12 +69,13 @@ nul
 
 # Docs — keep only portfolio-facing files public
 # Allowed: docs/project_writeup.ipynb, docs/title_fight_analysis.txt, docs/mvp_point.md, docs/project_history.md,
-# docs/live-recording.md, docs/live-replay.md
+# docs/live-recording.md, docs/live-replay.md, docs/color-scheme.md
 docs/*.md
 !docs/mvp_point.md
 !docs/project_history.md
 !docs/live-recording.md
 !docs/live-replay.md
+!docs/color-scheme.md
 docs/*.pdf
 docs/*.txt
 docs/*.py
