@@ -350,13 +350,13 @@ python post_scrape_clean.py        # Run full ETL pipeline + validation
 Daily    02:37 UTC  → daily-keepalive       (keep Supabase alive)
 Daily    06:23 UTC  → pipeline-health       (opens/closes a pipeline-failure issue: archiving, the
                                              last run of every pipeline workflow, and a week with
-                                             no dispatched Saturday or Sunday run; round-label
+                                             no dispatched Friday, Saturday or Sunday run; round-label
                                              mismatches, fights with no stats and dob_date values
                                              that differ from the DOB text get their own
                                              round-labels issue and never block the pipeline - see
                                              backend/scraper/stats_exceptions.csv)
 
-Friday   17:47 UTC  → upcoming-predictions  (GitHub cron; same job as Saturday, lands before
+Friday   17:47 UTC  → upcoming-predictions  (Cloud Scheduler; same job as Saturday, lands before
                                              early Saturday cards)
 Saturday 14:41 UTC  → upcoming-predictions  (Cloud Scheduler; scrape same-day card + section
                                              start times from UFC.com + pre-compute, then
@@ -374,10 +374,11 @@ Sunday   13:43 UTC  → weekly-ufc-scraper    (Cloud Scheduler; scrape new compl
                     → deploy-backend        (build + deploy updated image to Cloud Run)
 Each step after the scraper starts only when the one before it succeeded.
 
-Saturday and Sunday are started by Cloud Scheduler (dispatch-upcoming-sat, dispatch-scraper-sun;
+Friday, Saturday and Sunday are started by Cloud Scheduler (dispatch-upcoming-fri,
+dispatch-upcoming-sat, dispatch-scraper-sun;
 project kabes-maybes, us-central1) through GitHub's workflow dispatch API, not by GitHub cron,
 which ran them hours late. The jobs hold a fine-grained token (this repo, Actions read/write)
-that expires yearly. pipeline-health flags a week with no dispatched run of either workflow.
+that expires yearly. pipeline-health flags a Friday, Saturday or Sunday with no dispatched run.
 
 Push to main touching backend/ or the Docker files → deploy-backend
 Push to main or a PR touching backend/, scripts/, .github/ → pipeline-check
