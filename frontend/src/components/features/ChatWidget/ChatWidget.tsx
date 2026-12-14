@@ -1,11 +1,13 @@
 import { useState, useRef, useEffect } from 'react'
 import ChatPanel from './ChatPanel'
 import { STEP_ASIDE, useLiveCardInView } from '@hooks/useLiveCardInView'
+import { SCROLL_ASIDE, useScrollingDown } from '@hooks/useScrollingDown'
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const stepAside = useLiveCardInView() && !open
+  const scrollAside = useScrollingDown() && !open
 
   useEffect(() => {
     if (!open) return
@@ -29,7 +31,7 @@ export default function ChatWidget() {
   return (
     <div
       ref={containerRef}
-      className={`fixed bottom-4 right-3 sm:right-5 z-50 flex flex-col items-end gap-3 transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${stepAside ? STEP_ASIDE : ''}`}
+      className={`fixed bottom-4 right-3 sm:right-5 z-50 flex flex-col items-end gap-3 transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${stepAside ? STEP_ASIDE : ''} ${scrollAside ? SCROLL_ASIDE : ''}`}
     >
       {open && <ChatPanel onClose={() => setOpen(false)} />}
       <button
