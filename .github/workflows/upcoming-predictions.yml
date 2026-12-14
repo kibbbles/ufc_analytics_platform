@@ -53,7 +53,12 @@ jobs:
           cd backend
           python scraper/run_upcoming.py
 
+      # Runs even when the scrape step failed: run_upcoming.py exits 1 after
+      # the ESPN fallback refreshes the stored cards, and those cards still
+      # need odds before their sections start. It only updates odds on cards
+      # already stored, so it is safe after any failure.
       - name: Fetch Vegas odds
+        if: ${{ !cancelled() }}
         continue-on-error: true
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
