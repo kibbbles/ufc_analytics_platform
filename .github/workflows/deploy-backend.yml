@@ -65,6 +65,9 @@ jobs:
       # references set once on the service, and a deploy keeps them. Do not
       # pass secrets here: --set-env-vars replaces every plain env var and
       # stores the value in plain text in each revision's config.
+      # --update-env-vars adds or changes only the variables named, so
+      # ENVIRONMENT=production (what /health reports; the code defaults to
+      # "development") is safe to pass on every deploy.
       #
       # The startup probe holds traffic off a new instance until /health/ready
       # says its caches are warm. Without it, the first visitor after a deploy
@@ -77,6 +80,7 @@ jobs:
             --region us-central1 \
             --project kabes-maybes \
             --min-instances 1 \
+            --update-env-vars ENVIRONMENT=production \
             --startup-probe=httpGet.path=/health/ready,httpGet.port=8080,periodSeconds=5,timeoutSeconds=3,failureThreshold=36 \
             --quiet
 
@@ -92,6 +96,7 @@ jobs:
             --image ${{ steps.push.outputs.image }} \
             --region us-central1 \
             --project kabes-maybes \
+            --update-env-vars ENVIRONMENT=production \
             --quiet
 
       # Old images are removed by an Artifact Registry cleanup policy on the
