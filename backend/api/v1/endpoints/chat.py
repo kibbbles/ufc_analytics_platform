@@ -15,7 +15,7 @@ import psycopg
 from fastapi import APIRouter
 from groq import Groq, RateLimitError
 from psycopg.rows import dict_row
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy.engine import make_url
 
 from core.config import settings
@@ -221,6 +221,19 @@ class ChatResponse(BaseModel):
     source: str | None = None  # "model_data" | "general_knowledge"
     retry_after: int | None = None  # seconds to wait before retrying
 
+    @field_validator("answer")
+    @classmethod
+    def _no_em_dashes(cls, v: str) -> str:
+        return no_em_dashes(v)
+
+
+def no_em_dashes(text: str) -> str:
+    """The site's copy never uses em dashes, and the model sometimes writes them anyway.
+
+    A spaced dash between clauses becomes a comma ("A — B" -> "A, B"); an
+    unspaced one becomes a hyphen."""
+    return re.sub(r"\s*\u2014\s*", lambda m: ", " if m.group(0).strip() != m.group(0) else "-", text)
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -337,7 +350,7 @@ def chat(request: ChatRequest):
             pass
         wait_msg = f"{retry_after // 60} min" if retry_after >= 60 else f"{retry_after}s"
         return ChatResponse(
-            answer=f"Rate limit reached — please try again in {wait_msg}.",
+            answer=f"Rate limit reached. Please try again in {wait_msg}.",
             status="rate_limited",
             retry_after=retry_after,
         )
@@ -359,7 +372,8 @@ def chat(request: ChatRequest):
                 "based on fighting styles and known history. "
                 "Do not invent specific statistics you cannot verify. "
                 "Do not mention databases, SQL, or prediction models. "
-                "Do not use gendered pronouns (he/she/him/her/his/hers) — refer to fighters by name only."
+                "Do not use gendered pronouns (he/she/him/her/his/hers); refer to fighters by name only. "
+                "Never use em dashes; use a comma, colon or new sentence instead."
             )},
         ]
         for turn in history_turns:
@@ -378,7 +392,7 @@ def chat(request: ChatRequest):
                 pass
             wait_msg = f"{retry_after // 60} min" if retry_after >= 60 else f"{retry_after}s"
             return ChatResponse(
-                answer=f"Rate limit reached — please try again in {wait_msg}.",
+                answer=f"Rate limit reached. Please try again in {wait_msg}.",
                 status="rate_limited",
                 retry_after=retry_after,
             )
@@ -440,17 +454,19 @@ def chat(request: ChatRequest):
             "5. One sentence concluding why the model leans the way it does\n"
             "Use fighter names throughout (not 'fighter_a'/'fighter_b'). "
             "Be specific with numbers. Do not mention SQL, databases, or feature names literally. "
-            "Do not use gendered pronouns (he/she/him/her/his/hers) — refer to fighters by name only."
+            "Do not use gendered pronouns (he/she/him/her/his/hers); refer to fighters by name only. "
+                "Never use em dashes; use a comma, colon or new sentence instead."
         )
     elif is_card_overview:
         format_prompt = (
             f"The user asked: {request.question}\n\n"
             f"Database results:\n{_rows_to_text(rows)}\n\n"
             "Write a fight card preview. For each fight, one line:\n"
-            "'Fighter A vs Fighter B — [favored fighter] favored at X% (most likely: METHOD)'\n"
+            "'Fighter A vs Fighter B: [favored fighter] favored at X% (most likely: METHOD)'\n"
             "List title fights first. Use fighter names only (not 'fighter_a'/'fighter_b'). "
             "Do not mention SQL or databases. Keep it concise. "
-            "Do not use gendered pronouns (he/she/him/her/his/hers) — refer to fighters by name only."
+            "Do not use gendered pronouns (he/she/him/her/his/hers); refer to fighters by name only. "
+                "Never use em dashes; use a comma, colon or new sentence instead."
         )
     else:
         format_prompt = (
@@ -461,7 +477,8 @@ def chat(request: ChatRequest):
             "Use only facts that appear in the results - do not add opponents, dates or details "
             "from memory. "
             "Do not mention SQL or databases. "
-            "Do not use gendered pronouns (he/she/him/her/his/hers) — refer to fighters by name only."
+            "Do not use gendered pronouns (he/she/him/her/his/hers); refer to fighters by name only. "
+                "Never use em dashes; use a comma, colon or new sentence instead."
         )
 
     def _card_fallback(rows: list[dict]) -> str:
@@ -476,7 +493,7 @@ def chat(request: ChatRequest):
                 pct_a = round(float(prob_a) * 100, 1)
                 pct_b = round(float(prob_b) * 100, 1) if prob_b is not None else round(100 - pct_a, 1)
                 favored, pct = (a, pct_a) if pct_a >= pct_b else (b, pct_b)
-                lines.append(f"{a} vs {b} — {favored} favored at {pct}%")
+                lines.append(f"{a} vs {b}: {favored} favored at {pct}%")
         return "\n".join(lines) if lines else _rows_to_text(rows)
 
     try:
@@ -493,7 +510,7 @@ def chat(request: ChatRequest):
             answer = _card_fallback(rows)
         else:
             return ChatResponse(
-                answer=f"Rate limit reached — please try again in {retry_after // 60} min." if retry_after >= 60 else f"Rate limit reached — please try again in {retry_after}s.",
+                answer=f"Rate limit reached. Please try again in {retry_after // 60} min." if retry_after >= 60 else f"Rate limit reached. Please try again in {retry_after}s.",
                 status="rate_limited",
                 retry_after=retry_after,
             )

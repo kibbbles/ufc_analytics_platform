@@ -15,20 +15,21 @@ export default function AboutPage() {
       <div className="space-y-4 text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] leading-relaxed">
         <p>Hi, I'm Kabe (pronounced kay-bee).</p>
         <p>
-          This project scrapes UFC fight data directly from UFCStats.com — no third-party APIs. The
-          data covers every UFC event since 1994, updated automatically after each event.
+          This project scrapes UFC fight data directly from UFCStats.com, with no third-party APIs.
+          The data covers every UFC event since UFC 1 in 1993, updated automatically after each
+          event.
         </p>
         <p>
           {modelName ? `A ${modelName} model` : 'A model'} trained on historical fight data
           generates the predictions.{' '}
           {nFeatures > 0 ? `Its ${nFeatures} features are` : 'Features are'} built from fighter
-          differentials — striking accuracy, takedown rate, reach, age, experience, and more. Each
+          differentials, such as striking accuracy, takedown rate, reach, age and experience. Each
           upcoming card shows win probability, method prediction (KO/TKO, Submission, Decision), and
           the key stats driving each pick.
         </p>
         <p>
           The model scorecard shows past prediction accuracy. Fights predicted live before the event
-          are marked as pre-fight predictions and are frozen — they won't change when the model
+          are marked as pre-fight predictions and are frozen, so they won't change when the model
           retrains. Older historical fights are retroactive estimates.
         </p>
         <p>

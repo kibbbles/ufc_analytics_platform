@@ -177,7 +177,7 @@ export default function FighterStatsTimeSeriesChart({ data, weightClass }: Props
       )}
       {missingYears && (
         <p className="text-xs text-[var(--color-text-muted)]">
-          Data through {latestYear} only — recent years had fewer than 5 fights with complete stats recorded.
+          Data runs through {latestYear}. Later years had fewer than 5 fights with complete stats recorded.
         </p>
       )}
     </div>

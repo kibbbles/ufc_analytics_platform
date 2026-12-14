@@ -123,7 +123,7 @@ export default function ChatPanel({ onClose }: Props) {
 
   const sendDisabled = isLoading || cooldownSecs > 0 || !input.trim()
   const sendTitle    = cooldownSecs > 0
-    ? `Rate limited — retry in ${cooldownSecs}s`
+    ? `Rate limited. Try again in ${cooldownSecs}s`
     : isLoading
     ? 'Waiting for response…'
     : undefined
@@ -136,7 +136,7 @@ export default function ChatPanel({ onClose }: Props) {
         <div>
           <p className="text-sm font-bold leading-tight">Ask the Maybe</p>
           <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-            Fights, fighters, records — powered by live data
+            Fights, fighters and records, from live data
           </p>
         </div>
         <button
@@ -228,7 +228,7 @@ export default function ChatPanel({ onClose }: Props) {
       <div className="px-3 pb-3 pt-2 shrink-0 border-t border-[var(--color-border-light)] dark:border-[var(--color-border)]">
         {cooldownSecs > 0 && (
           <p className="text-xs text-[var(--color-warning-light)] dark:text-[var(--color-warning)] mb-1.5">
-            Too many requests — retry in {cooldownSecs}s
+            Too many requests. Try again in {cooldownSecs}s
           </p>
         )}
         <div className="flex items-end gap-2">

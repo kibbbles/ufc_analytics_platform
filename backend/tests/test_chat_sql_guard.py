@@ -127,3 +127,10 @@ def test_like_patterns_still_answer(ask):
     resp = ask("""SELECT "LAST" FROM fighter_details WHERE "LAST" ILIKE '%jones%' LIMIT 1""")
 
     assert resp.status == "ok"
+
+
+def test_chat_answers_never_carry_em_dashes():
+    from api.v1.endpoints.chat import ChatResponse
+    assert ChatResponse(answer="Poirier vs Gaethje — Poirier favored", status="ok").answer == \
+        "Poirier vs Gaethje, Poirier favored"
+    assert ChatResponse(answer="2020—21", status="ok").answer == "2020-21"

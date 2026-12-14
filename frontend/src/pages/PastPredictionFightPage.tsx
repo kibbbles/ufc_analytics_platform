@@ -213,14 +213,14 @@ export default function PastPredictionFightPage() {
             <div className="flex justify-center">
               {predItem.prediction_source === 'pre_fight_archive' ? (
                 <span
-                  title="Prediction was frozen before this fight occurred — no post-fight data was used"
+                  title="Prediction was frozen before this fight occurred, so no post-fight data was used"
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium bg-[var(--color-success)]/10 text-[var(--color-success-light)] dark:text-[var(--color-success)] border border-[var(--color-success)]/20"
                 >
                   pre-fight prediction
                 </span>
               ) : (
                 <span
-                  title="Prediction was computed retrospectively from historical data — may reflect post-fight stats"
+                  title="Prediction was computed retrospectively from historical data and may reflect post-fight stats"
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium bg-[var(--color-warning)]/10 text-[var(--color-warning-light)] dark:text-[var(--color-warning)] border border-[var(--color-warning)]/20"
                 >
                   legacy backfill

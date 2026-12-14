@@ -149,10 +149,10 @@ export default function StyleEvolutionPage() {
 
             {/* Era annotation key */}
             <div className="flex flex-col gap-1 text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">Unified Rules (2001)</span> — Standardised scoring, prohibited strikes, and referee stoppages across all states.</span>
-              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">USADA begins (2015)</span> — UFC's anti-doping programme launched.</span>
-              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">Judging update (2017)</span> — Nevada adopted 10-point must with greater emphasis on effective aggression.</span>
-              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">COVID era (2020–21)</span> — Shaded region. Fight Island / empty arenas; condensed schedule with limited fighter preparation time.</span>
+              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">Unified Rules (2001)</span>: standardised scoring, prohibited strikes, and referee stoppages across all states.</span>
+              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">USADA begins (2015)</span>: UFC's anti-doping programme launched.</span>
+              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">Judging update (2017)</span>: Nevada adopted 10-point must with greater emphasis on effective aggression.</span>
+              <span><span className="font-semibold text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">COVID era (2020–21)</span>: shaded region. Fight Island / empty arenas; condensed schedule with limited fighter preparation time.</span>
             </div>
           </section>
 
@@ -178,7 +178,7 @@ export default function StyleEvolutionPage() {
             <div>
               <h2 className="type-section-title">How fighters fight</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
-                Average outputs per fighter per fight since 2015 — striking volume, takedown
+                Average outputs per fighter per fight since 2015: striking volume, takedown
                 aggression, and control time. Faded bars indicate the current partial year.
               </p>
             </div>
@@ -198,9 +198,9 @@ export default function StyleEvolutionPage() {
               <h2 className="type-section-title">Finish rate by weight class</h2>
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 Heavier weight classes consistently finish more fights. Lighter women's
-                divisions — added later — tend to go to the judges more often. Color intensity
-                is relative to all cells across every weight class and every year — a darker cell
-                means a higher finish rate compared to all of UFC history, not just its own
+                divisions, which were added later, tend to go to the judges more often. Color
+                intensity is relative to all cells across every weight class and every year, so a
+                darker cell means a higher finish rate compared to all of UFC history, not just its own
                 division or year. Tap or hover a cell for the exact rate and fight count.
                 Weight class filter does not apply here.
               </p>
@@ -256,7 +256,7 @@ export default function StyleEvolutionPage() {
               <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] max-w-2xl">
                 {weightClass
                   ? `How ${weightClass} fighters' striking and grappling output has evolved since 2015. SLpM and Str. Acc. reflect striking; TD per fight, TD Acc., and control time reflect grappling.`
-                  : 'Average career stats per division — striking output, accuracy, takedown rate, and control time. Darker cells = higher relative to other divisions. Select a weight class above to see trends over time.'}
+                  : 'Average career stats per division: striking output, accuracy, takedown rate, and control time. Darker cells = higher relative to other divisions. Select a weight class above to see trends over time.'}
               </p>
             </div>
 
