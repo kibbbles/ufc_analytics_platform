@@ -350,6 +350,8 @@ export interface BettingPick {
 
 export interface BettingPicksResponse {
   picks: BettingPick[]
+  /** Draws and no contests with odds: refunded at a sportsbook, so not in picks. */
+  refunded: number
 }
 
 // ── Upcoming Events ──────────────────────────────────────────────────────────

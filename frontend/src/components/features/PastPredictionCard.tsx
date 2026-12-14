@@ -2,17 +2,11 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@components/common'
 import { formatDate, formatPct, EMPTY } from '@utils/format'
 import { oddsLabel } from '@utils/betting'
+import { actualResult, winnerName } from '@utils/pastPredictions'
 import type { PastPredictionItem } from '@t/api'
 import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
-
-function winnerName(item: PastPredictionItem, id: string | null | undefined): string {
-  if (!id) return '—'
-  if (id === item.fighter_a_id) return item.fighter_a_name ?? '—'
-  if (id === item.fighter_b_id) return item.fighter_b_name ?? '—'
-  return '—'
-}
 
 const lastName = (n: string | null | undefined) => n?.split(' ').pop() ?? EMPTY
 
@@ -44,7 +38,10 @@ function VegasLine({ item }: { item: PastPredictionItem }) {
   if (item.odds_a == null || item.odds_b == null) return null
   const fav = vegasFavorite(item)
   const favWon = fav != null && item.actual_winner_id === (fav === 'a' ? item.fighter_a_id : item.fighter_b_id)
-  const settled = item.actual_winner_id === item.fighter_a_id || item.actual_winner_id === item.fighter_b_id
+  const settled =
+    item.actual_winner_id === item.fighter_a_id ||
+    item.actual_winner_id === item.fighter_b_id ||
+    (item.actual_winner_id == null && item.is_correct != null)
   return (
     <div className="flex items-center gap-2 flex-wrap">
       <span className="type-label text-[var(--color-text-muted)]">Vegas</span>
@@ -120,7 +117,7 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
           label: 'Actual',
           value: (
             <>
-              <span className={RESULT_EMPHASIS}>{winnerName(item, item.actual_winner_id)}</span>
+              <span className={RESULT_EMPHASIS}>{actualResult(item)}</span>
               {item.actual_method && <span> via {item.actual_method}</span>}
             </>
           ),
@@ -184,7 +181,7 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
       <p className="text-xs">
         <span className="text-[var(--color-text-muted)]">Actual: </span>
         <span className="font-medium text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
-          {item.actual_winner_id ? winnerName(item, item.actual_winner_id) : EMPTY}
+          {item.actual_winner_id || item.is_correct != null ? actualResult(item) : EMPTY}
         </span>
         {item.actual_method && (
           <span className={`ml-1.5 font-medium ${methodColor(item.actual_method)}`}>

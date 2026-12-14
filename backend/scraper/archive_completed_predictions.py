@@ -46,6 +46,22 @@ logger = logging.getLogger(__name__)
 # ID generation (same pattern as compute_past_predictions.py)
 # ---------------------------------------------------------------------------
 
+
+NO_WINNER_OUTCOMES = ("D/D", "NC/NC")
+
+
+def score_pick(predicted_winner_id, actual_winner_id, outcome):
+    """True or False once the result is in; None while it is not.
+
+    A draw or no contest scores as wrong: the model always picks a winner, and
+    neither fighter won.
+    """
+    if outcome in NO_WINNER_OUTCOMES:
+        return False
+    if not actual_winner_id:
+        return None
+    return predicted_winner_id == actual_winner_id
+
 def _load_existing_ids() -> set:
     existing: set = set()
     tables = [
@@ -140,7 +156,11 @@ def run(dry_run: bool = False) -> None:
                 e."EVENT"            AS event_name,
                 e.date_proper        AS event_date,
                 fr."METHOD"          AS actual_method,
-                fr.fighter_id        AS actual_winner_id,
+                -- A draw or no contest has no winner. fight_results.fighter_id
+                -- is then just the first fighter in the bout.
+                CASE WHEN fr."OUTCOME" IN ('D/D', 'NC/NC') THEN NULL
+                     ELSE fr.fighter_id END AS actual_winner_id,
+                fr."OUTCOME"         AS actual_outcome,
                 fr.weight_class      AS fr_weight_class
             FROM upcoming_fights uf
             JOIN upcoming_events ue ON ue.id = uf.event_id
@@ -222,7 +242,7 @@ def run(dry_run: bool = False) -> None:
         # 3. Derive correctness metrics
         # ------------------------------------------------------------------
         predicted_winner_id = fighter_a_id if (win_prob_a or 0) >= 0.5 else fighter_b_id
-        is_correct          = (predicted_winner_id == actual_winner_id) if actual_winner_id else None
+        is_correct          = score_pick(predicted_winner_id, actual_winner_id, r["actual_outcome"])
         confidence          = (max(win_prob_a or 0, win_prob_b or 0) - 0.5) * 2
         is_upset            = (not is_correct) and (confidence >= 0.65) if is_correct is not None else None
 
@@ -370,7 +390,11 @@ def run(dry_run: bool = False) -> None:
                 e."EVENT"            AS event_name,
                 e.date_proper        AS event_date,
                 fr."METHOD"          AS actual_method,
-                fr.fighter_id        AS actual_winner_id,
+                -- A draw or no contest has no winner. fight_results.fighter_id
+                -- is then just the first fighter in the bout.
+                CASE WHEN fr."OUTCOME" IN ('D/D', 'NC/NC') THEN NULL
+                     ELSE fr.fighter_id END AS actual_winner_id,
+                fr."OUTCOME"         AS actual_outcome,
                 fr.weight_class      AS fr_weight_class
             FROM upcoming_fights uf
             JOIN upcoming_events ue ON ue.id = uf.event_id

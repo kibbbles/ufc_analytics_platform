@@ -234,7 +234,8 @@ def betting_picks(db: Session = Depends(get_db)) -> BettingPicksResponse:
     """Every live pre-fight pick that had a Vegas line and has a result, oldest
     first. Backfilled predictions are never included. The page computes every
     strategy, the calibration and the upsets from these rows."""
-    return BettingPicksResponse(picks=betting_picks_data.picks(db.connection()))
+    picks = betting_picks_data.picks(db.connection())
+    return BettingPicksResponse(picks=picks, refunded=betting_picks_data.refunded())
 
 
 @router.get(
