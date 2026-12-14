@@ -28,48 +28,52 @@ logger = logging.getLogger(__name__)
 # Internal helpers
 # ---------------------------------------------------------------------------
 
+def streaks_before(outcomes) -> list[tuple[int, int]]:
+    """(win streak, loss streak) coming into each fight, from the outcomes before it.
+
+    A win adds one to the win streak and ends a loss streak, and a loss the
+    reverse. A draw ends both. A no contest is skipped: neither streak moves.
+    The same rule as analytics/pre_fight_traits.win_streaks (the betting page),
+    so the model and the site agree on a fighter's streak. Any other value (the
+    inference phantom's None) is treated like a no contest.
+    """
+    out, w, l = [], 0, 0
+    for o in outcomes:
+        out.append((w, l))
+        if o == "win":
+            w, l = w + 1, 0
+        elif o == "loss":
+            w, l = 0, l + 1
+        elif o == "draw":
+            w, l = 0, 0
+    return out
+
+
 def _career_stats(fights: pd.DataFrame) -> pd.DataFrame:
-    """Return per (fighter_id, fight_id): fights before, win streak, loss streak.
+    """Return per (fighter_id, fight_id): fights before, win streak, loss streak, win rate.
 
     All values reflect history BEFORE the current fight — no leakage.
+    total_fights_before counts every earlier fight, no contests included
+    (experience). win_rate is wins over earlier fights that had a result: a draw
+    counts as a fight but not a win, a no contest not at all (#65).
     """
-    df = fights[["fighter_id", "fight_id", "date_proper", "is_winner"]].copy()
-    df["is_winner"] = df["is_winner"].astype(bool)
+    df = fights[["fighter_id", "fight_id", "date_proper", "outcome"]].copy()
     df = df.sort_values(["fighter_id", "date_proper", "fight_id"]).reset_index(drop=True)
+    grp = df.groupby("fighter_id")
 
     # Total UFC fights before this one (0 for debut)
-    df["total_fights_before"] = df.groupby("fighter_id").cumcount()
+    df["total_fights_before"] = grp.cumcount()
 
-    # Previous fight result within each fighter's history (NaN for debut)
-    df["prev_win"] = df.groupby("fighter_id")["is_winner"].shift(1)
+    won = (df["outcome"] == "win").astype(int)
+    decided = df["outcome"].isin(["win", "loss", "draw"]).astype(int)
+    wins_before = won.groupby(df["fighter_id"]).transform(lambda x: x.shift(1).fillna(0).cumsum())
+    decided_before = decided.groupby(df["fighter_id"]).transform(lambda x: x.shift(1).fillna(0).cumsum())
+    # NaN when no earlier fight had a result (debut, or only no contests).
+    df["win_rate"] = wins_before / decided_before.replace(0, float("nan"))
 
-    # Cumulative wins before this fight (shift-then-cumsum keeps leakage-free)
-    df["cum_wins_before"] = (
-        df.groupby("fighter_id")["is_winner"]
-        .transform(lambda x: x.shift(1).fillna(0).cumsum())
-    )
-    # Win rate = wins before ÷ total fights before.  NaN for debut (0 prior fights).
-    df["win_rate"] = df["cum_wins_before"] / df["total_fights_before"].replace(0, float("nan"))
-
-    # Run-break flag: 1 where the streak changes or at the start of a fighter's record.
-    # Using transform so the comparison stays within each fighter group.
-    run_break = df.groupby("fighter_id")["prev_win"].transform(
-        lambda x: x.ne(x.shift(1)).fillna(True).astype(int)
-    )
-    # Global run ID — unique across (fighter, streak-run) pairs because fighters
-    # are contiguous after sorting by fighter_id.
-    df["_run_id"] = run_break.cumsum()
-
-    # 0-indexed position within each (fighter, run) group
-    streak_pos = df.groupby(["fighter_id", "_run_id"]).cumcount()
-
-    # streak_pos + 1 = actual streak length; 0 where not applicable
-    df["win_streak"] = (
-        (streak_pos + 1).where(df["prev_win"] == True, 0).fillna(0).astype(int)
-    )
-    df["loss_streak"] = (
-        (streak_pos + 1).where(df["prev_win"] == False, 0).fillna(0).astype(int)
-    )
+    pairs = [p for _, g in grp["outcome"] for p in streaks_before(g.tolist())]
+    df["win_streak"] = [w for w, _ in pairs]
+    df["loss_streak"] = [l for _, l in pairs]
 
     return df[["fighter_id", "fight_id", "total_fights_before", "win_streak", "loss_streak", "win_rate"]]
 

@@ -38,7 +38,7 @@ def build_opponent_quality(fights: pd.DataFrame) -> pd.DataFrame:
         DataFrame with one row per (fighter_id, fight_id).
     """
     df = (
-        fights[["fighter_id", "fight_id", "opponent_id", "date_proper", "is_winner"]]
+        fights[["fighter_id", "fight_id", "opponent_id", "date_proper", "is_winner", "outcome"]]
         .drop_duplicates(subset=["fighter_id", "fight_id"])
         .copy()
     )
@@ -53,13 +53,19 @@ def build_opponent_quality(fights: pd.DataFrame) -> pd.DataFrame:
     #   win_pct       = wins_before / fights_before  (0 for debut → no history)
     #   losses_before = fights_before - wins_before
 
-    pit = df[["fighter_id", "fight_id", "date_proper", "is_winner"]].copy()
+    # A draw is a fight but neither a win nor a loss; a no contest is not
+    # counted at all, as in differentials._career_stats (#65).
+    pit = df[["fighter_id", "fight_id", "date_proper", "outcome"]].copy()
     pit = pit.sort_values(["fighter_id", "date_proper", "fight_id"]).reset_index(drop=True)
+    pit["_win"] = (pit["outcome"] == "win").astype(int)
+    pit["_loss"] = (pit["outcome"] == "loss").astype(int)
+    pit["_decided"] = pit["outcome"].isin(["win", "loss", "draw"]).astype(int)
 
     grp = pit.groupby("fighter_id")
-    pit["fights_before"] = grp.cumcount()                                              # 0 for debut
-    pit["wins_before"]   = grp["is_winner"].transform(lambda x: x.cumsum().shift(1)).fillna(0)
-    pit["losses_before"] = pit["fights_before"] - pit["wins_before"]
+    before = lambda col: grp[col].transform(lambda x: x.cumsum().shift(1)).fillna(0)  # noqa: E731
+    pit["fights_before"] = before("_decided")                                          # 0 for debut
+    pit["wins_before"]   = before("_win")
+    pit["losses_before"] = before("_loss")
     pit["win_pct"]       = (pit["wins_before"] / pit["fights_before"].replace(0, np.nan)).fillna(0)
 
     opp_stats = pit[["fighter_id", "fight_id", "win_pct", "losses_before"]].rename(
