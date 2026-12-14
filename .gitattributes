@@ -1,3 +1,6 @@
 # Shell scripts run under bash on Windows too, where a CRLF breaks them
 *.sh text eol=lf
 .githooks/* text eol=lf
+
+# Repair records and their restore point: byte-exact, never line-ending converted
+backend/scraper/reports/short_rounds_*.csv -text
