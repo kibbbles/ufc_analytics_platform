@@ -85,24 +85,38 @@ jobs:
       # above cannot see it. Any manually started run counts, whatever its
       # result: a failed run is the step above's job. 7 days 6 hours allows a
       # week plus a late start.
-      - name: Check the Saturday and Sunday runs were started
+      # Each scheduled day is checked on its own: with Friday and Saturday both
+      # dispatched, "any run this week" would let a missed Saturday hide behind
+      # Friday's run. A run counts for the UTC weekday it was created on
+      # (%u: 5 Friday, 6 Saturday, 7 Sunday). Friday moved from GitHub's cron
+      # to Cloud Scheduler on 2026-12-14, so it is checked from its first run.
+      - name: Check the Friday, Saturday and Sunday runs were started
         id: dispatched
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           missed=0
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           cutoff=$(date -u -d '-7 days -6 hours' +%Y-%m-%dT%H:%M:%SZ)
-          for wf in upcoming-predictions.yml weekly-ufc-scraper.yml; do
-            last=$(gh run list --workflow "$wf" --event workflow_dispatch --limit 1 \
-                     --json createdAt --jq '.[0].createdAt // empty') \
+          while read -r wf dow day since; do
+            if [[ "$now" < "$since" ]]; then
+              echo "$wf $day: checked from $since"
+              continue
+            fi
+            last=$(gh run list --workflow "$wf" --event workflow_dispatch --limit 30 --json createdAt \
+                     --jq "[.[] | select((.createdAt | fromdateiso8601 | strftime(\"%u\")) == \"$dow\")][0].createdAt // empty") \
               || last="unreadable"
-            echo "$wf: last dispatched run ${last:-none}"
+            echo "$wf $day: last dispatched run ${last:-none}"
             if [ "$last" = unreadable ] || [ -z "$last" ] || [[ "$last" < "$cutoff" ]]; then
               missed=1
-              echo "- \`$wf\` last dispatched run: ${last:-none} (expected one since $cutoff)" >> missed_runs.txt
+              echo "- \`$wf\` $day: last dispatched run ${last:-none} (expected one since $cutoff)" >> missed_runs.txt
             fi
-          done
+          done <<'SCHEDULE'
+          upcoming-predictions.yml 5 Friday 2026-12-18T23:59:00Z
+          upcoming-predictions.yml 6 Saturday 2000-01-01T00:00:00Z
+          weekly-ufc-scraper.yml 7 Sunday 2000-01-01T00:00:00Z
+          SCHEDULE
           exit $missed
 
       # Round labels, fights with a result but no stats, and dates of birth that
