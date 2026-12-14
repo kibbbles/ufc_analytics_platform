@@ -80,6 +80,20 @@ jobs:
             --startup-probe=httpGet.path=/health/ready,httpGet.port=8080,periodSeconds=5,timeoutSeconds=3,failureThreshold=36 \
             --quiet
 
+      # The fight-night poller runs the same image as a private service
+      # (live/service.py). It was deployed by hand until Dec 2026 and stayed on
+      # the Dec 6 image while main moved on; deploying it here keeps it on the
+      # same commit as the API. --image changes only the image: its command,
+      # env, secrets, max one instance and concurrency 1 are kept. Cloud Run
+      # finishes an in-flight poll on the old revision before switching.
+      - name: Deploy the live poller
+        run: |
+          gcloud run deploy kabes-maybes-live-poller \
+            --image ${{ steps.push.outputs.image }} \
+            --region us-central1 \
+            --project kabes-maybes \
+            --quiet
+
       # Old images are removed by an Artifact Registry cleanup policy on the
       # repository (keep the 10 most recent versions, never delete a tagged one),
       # not by this workflow. The prune step that used to run here failed on

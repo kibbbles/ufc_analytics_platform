@@ -197,3 +197,16 @@ def test_disagreement_stays_held_while_espn_is_down():
 def test_every_scenario_settles(scenario):
     _, history = run(scenario)
     assert card_done(history[-1][1])
+
+
+def test_fast_polling_runs_from_the_first_bout_until_the_card_settles():
+    """On the recorded Nov 21 card, polling speeds up only between the first bout and the last result."""
+    from live.poller import under_way
+    _, history = run("base")
+    flags = [under_way(states) for _, states, _ in history]
+    first, last = flags.index(True), len(flags) - 1 - flags[::-1].index(True)
+    assert not any(flags[:first])                           # pre-card: once a minute
+    assert all(flags[first:last + 1])                       # no slow gap mid-card
+    assert not any(flags[last + 1:]) and card_done(history[-1][1])
+    assert any(s.status == "in_progress" for s in history[first][1])
+    print(f"fast for {last - first + 1} of {len(flags)} recorded minutes")

@@ -105,8 +105,8 @@ Saturday 14:41 UTC  upcoming-predictions   the same job, started by Cloud Schedu
                                            section has started stay frozen
 
 Every minute        kabes-maybes-live-poll Cloud Scheduler: while a card's live window is open, poll
-                                           UFC.com and ESPN for statuses and results; otherwise one
-                                           query and done
+                                           UFC.com and ESPN for statuses and results, every 10 seconds
+                                           once the first bout starts; otherwise one query and done
 
 Sunday   13:43 UTC  weekly-ufc-scraper     scrape completed events (started by Cloud Scheduler)
                  -> post-scrape-clean      ETL, validation, and the pre-fight prediction archive

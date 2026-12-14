@@ -2,10 +2,18 @@ import { useEffect, useState } from 'react'
 import { liveService } from '@services/liveService'
 import type { LiveEvent } from '@t/api'
 
-// 30 s matches the API's 15 s cache: a viewer never waits more than about
-// 45 s for a result the poller already has. VITE_LIVE_POLL_MS shortens it for
-// local replays, which run an event at about 40x (docs/live-replay.md).
-const POLL_MS = Number(import.meta.env.VITE_LIVE_POLL_MS) || 30_000
+// While the card is live the page asks every 10 s. With the API's 5 s cache
+// and the poller's 10 s checks, a result shows within about 25 s of UFC.com
+// posting it. Before and after the card, every 30 s is plenty.
+// VITE_LIVE_POLL_MS overrides both for local replays, which run an event at
+// about 40x (docs/live-replay.md).
+const OVERRIDE_MS = Number(import.meta.env.VITE_LIVE_POLL_MS)
+export const LIVE_POLL_MS = OVERRIDE_MS || 10_000
+export const IDLE_POLL_MS = OVERRIDE_MS || 30_000
+
+export function pollDelay(event: LiveEvent | null): number {
+  return event?.state === 'live' ? LIVE_POLL_MS : IDLE_POLL_MS
+}
 
 /**
  * Fight-night state of one card, refreshed while the tab is visible.
@@ -23,6 +31,7 @@ export function useLiveEvent(eventId: string, enabled: boolean) {
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
     let unavailable = false
+    let delay = IDLE_POLL_MS
 
     const load = () => {
       liveService
@@ -30,6 +39,7 @@ export function useLiveEvent(eventId: string, enabled: boolean) {
         .then(d => {
           if (cancelled) return
           if (d === null) unavailable = true
+          delay = pollDelay(d)
           setData(d)
           setError(null)
         })
@@ -39,7 +49,7 @@ export function useLiveEvent(eventId: string, enabled: boolean) {
         .finally(() => {
           if (cancelled || unavailable) return
           clearTimeout(timer)
-          if (document.visibilityState === 'visible') timer = setTimeout(load, POLL_MS)
+          if (document.visibilityState === 'visible') timer = setTimeout(load, delay)
         })
     }
     const onVisible = () => {

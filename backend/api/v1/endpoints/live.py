@@ -18,8 +18,9 @@ for every event, which the page reads as "no live results", so the site shows
 the card exactly as it would without them. The poller keeps writing the live_
 tables either way.
 
-Responses are cached per event for LIVE_CACHE_SECONDS (15) so a room of
-viewers polling every 30 seconds costs one set of queries.
+Responses are cached per event for LIVE_CACHE_SECONDS (5) so a room of
+viewers polling every 10 seconds costs one set of queries per 5 seconds,
+however many are watching.
 """
 
 from __future__ import annotations

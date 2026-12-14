@@ -1,7 +1,10 @@
 """live/poller.py - one poll of every event whose live window is open.
 
 Run once a minute, every day (Cloud Scheduler -> live/service.py in
-production; the --loop flag locally). Each run:
+production; the --loop flag locally). While a card is under way the service
+polls again every LIVE_FAST_POLL_SECONDS within that minute (poll_minute), so a
+result reaches the database within about 10 seconds of UFC.com posting it.
+Each poll:
 
   1. finds events dated yesterday, today or tomorrow whose window is open
      (window_for). With no window open that one query is the whole poll: it
@@ -137,8 +140,16 @@ def active_events(conn, now: datetime) -> list[dict]:
     return out
 
 
-def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
-    """Poll one event; returns its errors (already logged)."""
+def under_way(states: list[BoutState]) -> bool:
+    """A bout has started and the card has not settled: results can land any moment.
+
+    Before the first bout is live this is False, so the hours before a card
+    are polled once a minute, as is the grace period after it settles."""
+    return any(s.status in ("in_progress", "final") for s in states) and not card_done(states)
+
+
+def poll_event(conn, ev: dict, now: datetime, started: float) -> tuple[list[str], bool]:
+    """Poll one event; returns its errors (already logged) and whether the card is under way."""
     errors: list[str] = []
     warnings: list[str] = []
     event_id = ev["id"]
@@ -156,7 +167,7 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
     if ev["ufc_event_fmid"] is None:
         errors.append("no UFC.com event id stored (refresh_section_starts.py did not find it); cannot poll")
         _log(conn, now, event_id, False, None, None, 0, [], errors, warnings, started)
-        return errors
+        return errors, False
 
     ufc = sources.fetch_ufc(ev["ufc_event_fmid"])
     if not ufc.ok:
@@ -164,7 +175,7 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
         conn.execute(text("UPDATE live_events SET last_polled_at = :t, consecutive_failures = consecutive_failures + 1 "
                           "WHERE upcoming_event_id = :e"), {"t": now, "e": event_id})
         _log(conn, now, event_id, False, ufc.http_status, None, 0, [], errors, warnings, started)
-        return errors
+        return errors, False
     try:
         bouts, live_fight, live_round, parse_warnings = sources.parse_ufc(ufc.doc)
     except ValueError as e:
@@ -172,7 +183,7 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
         conn.execute(text("UPDATE live_events SET last_polled_at = :t, consecutive_failures = consecutive_failures + 1 "
                           "WHERE upcoming_event_id = :e"), {"t": now, "e": event_id})
         _log(conn, now, event_id, False, ufc.http_status, None, 0, [], errors, warnings, started)
-        return errors
+        return errors, False
     warnings += parse_warnings
 
     espn = sources.fetch_espn(ev["date_proper"])
@@ -214,7 +225,7 @@ def poll_event(conn, ev: dict, now: datetime, started: float) -> list[str]:
         result.changes.append("card settled through the grace period; polling stops")
     _log(conn, now, event_id, not errors, ufc.http_status, espn.http_status, len(result.states),
          result.changes, errors, warnings, started)
-    return errors
+    return errors, under_way(result.states) and not complete
 
 
 def poll_once(now: datetime | None = None) -> dict:
@@ -222,6 +233,7 @@ def poll_once(now: datetime | None = None) -> dict:
     started = time.monotonic()
     now = now or sources.now_from_clock()
     all_errors: list[str] = []
+    fast = False
     with engine.connect() as conn:
         events = active_events(conn, now)
     if events:
@@ -232,7 +244,9 @@ def poll_once(now: datetime | None = None) -> dict:
         # One transaction per event: a failure in one cannot undo another's record.
         try:
             with engine.begin() as conn:
-                all_errors += [f"{ev['event_name']}: {e}" for e in poll_event(conn, ev, now, started)]
+                errors, ev_under_way = poll_event(conn, ev, now, started)
+                all_errors += [f"{ev['event_name']}: {e}" for e in errors]
+                fast = fast or ev_under_way
         except Exception as e:
             # Anything unforeseen rolled the event's poll back. Record that it
             # happened, in a transaction of its own, then fail the run.
@@ -240,10 +254,40 @@ def poll_once(now: datetime | None = None) -> dict:
             with engine.begin() as conn:
                 _log(conn, now, ev["id"], False, None, None, 0, [], [crash], [], started)
             all_errors.append(f"{ev['event_name']}: {crash}")
-    summary = {"polled_at": now.isoformat(), "events": [e["event_name"] for e in events], "errors": all_errors}
+    summary = {"polled_at": now.isoformat(), "events": [e["event_name"] for e in events], "errors": all_errors,
+               "under_way": fast}
     if all_errors:
         raise PollFailed("; ".join(all_errors))
     return summary
+
+
+# The fast polls of one Scheduler minute start at 0, 10, .., 50 s. A poll takes
+# about 1 s (median 993 ms, max 2 s on Dec 12, 2026), so the last ends around
+# 52 s, before the next minute's request: the poller service takes one request
+# at a time (max one instance, concurrency 1), so a run that spilled into the
+# next minute would make Cloud Scheduler's next call wait or fail.
+FAST_WINDOW_SECONDS = 50
+
+
+def poll_minute(poll=None, sleep=time.sleep, clock=time.monotonic, interval: float | None = None) -> dict:
+    """One Scheduler minute: poll once, then every `interval` seconds while a card is under way.
+
+    Stops at the first failed poll (PollFailed propagates, so the run is marked
+    failed and the next try is a minute later, never a burst of retries
+    against a source that is down), when no card is under way, or when the
+    next poll would start after FAST_WINDOW_SECONDS. Returns the last poll's
+    summary with "polls", the number of polls this minute."""
+    poll = poll or poll_once
+    interval = settings.live_fast_poll_seconds if interval is None else interval
+    start = clock()
+    polls = 0
+    while True:
+        summary = poll()
+        polls += 1
+        offset = polls * interval
+        if not summary.get("under_way") or interval <= 0 or offset > FAST_WINDOW_SECONDS:
+            return {**summary, "polls": polls}
+        sleep(max(0.0, start + offset - clock()))
 
 
 def _print_latest(now: datetime) -> None:
