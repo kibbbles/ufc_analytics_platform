@@ -180,8 +180,10 @@ def search_fights(
             TRIM(COALESCE(fb."FIRST", '') || ' ' || COALESCE(fb."LAST", '')) AS fighter_b_name,
             fr.weight_class,
             fr."METHOD"                                                     AS method,
-            fr.fighter_id                                                   AS winner_id,
-            TRIM(COALESCE(fw."FIRST", '') || ' ' || COALESCE(fw."LAST", '')) AS winner_name,
+            -- A draw or no contest has no winner; fighter_id is then just the first fighter.
+            CASE WHEN fr."OUTCOME" IN ('D/D', 'NC/NC') THEN NULL ELSE fr.fighter_id END AS winner_id,
+            CASE WHEN fr."OUTCOME" IN ('D/D', 'NC/NC') THEN NULL
+                 ELSE TRIM(COALESCE(fw."FIRST", '') || ' ' || COALESCE(fw."LAST", '')) END AS winner_name,
             fr."ROUND"::int                                                 AS round,
             fr.is_title_fight,
             fr.is_interim_title,

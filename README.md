@@ -28,11 +28,12 @@ The model has not beaten simply picking the Vegas favorite, and the site says so
 | Measure | Model | Comparison | Fights |
 |---|---|---|---|
 | Held-out test set (win/loss) | 61.7% accuracy, ROC AUC 0.66 | Coin flip: 50%, AUC 0.50 | 990 |
-| Live pre-fight predictions | 58.6% (207 correct) | - | 353 |
-| Live predictions with a Vegas line | 58.2% (188 correct) | Vegas favorite: 65.9% (213 correct) | 323 |
-| Fights where the model and Vegas disagreed | Model right 30 times | Vegas right 55 times (exact McNemar p = 0.009) | 85 |
+| Live pre-fight predictions | 58.1% (205 correct) | - | 353 |
+| Live predictions with a Vegas line | 57.6% (186 correct) | Vegas favorite: 64.7% (209 correct) | 323 |
+| Fights where the model and Vegas disagreed | Model right 30 times | Vegas right 53 times (exact McNemar p = 0.015); neither 2 (draws) | 85 |
 
-Live numbers are as of Dec 13, 2026; the Model Scorecard on the site always shows the current ones.
+Live numbers are as of Dec 14, 2026; the Model Scorecard on the site always shows the current ones.
+A draw or no contest counts as a wrong pick for both the model and the Vegas favorite, since each picked a winner.
 The win/loss classifier is re-selected on every retrain by validation AUC from logistic regression, random forest and gradient boosting (XGBoost).
 The method classifier (KO/TKO, submission, decision) is a random forest.
 Live predictions are frozen before each fight's section starts, so the scorecard never shows a number recomputed after the result was known.

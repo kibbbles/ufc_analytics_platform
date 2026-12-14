@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { formatDate, EMPTY } from '@utils/format'
 import type { FightSearchItem } from '@t/api'
+import { noWinnerLabel } from '@utils/pastPredictions'
 
 function methodColor(method: string | null): string {
   if (!method) return 'text-[var(--color-text-muted)]'
@@ -52,9 +53,9 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
 
       {/* Winner + method */}
       <p className="text-xs">
-        <span className="text-[var(--color-text-muted)]">Winner: </span>
+        <span className="text-[var(--color-text-muted)]">{fight.winner_name || !fight.method ? 'Winner: ' : 'Result: '}</span>
         <span className="font-medium text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
-          {fight.winner_name ?? EMPTY}
+          {fight.winner_name ?? (fight.method ? noWinnerLabel(fight.method) : EMPTY)}
         </span>
         {fight.method && (
           <span className={`ml-1.5 font-medium ${methodColor(fight.method)}`}>

@@ -138,10 +138,12 @@ _RAW = ("confidence", "is_correct", "win_prob_a", "win_prob_b", "actual_winner_i
 def _section(rows: list[dict]) -> ModalStatsSection:
     conf_correct, conf_incorrect, brier_vals, y_true, y_score = [], [], [], [], []
     for r in rows:
+        if r["confidence"] is not None and r["is_correct"] is not None:
+            (conf_correct if r["is_correct"] else conf_incorrect).append(float(r["confidence"]))
+        # Brier and AUC need a winner: a draw or no contest (no actual winner) has
+        # no yes/no outcome for fighter A, so it is left out of both.
         if any(r[k] is None for k in _RAW):
             continue
-        conf = float(r["confidence"])
-        (conf_correct if r["is_correct"] else conf_incorrect).append(conf)
         a_won = str(r["actual_winner_id"]) == str(r["fighter_a_id"])
         y_true.append(1 if a_won else 0)
         y_score.append(float(r["win_prob_a"]))
@@ -192,13 +194,15 @@ def _calibration(rows: list[dict]) -> list[CalibrationBin]:
 
 def _vegas_counts(rows: list[dict]) -> dict[str, int]:
     """The counts SQL gave. With fighter_a_id NULL, "A won" and "A lost" are
-    both unknown, so the fight counts toward neither side being right."""
+    both unknown, so the fight counts toward neither side being right. A draw or
+    no contest (no actual winner) is the same: both picked a winner, so both
+    are wrong."""
     n = vc = mc = dc = dcc = 0
     for r in rows:
         imp, wpa = r["implied_prob_a"], r["win_prob_a"]
         known = r["fighter_a_id"] is not None
         a_won = known and r["actual_winner_id"] == r["fighter_a_id"]
-        a_lost = known and r["actual_winner_id"] != r["fighter_a_id"]
+        a_lost = known and r["actual_winner_id"] is not None and r["actual_winner_id"] != r["fighter_a_id"]
         model_right = (wpa >= 0.5 and a_won) or (wpa < 0.5 and a_lost)
         disagree = (wpa >= 0.5) != (imp > 0.5)
         n += 1
@@ -211,7 +215,7 @@ def _vegas_counts(rows: list[dict]) -> dict[str, int]:
 
 def _vegas(rows: list[dict]) -> VegasComparison | None:
     rows = [r for r in rows if r["implied_prob_a"] is not None
-            and r["actual_winner_id"] is not None and r["win_prob_a"] is not None]
+            and r["is_correct"] is not None and r["win_prob_a"] is not None]
     t = _vegas_counts(rows)
     if t["n"] == 0:
         return None

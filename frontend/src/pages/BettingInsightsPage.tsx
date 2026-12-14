@@ -84,10 +84,10 @@ export default function BettingInsightsPage() {
   if (!data.picks.length) {
     return <p className="mx-auto max-w-6xl py-8 text-[var(--color-text-muted)]">No settled live picks with odds yet.</p>
   }
-  return <Insights picks={data.picks} />
+  return <Insights picks={data.picks} refunded={data.refunded ?? 0} />
 }
 
-function Insights({ picks }: { picks: BettingPick[] }) {
+function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number }) {
   const [params, patch] = useUrlState()
   const asked = params.get('tab')
   const tab: TabId = TABS.find((t) => t.id === asked)?.id ?? 'build'
@@ -210,6 +210,8 @@ function Insights({ picks }: { picks: BettingPick[] }) {
         backfilled pick.
         {pickems > 0 &&
           ` ${pickems} ${pickems === 1 ? "was a pick'em" : "were pick'ems"}, with the same odds on both fighters, so the Vegas pick and underdog skip ${pickems === 1 ? 'it' : 'them'}.`}
+        {refunded > 0 &&
+          ` ${refunded} ${refunded === 1 ? 'draw or no contest is' : 'draws and no contests are'} left out: a sportsbook refunds those bets.`}
       </p>
 
       <div className="mt-5">

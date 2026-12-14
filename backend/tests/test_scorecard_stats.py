@@ -44,7 +44,9 @@ _OLD_ALL_BUCKETS = """
     ORDER BY MIN(confidence) DESC
 """
 
-# The live vs-Vegas totals as SQL computed them: every date, no test window.
+# The live vs-Vegas totals as SQL computes them: every date, no test window.
+# Settled fights include draws and no contests (migration 024): no winner, so
+# both comparisons are NULL and neither side counts as right.
 _OLD_VEGAS_PRE_FIGHT = """
     SELECT COUNT(*) AS n,
            SUM(CASE WHEN (implied_prob_a > 0.5 AND actual_winner_id = fighter_a_id)
@@ -55,7 +57,7 @@ _OLD_VEGAS_PRE_FIGHT = """
                     THEN 1 ELSE 0 END) AS model_correct
     FROM scored_predictions
     WHERE prediction_source = 'pre_fight_archive'
-      AND implied_prob_a IS NOT NULL AND actual_winner_id IS NOT NULL
+      AND implied_prob_a IS NOT NULL AND is_correct IS NOT NULL
       AND win_prob_a IS NOT NULL
 """
 

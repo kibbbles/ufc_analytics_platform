@@ -235,7 +235,9 @@ def _build_past_predictions(db) -> PastPredictionsResponse:
         FROM scored_predictions
         WHERE prediction_source = 'pre_fight_archive'
           AND implied_prob_a IS NOT NULL
-          AND actual_winner_id IS NOT NULL
+          -- Settled, including draws and no contests: they have no winner, so
+          -- the comparisons below are NULL and both sides count as wrong.
+          AND is_correct IS NOT NULL
           AND win_prob_a IS NOT NULL
           AND (:test_from = '' OR event_date >= CAST(:test_from AS date))
     """), {"test_from": test_from}).mappings().first()

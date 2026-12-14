@@ -63,7 +63,7 @@ _PICKS_SQL = with_context("""
     LEFT JOIN fight_results fr ON fr.fight_id = s.fight_id
     LEFT JOIN fight_details fd ON fd.id = s.fight_id
     WHERE s.prediction_source = 'pre_fight_archive'
-      AND s.actual_winner_id IS NOT NULL
+      AND s.is_correct IS NOT NULL
       AND s.odds_a IS NOT NULL AND s.odds_b IS NOT NULL
       AND s.implied_prob_a IS NOT NULL AND s.implied_prob_b IS NOT NULL
       AND s.win_prob_a IS NOT NULL
@@ -72,7 +72,7 @@ _PICKS_SQL = with_context("""
 
 _lock = threading.Lock()   # guards _cache
 _build = threading.Lock()  # one build at a time; a cold request waits for the startup build
-_cache: dict = {"at": 0.0, "picks": None, "refreshing": False}
+_cache: dict = {"at": 0.0, "picks": None, "refunded": 0, "refreshing": False}
 
 
 def to_pick(r: dict, style: dict | None) -> dict | None:
@@ -125,10 +125,14 @@ def _rebuild(conn: Connection, started: float) -> list[dict]:
 
 def _build_now(conn: Connection) -> list[dict]:
     rows = conn.execute(text(_PICKS_SQL)).mappings().all()
-    picks = [p for r in rows if (p := to_pick(dict(r), _style(conn, r))) is not None]
+    # A draw or no contest has no winner. A sportsbook refunds a moneyline bet
+    # on it, so it is no bet here: counted as refunded, never settled as a win.
+    refunded = sum(1 for r in rows if r["actual_winner_id"] is None)
+    picks = [p for r in rows if r["actual_winner_id"] is not None
+             and (p := to_pick(dict(r), _style(conn, r))) is not None]
     picks.sort(key=lambda p: (p["event_date"], p["fight_id"]))
     with _lock:
-        _cache.update(at=time.time(), picks=picks)
+        _cache.update(at=time.time(), picks=picks, refunded=refunded)
     return picks
 
 
@@ -143,6 +147,12 @@ def warm() -> None:
     finally:
         with _lock:
             _cache["refreshing"] = False
+
+
+def refunded() -> int:
+    """Draws and no contests among the live picks with odds, as of the last build."""
+    with _lock:
+        return _cache["refunded"]
 
 
 def picks(conn: Connection) -> list[dict]:

@@ -150,10 +150,15 @@ def test_weight_moves_compare_divisions_on_one_ladder():
 
 
 def test_picks_count_the_same_fights_as_the_home_page_baseline():
-    """The home page compares the model with Vegas on "N live fights with odds"; the betting page must use the same N."""
-    summary = TestClient(app).get("/api/v1/past-predictions").json()["summary"]
+    """The home page compares the model with Vegas on "N live fights with odds"; the betting page
+    covers the same N: its picks plus the draws and no contests it reports as refunded."""
+    client = TestClient(app)
+    summary = client.get("/api/v1/past-predictions").json()["summary"]
+    body = client.get("/api/v1/analytics/betting-insights/picks").json()
     picks = _picks()
-    assert len(picks) == summary["baseline_sample"]
+    assert len(body["picks"]) == len(picks)
+    assert len(picks) + body["refunded"] == summary["baseline_sample"]
+    assert body["refunded"] > 0
     assert all(p["win_prob_a"] is not None and p["model_picked_a"] is not None for p in picks)
 
 

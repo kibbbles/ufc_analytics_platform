@@ -206,3 +206,5 @@ class BettingPicksResponse(BaseModel):
     model_config = ConfigDict(from_attributes=False)
 
     picks: list[BettingPick]
+    # Draws and no contests with odds: refunded at a sportsbook, so not in picks.
+    refunded: int = 0
