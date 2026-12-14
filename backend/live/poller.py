@@ -70,7 +70,7 @@ def window_for(event_date, first_section: datetime | None) -> tuple[datetime, da
 
 
 _STATE_COLS = ["upcoming_fight_id", "ufc_fight_id", "fighter_a_name", "fighter_b_name", "status", "bout_order",
-               "segment", "segment_start_at", "raw_status", "live_round", "outcome", "winner_side", "method",
+               "segment", "segment_start_at", "raw_status", "live_round", "between_rounds", "outcome", "winner_side", "method",
                "end_round", "end_time", "result_first_seen_at", "espn_agrees", "disagreement_since",
                "hold_reason", "missing_polls", "corrected_at", "previous_result", "espn_status",
                "espn_winner_side", "espn_posted_at"]

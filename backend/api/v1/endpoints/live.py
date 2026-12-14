@@ -93,10 +93,10 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
 
     def bout_from(name_a, name_b, row, fight_id, has_prediction, section_start) -> LiveBout:
         section = row["segment"] if row and row["segment"] else by_start_key.get(section_start)
-        status, result, note, live_round = "upcoming", None, None, None
+        status, result, note, live_round, between = "upcoming", None, None, None, False
         if row:
             status = {"scheduled": "upcoming"}.get(row["status"], row["status"])
-            live_round = row["live_round"]
+            live_round, between = row["live_round"], bool(row.get("between_rounds")) and row["live_round"] is not None
             if row["status"] == "final":
                 if row["hold_reason"]:
                     status, note = "pending", _HOLD_NOTES.get(row["hold_reason"])
@@ -118,12 +118,12 @@ def build(db: Session, event_id: str, now: datetime) -> LiveEventResponse:
             elif row["status"] == "off_card":
                 note = "No longer on UFC.com's card: cancelled or replaced."
         if paused and status in ("upcoming", "in_progress"):
-            status, live_round = "pending", None
+            status, live_round, between = "pending", None, False
             note = "Results pending: live updates are paused while UFC.com is unreachable."
         if fight_id is None:
             note = note or "Not on our card when we made predictions: no prediction."
         return LiveBout(upcoming_fight_id=fight_id, section=section, fighter_a_name=name_a, fighter_b_name=name_b,
-                        status=status, live_round=live_round, has_prediction=has_prediction,
+                        status=status, live_round=live_round, between_rounds=between, has_prediction=has_prediction,
                         result=result, note=note)
 
     # Our card in our order, with UFC.com-only bouts slotted in by UFC.com's order (1 = main event).

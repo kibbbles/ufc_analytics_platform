@@ -11,7 +11,7 @@ import {
   type RevealState,
 } from '@utils/spoilers'
 import { useRegisterLiveCard } from '@hooks/useLiveCardInView'
-import { cardStatusLabel, correctionChange, nowOrNext, sectionStarted } from '@utils/liveCard'
+import { cardStatusLabel, correctionChange, nowOrNext, roundLabel, sectionStarted } from '@utils/liveCard'
 import UpcomingFightCard from './UpcomingFightCard'
 
 interface Props {
@@ -47,7 +47,7 @@ function StatusPill({ bout }: { bout: LiveBout }) {
     case 'in_progress':
       return (
         <Badge variant="live">
-          In progress{bout.live_round ? ` · R${bout.live_round}` : ''}
+          In progress{roundLabel(bout) ? ` · ${roundLabel(bout)}` : ''}
         </Badge>
       )
     case 'final':
@@ -176,13 +176,13 @@ function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => 
   const target = nowOrNext(live)
   if (!target) return null
   const { kind, bout } = target
-  const round = kind === 'now' && bout.live_round ? bout.live_round : null
+  const round = kind === 'now' ? roundLabel(bout) : null
   const names = `${bout.fighter_a_name ?? 'TBA'} vs ${bout.fighter_b_name ?? 'TBA'}`
   return (
     <button
       type="button"
       onClick={() => onJump(bout)}
-      aria-label={`${kind === 'now' ? 'Now fighting' : 'Next up'}: ${names}${round ? `, round ${round}` : ''}. Go to this bout.`}
+      aria-label={`${kind === 'now' ? 'Now fighting' : 'Next up'}: ${names}${round ? `, ${round.replace('R', 'round ')}` : ''}. Go to this bout.`}
       className={
         'mb-3 flex min-h-[44px] w-full items-center gap-3 rounded-md border border-[var(--color-border)] px-3 py-2 ' +
         'text-left transition-colors hover:border-[var(--color-accent-light)] active:border-[var(--color-accent-light)] ' +
@@ -196,7 +196,7 @@ function NowStrip({ live, onJump }: { live: LiveEvent; onJump: (b: LiveBout) => 
         {bout.fighter_a_name ?? 'TBA'} <span className={`font-normal ${MUTED}`}>vs</span>{' '}
         {bout.fighter_b_name ?? 'TBA'}
       </span>
-      {round && <span className={`font-mono text-xs tabular-nums ${SECONDARY}`}>R{round}</span>}
+      {round && <span className={`font-mono text-xs tabular-nums ${SECONDARY}`}>{round}</span>}
       <svg
         className={`h-4 w-4 shrink-0 ${MUTED}`}
         fill="none"

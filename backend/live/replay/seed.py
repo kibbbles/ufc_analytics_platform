@@ -31,7 +31,8 @@ from live.sources import orientation
 
 DEFAULT_URL = "postgresql://postgres:replay@127.0.0.1:54329/kabes_replay"
 _MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "db" / "migrations"
-MIGRATIONS = [_MIGRATIONS_DIR / "013_live_results.sql", _MIGRATIONS_DIR / "020_live_corrections_and_changes.sql"]
+MIGRATIONS = [_MIGRATIONS_DIR / "013_live_results.sql", _MIGRATIONS_DIR / "020_live_corrections_and_changes.sql",
+              _MIGRATIONS_DIR / "025_live_between_rounds.sql"]
 
 
 def new_event_id() -> str:

@@ -39,7 +39,7 @@ DISAGREE_LIMIT = timedelta(minutes=5)
 ESPN_DOWN_LIMIT = timedelta(minutes=10)
 MISSING_POLLS = 2
 DONE = {"final", "cancelled", "off_card"}
-CHANGE_FIELDS = ("status", "raw_status", "live_round", "outcome", "winner_side", "method", "end_round", "end_time",
+CHANGE_FIELDS = ("status", "raw_status", "live_round", "between_rounds", "outcome", "winner_side", "method", "end_round", "end_time",
                  "hold_reason", "espn_agrees", "espn_status", "espn_winner_side", "corrected_at")
 
 
@@ -63,7 +63,8 @@ class BoutState:
     segment: str | None = None
     segment_start_at: datetime | None = None
     raw_status: str | None = None
-    live_round: int | None = None
+    live_round: int | None = None       # the round under way, or the last one while between_rounds
+    between_rounds: bool = False
     outcome: str | None = None          # win | draw | no_contest
     winner_side: str | None = None      # a | b
     method: str | None = None
@@ -187,10 +188,17 @@ def reconcile(
         if prev is not None and prev.status == "final" and b.status in ("scheduled", "in_progress"):
             out.warnings.append(f"{state.label}: result missing from UFC.com this poll "
                                 f"(status {b.raw_status!r}); last result kept")
-            state.live_round = None
+            state.live_round, state.between_rounds = None, False
             return state
         state.status = b.status
-        state.live_round = live_round if (b.fight_id == live_fight_id and b.status == "in_progress") else None
+        state.live_round, state.between_rounds = None, False
+        if b.fight_id == live_fight_id and b.status == "in_progress":
+            if live_round:
+                state.live_round = live_round
+            elif prev is not None and prev.live_round:
+                # UFC.com clears the round number during the rest between rounds
+                # (and after the last one, until the result posts).
+                state.live_round, state.between_rounds = prev.live_round, True
         if b.status == "final":
             state.outcome, state.winner_side = _ufc_result(b, flip)
             state.method, state.end_round, state.end_time = b.method, b.end_round, b.end_time
@@ -202,7 +210,7 @@ def reconcile(
         state = BoutState(upcoming_fight_id=o.fight_id, ufc_fight_id=None,
                           fighter_a_name=o.name_a, fighter_b_name=o.name_b, status="scheduled")
         if prev:
-            state = replace(prev, live_round=None)
+            state = replace(prev, live_round=None, between_rounds=False)
         if o.fight_id in pairs:
             b, flip = pairs[o.fight_id]
             try:
@@ -214,7 +222,7 @@ def reconcile(
             state.missing_polls = (prev.missing_polls if prev else 0) + 1
             if state.missing_polls >= MISSING_POLLS and state.status != "cancelled":
                 state.status = "off_card"
-                state.live_round = None
+                state.live_round, state.between_rounds = None, False
         else:
             out.warnings.append(f"{state.label}: final, but missing from UFC.com this poll; kept")
         out.states.append(state)
@@ -277,14 +285,15 @@ def reconcile(
             if espn is not None and s.status in ("scheduled", "in_progress", "off_card"):
                 match = _espn_for(s, espn)
                 if match and match[0].cancelled:
-                    s.status, s.live_round = "cancelled", None
+                    s.status, s.live_round, s.between_rounds = "cancelled", None, False
 
     # What changed, for the poll log.
     for s in out.states:
         prev = prev_by_key.get(s.key) or (prev_by_ours.get(s.upcoming_fight_id) if s.upcoming_fight_id else None)
         before = prev.status if prev else "new"
-        if prev is None or (prev.status, prev.result(), prev.hold_reason, prev.live_round, prev.espn_agrees) != \
-                (s.status, s.result(), s.hold_reason, s.live_round, s.espn_agrees):
+        if prev is None or (prev.status, prev.result(), prev.hold_reason, prev.live_round, prev.between_rounds,
+                                prev.espn_agrees) != \
+                (s.status, s.result(), s.hold_reason, s.live_round, s.between_rounds, s.espn_agrees):
             detail = ""
             if s.status == "final":
                 detail = f" ({_describe(s)})"
@@ -295,7 +304,7 @@ def reconcile(
             elif s.status == "final":
                 detail += " cross-checked" if s.espn_agrees else " not cross-checked"
             if s.live_round:
-                detail += f" round {s.live_round}"
+                detail += f" after round {s.live_round}" if s.between_rounds else f" round {s.live_round}"
             out.changes.append(f"{s.label}: {before} -> {s.status}{detail}")
     return out
 

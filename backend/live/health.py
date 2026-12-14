@@ -166,7 +166,7 @@ def bout_line(b: dict, spoilers: bool) -> str:
     label = f"{b['fighter_a_name']} vs. {b['fighter_b_name']}"
     status = b["status"]
     if status == "in_progress" and b["live_round"]:
-        status = f"in progress, R{b['live_round']}"
+        status = f"in progress, {'after ' if b.get('between_rounds') else ''}R{b['live_round']}"
     detail = ""
     if b["status"] == "final":
         if b["hold_reason"]:

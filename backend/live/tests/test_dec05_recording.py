@@ -211,3 +211,17 @@ def test_injected_correction_changes_the_method_only_inside_its_window():
     assert method(17, 46) == "Decision - Split"
     assert method(17, 53) == "Decision - Split"
     assert method(17, 54) == "Decision - Unanimous"
+
+
+def test_the_rest_between_rounds_shows_the_round_just_finished(by_result):
+    """UFC.com clears LiveRoundNumber during the rest (14:59 on the opener): the card says After R1."""
+    opener = [(t.strftime("%H:%M"), s.live_round, s.between_rounds) for t, states, _, _ in by_result
+              for s in states if s.ufc_fight_id == 13304 and s.status == "in_progress"]
+    assert ("14:53", None, False) in opener         # walkout: no round yet, and no "after"
+    assert ("14:58", 1, False) in opener
+    assert ("14:59", 1, True) in opener              # the rest after round 1
+    assert ("15:00", 2, False) in opener
+    assert ("15:05", 2, True) in opener
+    for _, states, _, _ in by_result:
+        for s in states:
+            assert not s.between_rounds or (s.status == "in_progress" and s.live_round)

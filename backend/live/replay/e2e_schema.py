@@ -4,7 +4,7 @@ The deployed test runs the real path (Cloud Scheduler -> poller service ->
 replayed feeds -> database) against the Dec 5 2026 recording. It must not touch
 production rows, so it gets its own schema in the same database: copies of the
 upcoming_* tables the poller reads, holding the Dec 5 card from the fixture,
-and the live_ tables from migrations 013 and 020. The poller service points at
+and the live_ tables from migrations 013, 020 and 025. The poller service points at
 it with LIVE_DB_SCHEMA (live/db.py), which sets search_path to that schema and
 nothing else.
 
