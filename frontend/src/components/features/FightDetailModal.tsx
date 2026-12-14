@@ -9,7 +9,7 @@ interface Props {
 // Human-readable labels + whether a positive diff favours Fighter A
 const FEATURE_META: Record<string, { label: string; higherIsBetter: boolean }> = {
   diff_ko_rate:                { label: 'KO/TKO finish rate',                  higherIsBetter: true  },
-  diff_ewa_kd:                 { label: 'Knockdowns — recent (weighted)',       higherIsBetter: true  },
+  diff_ewa_kd:                 { label: 'Knockdowns, recent (weighted)',       higherIsBetter: true  },
   diff_career_avg_kd:          { label: 'Knockdowns per fight (career)',        higherIsBetter: true  },
   diff_td_def_rate:            { label: 'Takedown defense %',                   higherIsBetter: true  },
   diff_roll3_sig_str_landed:   { label: 'Avg sig. strikes landed (last 3 fights)',  higherIsBetter: true  },

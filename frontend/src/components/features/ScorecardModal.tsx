@@ -474,7 +474,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
               {mode === 'pre_fight' && stats?.calibration_pre_fight && stats.calibration_pre_fight.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="type-label text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-                    Calibration — is the displayed probability honest?
+                    Calibration: is the displayed probability honest?
                   </h3>
                   <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] overflow-hidden">
                     <table className="w-full text-xs">
@@ -537,7 +537,7 @@ export default function ScorecardModal({ mode, onClose }: Props) {
                     Live pre-fight predictions began March 14, 2026. The model scores each announced bout using only fighter data available at that moment, refreshes the prediction after the Sunday retrain and again on Friday and Saturday, then freezes it once the fight starts. No future results, retraining runs, or updated stats can change it after that.
                   </p>
                   <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-                    This is the honest accuracy number — the model's real calls, never revised. The "Backtested" figure instead reconstructs the current model over past fights: because features are rebuilt after the fact, a 2023 fight's rolling inputs are computed with hindsight already in the dataset, so it is not a live record. A feature bug affecting win/loss streak inputs was corrected in July 2026; live predictions frozen before then used the earlier pipeline and are kept unchanged.
+                    This is the honest accuracy number: the model's real calls, never revised. The "Backtested" figure instead reconstructs the current model over past fights: because features are rebuilt after the fact, a 2023 fight's rolling inputs are computed with hindsight already in the dataset, so it is not a live record. A feature bug affecting win/loss streak inputs was corrected in July 2026; live predictions frozen before then used the earlier pipeline and are kept unchanged.
                   </p>
                 </div>
               )}

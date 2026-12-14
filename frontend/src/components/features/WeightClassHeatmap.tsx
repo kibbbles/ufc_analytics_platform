@@ -130,7 +130,7 @@ export default function WeightClassHeatmap({ data }: Props) {
             <span className="font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
               {active.wc} · {active.year}
             </span>
-            {' '}— {(active.cell.finish_rate * 100).toFixed(0)}% finish rate
+            {': '}{(active.cell.finish_rate * 100).toFixed(0)}% finish rate
             {' '}({(active.cell.ko_tko_rate * 100).toFixed(0)}% KO/TKO,
             {' '}{(active.cell.submission_rate * 100).toFixed(0)}% sub,
             {' '}{(active.cell.decision_rate * 100).toFixed(0)}% dec)
