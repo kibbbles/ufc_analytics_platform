@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     live_ufc_feed_url: str = "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/{fmid}.json"
     live_espn_scoreboard_url: str = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates={date}"
     live_clock_url: str = ""          # empty: real time. Set: GET it for {"now": ISO} (replay only)
-    live_cache_seconds: float = 15    # /live response cache per event
+    live_cache_seconds: float = 5     # /live response cache per event
+    live_fast_poll_seconds: float = 10  # poll interval while a card is under way; 0: once a minute
     # How long a UFC.com result waits for ESPN to post its winner before it
     # shows, labeled not cross-checked. On Dec 5 2026 ESPN was never more than
     # one one-minute poll behind UFC.com's result, so 180 covered every bout.

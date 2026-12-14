@@ -130,8 +130,8 @@ Until step 7, its log shows errors for `/live` because the replay clock is not u
 
 ### 5. Start the frontend (terminal 3)
 
-The real site refreshes the live card every 30 seconds.
-At replay speed that would skip 20 event minutes between refreshes, so the replay refreshes every 2 seconds.
+The real site refreshes the live card every 10 seconds while the card is live, and every 30 seconds otherwise.
+At replay speed that would skip minutes of the event between refreshes, so the replay refreshes every 2 seconds.
 
 PowerShell:
 
@@ -261,7 +261,7 @@ Start it from the repository root, in two PowerShell windows:
 Open `http://localhost:3100/upcoming` and expand the event.
 The site uses port 3100 so it can run beside a normal dev server on 3000.
 The API still needs port 8000, so stop any other local API first; the script refuses to start if 8000 is taken.
-The live bar appears from the day before the event (UTC), and the card refreshes every 30 seconds, as on the real site.
+The live bar appears from the day before the event (UTC), and the card refreshes every 30 seconds, or 10 while the card is live, as on the real site.
 
 The API holds one database connection.
 The script sets `DB_MINIMAL_POOL=1`, the switch the tests use, so each engine keeps one connection with no overflow, and the Upcoming and live pages use only one engine.
