@@ -285,7 +285,7 @@ def run(dry_run: bool = False) -> None:
         if not dry_run:
             db.commit()
 
-        print(f"\nSummary:")
+        print("\nSummary:")
         print(f"  API events with odds : {len(events)}")
         print(f"  Matched to DB fights : {matched}")
         print(f"  Updated              : {updated}")

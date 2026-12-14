@@ -21,7 +21,7 @@ from datetime import datetime
 # Add parent directory to path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from db.database import SessionLocal, engine
+from db.database import SessionLocal
 
 # CSV file paths
 CSV_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'scrape_ufc_stats')

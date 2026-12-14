@@ -26,7 +26,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from sklearn.feature_selection import mutual_info_classif
 
 from features.pipeline import build_training_matrix
@@ -178,11 +177,11 @@ if __name__ == "__main__":
     print(f"Features in   : {result['n_features_before']}")
     print(f"Removed (|r|>0.9): {result['n_features_removed_collinear']}")
     print(f"Features out  : {result['n_features_selected']}")
-    print(f"\nTop 15 by MI score:")
+    print("\nTop 15 by MI score:")
     for name in result["feature_names"][:15]:
         print(f"  {result['mi_scores'][name]:.6f}  {name}")
     if result["removed_collinear"]:
-        print(f"\nRemoved collinear pairs:")
+        print("\nRemoved collinear pairs:")
         for item in result["removed_collinear"]:
             print(f"  dropped {item['feature']} (MI={item['mi_score_dropped']:.4f})"
                   f"  corr={item['r']} with {item['correlated_with']}")

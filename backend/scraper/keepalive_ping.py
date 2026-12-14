@@ -25,9 +25,9 @@ try:
         result = conn.execute(text("SELECT COUNT(*) FROM event_details"))
         count = result.scalar()
 
-        print(f"[SUCCESS] Database connection active")
+        print("[SUCCESS] Database connection active")
         print(f"[SUCCESS] Database contains {count} UFC events")
-        print(f"[SUCCESS] Supabase project will remain active\n")
+        print("[SUCCESS] Supabase project will remain active\n")
 
         # Log to file for monitoring
         log_file = os.path.join(os.path.dirname(__file__), 'keepalive.log')
@@ -37,9 +37,9 @@ try:
         exit(0)
 
 except Exception as e:
-    print(f"[ERROR] Keepalive ping failed!")
+    print("[ERROR] Keepalive ping failed!")
     print(f"[ERROR] Error details: {e}\n")
-    print(f"[WARNING] Database may pause if not resolved!\n")
+    print("[WARNING] Database may pause if not resolved!\n")
 
     # Log error
     log_file = os.path.join(os.path.dirname(__file__), 'keepalive.log')

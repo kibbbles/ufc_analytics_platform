@@ -156,7 +156,7 @@ def pass2_fuzzy(conn):
             f.write("stats_id\tfighter_text\tname_a\tname_b\tscore_a\tscore_b\n")
             for r in unresolved:
                 f.write("\t".join(str(x) for x in r) + "\n")
-        log.info(f"    Unresolved written to: unresolved_stats_fighters.log")
+        log.info("    Unresolved written to: unresolved_stats_fighters.log")
 
     return resolved, len(unresolved)
 

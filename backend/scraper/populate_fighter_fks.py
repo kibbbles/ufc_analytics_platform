@@ -293,7 +293,7 @@ def populate_fighter_a_b_ids():
                 f.write("fight_id\tname\trole\n")
                 for fight_id, name, role in unresolved:
                     f.write(f"{fight_id}\t{name}\t{role}\n")
-            log.info(f"\n  Unresolved names written to: unresolved_fighter_names.log")
+            log.info("\n  Unresolved names written to: unresolved_fighter_names.log")
         else:
             log.info("\n  No unresolved names.")
 
