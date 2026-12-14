@@ -54,7 +54,7 @@ frontend/src/
 `@/` → `src/`, `@components/` → `src/components/`, `@pages/`, `@hooks/`, `@services/`, `@store/`, `@types/`, `@utils/`
 
 ### Data Pipeline
-- **Source:** UFCStats.com — 756 events, 8,482 fights, 4,449 fighters
+- **Source:** UFCStats.com — 802 events, 9,050 fights, 4,528 fighters (as of 2026-12-13)
 - **Processing:** Python pandas for cleaning and feature engineering
 - **Storage:** PostgreSQL with SQLAlchemy ORM
 - **Updates:** Automated weekly scraping optimized for UFC event schedule
@@ -81,9 +81,9 @@ session.close()
 ```
 
 ### Current Data Status
-- **Current State**: 756 events, 4,449 fighters, 8,482 fight results, 39,912 fight stats
+- **Current State** (2026-12-13; grows weekly): 802 events, 4,528 fighters, 9,050 fight results, 42,092 fight stats
 - **Validation**: Petr Yan verified with correct 16 UFC fights (12W-4L)
-- **Date Range**: 1994-03-11 to 2025-12-07 (UFC Fight Night: Covington vs. Buckley)
+- **Date Range**: 1993-11-12 (UFC 1: The Beginning) to 2026-12-12 (UFC 335: Oliveira vs. Lopes)
 - **Foreign Keys**: ✅ All relationships populated (99.75%+ coverage)
 - **Typed columns**: fight_stats (sig_str_landed, ctrl_seconds, kd_int, etc.), fight_results (fight_time_seconds, total_fight_time_seconds), fighter_tott (height_inches, weight_lbs, reach_inches, dob_date)
 - **Derived columns**: fight_results.weight_class, is_title_fight, is_interim_title, is_bmf (BMF belt, never a title fight), is_championship_rounds
@@ -96,9 +96,11 @@ session.close()
 ```
 GET  /health                                        liveness check
 GET  /health/db                                     DB readiness (503 on failure)
+GET  /health/ready                                  startup check
 GET  /api/v1/fighters                               paginated list (?search= ?page= ?page_size=)
 GET  /api/v1/fighters/{id}                          full profile + tott + record
 GET  /api/v1/fights                                 paginated list (filters: event_id, fighter_id, weight_class, method)
+GET  /api/v1/fights/search                          search all fights, with prediction data where it exists
 GET  /api/v1/fights/{id}                            fight detail + round-by-round stats
 GET  /api/v1/events                                 paginated list (?year=)
 GET  /api/v1/events/{id}                            event + fight card
@@ -107,11 +109,14 @@ GET  /api/v1/analytics/fighter-endurance/{id}       round-by-round performance p
 GET  /api/v1/analytics/betting-insights/picks       settled live picks with odds; the page computes strategies from them
 GET  /api/v1/upcoming/events                        list upcoming events (ordered by date ASC)
 GET  /api/v1/upcoming/events/{id}                   event card + fight list + pre-computed predictions + pre-fight traits
+GET  /api/v1/upcoming/bouts                          every predicted upcoming bout, for the odds calculator
 GET  /api/v1/upcoming/fights/{id}                   single fight prediction + full feature differentials
 GET  /api/v1/upcoming/fights/{id}/breakdown         style percentiles + the model's stored reasons
 GET  /api/v1/past-predictions                       model scorecard — summary + recent outcomes
+GET  /api/v1/past-predictions/stats                 accuracy by conviction bucket and weight class
 GET  /api/v1/past-predictions/events                paginated past events with per-event accuracy
-GET  /api/v1/past-predictions/events/{id}           all predictions for a specific past event
+GET  /api/v1/past-predictions/events/{id}           all predictions for a specific past event, with odds_a/odds_b
+GET  /api/v1/live/events/{id}                       fight-night state of a card (sections, statuses, provisional results)
 GET  /api/v1/past-predictions/fights                fight-level search across all past predictions
 GET  /api/v1/past-predictions/fights/{id}           single past prediction by fight ID
 GET  /api/v1/past-predictions/fights/{id}/breakdown style as of the bout date + stored reasons of the model that made the pick
@@ -162,21 +167,21 @@ python backend/scraper/validate_etl.py                # standalone validation
 
 ```sql
 -- Core historical tables
-event_details (756 rows)
+event_details (802 rows)
     id VARCHAR(8) PRIMARY KEY,
     "EVENT" TEXT,
     "URL" TEXT,
     date_proper DATE,
     "LOCATION" TEXT
 
-fighter_details (4,449 rows)
+fighter_details (4,528 rows)
     id VARCHAR(8) PRIMARY KEY,
     "FIRST" TEXT,
     "LAST" TEXT,
     "NICKNAME" TEXT,
     "URL" TEXT
 
-fight_details (8,482 rows)
+fight_details (9,050 rows)
     id VARCHAR(8) PRIMARY KEY,
     "EVENT" TEXT,
     "BOUT" TEXT,  -- Format: "Fighter A vs. Fighter B"
@@ -187,7 +192,7 @@ fight_details (8,482 rows)
     fighter_a_url TEXT,  -- UFCStats profile URL, identity key for fighter_a_id (008; NULL on pre-008 rows)
     fighter_b_url TEXT
 
-fight_results (8,482 rows)  -- ONE row per fight
+fight_results (9,050 rows)  -- ONE row per fight
     id VARCHAR(8) PRIMARY KEY,
     "EVENT" TEXT,
     "BOUT" TEXT,
@@ -205,9 +210,10 @@ fight_results (8,482 rows)  -- ONE row per fight
     weight_class TEXT,          -- derived
     is_title_fight BOOLEAN,     -- derived
     is_interim_title BOOLEAN,   -- derived
+    is_bmf BOOLEAN,             -- derived: WEIGHTCLASS contains 'BMF' (migration 023)
     is_championship_rounds BOOLEAN  -- derived
 
-fighter_tott (4,435 rows)  -- Tale of the Tape
+fighter_tott (4,528 rows)  -- Tale of the Tape
     id VARCHAR(8) PRIMARY KEY,
     "FIGHTER" TEXT,
     "HEIGHT" TEXT, "WEIGHT" TEXT, "REACH" TEXT, "STANCE" TEXT, "DOB" TEXT,
@@ -216,7 +222,7 @@ fighter_tott (4,435 rows)  -- Tale of the Tape
     height_inches FLOAT, weight_lbs FLOAT, reach_inches FLOAT,
     dob_date DATE
 
-fight_stats (39,912 rows)  -- per fighter, per round
+fight_stats (42,092 rows)  -- per fighter, per round
     id VARCHAR(8) PRIMARY KEY,
     "EVENT" TEXT, "BOUT" TEXT, "ROUND" TEXT,
     "FIGHTER" TEXT,       -- name only, no FK
@@ -250,6 +256,7 @@ upcoming_fights
     fighter_b_id TEXT REFERENCES fighter_details(id),  -- nullable
     fighter_a_url TEXT, fighter_b_url TEXT,
     weight_class TEXT, is_title_fight BOOLEAN,
+    is_bmf BOOLEAN,  -- BMF belt, never a title fight (migration 023)
     ufcstats_url TEXT,
     scraped_at TIMESTAMPTZ,
     UNIQUE(event_id, fighter_a_url, fighter_b_url)
@@ -332,7 +339,7 @@ for ad-hoc queries and API endpoints that return fighter history.
 ```bash
 cd backend/scraper
 python load_greko_csvs.py          # Clear & load CSVs
-python fix_foreign_key_columns.py  # Fix column types to VARCHAR(8)
+# fix_foreign_key_columns.py (column types to VARCHAR(8)) was never committed; it is not in the repo
 python populate_foreign_keys.py    # Populate relationships
 python validate_greko_data.py      # Verify data integrity
 python post_scrape_clean.py        # Run full ETL pipeline + validation
