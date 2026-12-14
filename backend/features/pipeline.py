@@ -327,6 +327,7 @@ def _augment_for_inference(
                 "fighter_id":               fid,
                 "opponent_id":              opp,
                 "is_winner":                False,  # inert: shifted out, never read for its own row
+                "outcome":                  None,   # inert, as is_winner
                 "weight_class":             weight_class,
                 "method":                   None,
                 "total_fight_time_seconds": np.nan,

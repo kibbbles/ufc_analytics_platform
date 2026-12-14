@@ -24,7 +24,7 @@ from features.pipeline import (
 )
 
 
-FIGHT_COLS = ["fight_id", "fighter_id", "opponent_id", "is_winner",
+FIGHT_COLS = ["fight_id", "fighter_id", "opponent_id", "is_winner", "outcome",
               "weight_class", "method", "total_fight_time_seconds", "date_proper"]
 STAT_COLS = ["id", "fight_id", "event_id", "fighter_id", "ROUND",
              "date_proper", "sig_str_landed", "ctrl_seconds"]
@@ -35,7 +35,7 @@ def fights():
     return pd.DataFrame(
         [{
             "fight_id": "F1", "fighter_id": "AAA", "opponent_id": "BBB",
-            "is_winner": True, "weight_class": "Lightweight", "method": "KO/TKO",
+            "is_winner": True, "outcome": "win", "weight_class": "Lightweight", "method": "KO/TKO",
             "total_fight_time_seconds": 300, "date_proper": pd.Timestamp("2025-01-01"),
         }],
         columns=FIGHT_COLS,

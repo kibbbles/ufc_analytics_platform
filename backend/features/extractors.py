@@ -278,16 +278,21 @@ def get_fights_long_df(
     date_from: Optional[date] = None,
     date_to: Optional[date] = None,
 ) -> pd.DataFrame:
-    """Two rows per fight — one for the winner, one for the loser.
+    """Two rows per fight, one from each fighter's side.
 
-    fight_results stores only the winner's row (fighter_id=winner,
+    fight_results stores one row per fight (fighter_id=winner,
     opponent_id=loser).  This function uses UNION ALL to produce both
     perspectives so feature modules can compute per-fighter career stats
     correctly regardless of win/loss outcome.
 
+    In a draw or no contest fight_results.fighter_id is just the first fighter
+    in the bout, so neither side is a winner: outcome is 'draw' or 'nc' on both
+    rows and is_winner is False on both (#65).
+
     Columns returned
     ----------------
-    fight_id, fighter_id, opponent_id, is_winner,
+    fight_id, fighter_id, opponent_id, is_winner, outcome
+    ('win' | 'loss' | 'draw' | 'nc'),
     weight_class, method, total_fight_time_seconds, date_proper
     """
     params: dict = {}
@@ -298,7 +303,9 @@ def get_fights_long_df(
             fr.fight_id,
             fr.fighter_id,
             fr.opponent_id,
-            TRUE                          AS is_winner,
+            fr."OUTCOME" IN ('W/L', 'L/W') AS is_winner,
+            CASE fr."OUTCOME" WHEN 'D/D' THEN 'draw' WHEN 'NC/NC' THEN 'nc'
+                              ELSE 'win' END AS outcome,
             fr.weight_class,
             fr."METHOD"                   AS method,
             fr.total_fight_time_seconds,
@@ -315,6 +322,8 @@ def get_fights_long_df(
             fr.opponent_id                AS fighter_id,
             fr.fighter_id                 AS opponent_id,
             FALSE                         AS is_winner,
+            CASE fr."OUTCOME" WHEN 'D/D' THEN 'draw' WHEN 'NC/NC' THEN 'nc'
+                              ELSE 'loss' END AS outcome,
             fr.weight_class,
             fr."METHOD"                   AS method,
             fr.total_fight_time_seconds,
