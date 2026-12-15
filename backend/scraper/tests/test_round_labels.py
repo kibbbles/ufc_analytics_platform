@@ -13,6 +13,7 @@ Run from backend/:
 
 from datetime import date
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -214,6 +215,7 @@ def test_label_warnings_leave_the_overall_result_passing(monkeypatch):
                  'check_stat_ingestion'):
         monkeypatch.setattr(v, name, lambda conn: [CheckResult('ok', 0, 0, 'max_count')])
     monkeypatch.setattr(v, 'check_round_labels', lambda conn: [CheckResult('labels', 5, 0, 'warn_max_count')])
+    monkeypatch.setattr(v, 'engine', MagicMock(name='engine'))
     _, overall = v.run_validation()
     assert overall == 'PASS'
 
@@ -224,6 +226,7 @@ def test_a_real_failure_still_fails_the_run(monkeypatch):
         monkeypatch.setattr(v, name, lambda conn: [CheckResult('ok', 0, 0, 'max_count')])
     monkeypatch.setattr(v, 'check_stat_ingestion', lambda conn: [CheckResult('no stats', 3, 0, 'max_count')])
     monkeypatch.setattr(v, 'check_round_labels', lambda conn: [CheckResult('labels', 0, 0, 'warn_max_count')])
+    monkeypatch.setattr(v, 'engine', MagicMock(name='engine'))
     _, overall = v.run_validation()
     assert overall == 'FAIL'
 
