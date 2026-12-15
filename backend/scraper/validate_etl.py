@@ -778,6 +778,23 @@ def check_identity_integrity(conn):
     )
     r.log(); results.append(r)
 
+    # A tale-of-the-tape row carrying another fighter's URL means a profile
+    # scrape matched a namesake by name and overwrote the row (issue #51).
+    rows = conn.execute(text("""
+        SELECT t.id
+        FROM fighter_tott t
+        JOIN fighter_details f ON f.id = t.fighter_id
+        WHERE t."URL" IS DISTINCT FROM f."URL"
+        ORDER BY 1
+    """)).fetchall()
+    r = CheckResult(
+        "fighter_tott - URL is not its own fighter's",
+        len(rows), 0, "warn_max_count",
+        ", ".join(tid for (tid,) in rows[:6])
+        or "every tale-of-the-tape row carries its own fighter's URL"
+    )
+    r.log(); results.append(r)
+
     # Fights with no stored URL can only be checked by name, which is the
     # method the check above exists to replace. Tracked so the gap stays visible.
     total, with_urls = conn.execute(text("""
