@@ -17,9 +17,7 @@ export default function Card({ header, footer, children, className = '' }: CardP
         className,
       ].join(' ')}
     >
-      {header && (
-        <div className="px-5 py-4 border-b border-[var(--color-border)]">{header}</div>
-      )}
+      {header && <div className="px-5 py-4 border-b border-[var(--color-border)]">{header}</div>}
       <div className="px-5 py-4">{children}</div>
       {footer && (
         <div className="px-5 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-high)] rounded-b-lg">

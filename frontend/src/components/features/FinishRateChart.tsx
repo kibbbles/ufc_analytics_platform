@@ -21,7 +21,7 @@ export interface FinishRateChartConfig {
   showKoTko?: boolean
   showSubmission?: boolean
   showDecision?: boolean
-  showFinishRate?: boolean   // combined KO/TKO + Sub line
+  showFinishRate?: boolean // combined KO/TKO + Sub line
   colorKoTko?: string
   colorSubmission?: string
   colorDecision?: string
@@ -63,7 +63,7 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   return (
     <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-xs shadow-lg">
       <p className="font-bold mb-1">{label}</p>
-      {payload.map((p) => (
+      {payload.map(p => (
         <p key={p.dataKey} style={{ color: p.color }}>
           {p.name}: {(Number(p.value) * 100).toFixed(1)}%
         </p>
@@ -93,12 +93,22 @@ export default function FinishRateChart({ data, config = {} }: Props) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const partialDot = (color: string) => (props: any) => {
     if (props.payload?.is_partial_year) {
-      return <circle key={props.index} cx={props.cx} cy={props.cy} r={3} fill="none" stroke={color} strokeWidth={2} />
+      return (
+        <circle
+          key={props.index}
+          cx={props.cx}
+          cy={props.cy}
+          r={3}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+        />
+      )
     }
     return <g key={props.index} />
   }
 
-  const hasPartialYear = data.some((d) => d.is_partial_year)
+  const hasPartialYear = data.some(d => d.is_partial_year)
 
   return (
     <div>

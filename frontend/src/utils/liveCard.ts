@@ -87,7 +87,9 @@ export function sectionStarted(live: LiveEvent, sectionKey: string | null): bool
 }
 
 /** "R2" while a round is under way, "After R1" in the rest after it; null with no round yet. */
-export function roundLabel(b: Pick<LiveBout, 'status' | 'live_round' | 'between_rounds'>): string | null {
+export function roundLabel(
+  b: Pick<LiveBout, 'status' | 'live_round' | 'between_rounds'>,
+): string | null {
   if (b.status !== 'in_progress' || !b.live_round) return null
   return b.between_rounds ? `After R${b.live_round}` : `R${b.live_round}`
 }

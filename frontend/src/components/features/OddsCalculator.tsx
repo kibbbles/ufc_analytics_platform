@@ -115,7 +115,8 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
                   <optgroup key={g.eventId} label={g.eventName}>
                     {g.bouts.map(b => (
                       <option key={b.fightId} value={b.fightId}>
-                        {surname(b.nameA, b.lastA) || b.nameA} vs {surname(b.nameB, b.lastB) || b.nameB}
+                        {surname(b.nameA, b.lastA) || b.nameA} vs{' '}
+                        {surname(b.nameB, b.lastB) || b.nameB}
                       </option>
                     ))}
                   </optgroup>
@@ -124,7 +125,8 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
             ) : (
               bout && (
                 <span className="block truncate text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-                  {surname(bout.nameA, bout.lastA) || 'A'} vs {surname(bout.nameB, bout.lastB) || 'B'}
+                  {surname(bout.nameA, bout.lastA) || 'A'} vs{' '}
+                  {surname(bout.nameB, bout.lastB) || 'B'}
                 </span>
               )
             )}

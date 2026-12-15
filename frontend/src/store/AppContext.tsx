@@ -1,7 +1,4 @@
-import {
-  useReducer,
-  useEffect,
-} from 'react'
+import { useReducer, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type { AppState, AppAction, FilterState } from '@t/store'
 import { filterReducer, initialFilterState } from './reducers/filterReducer'
@@ -20,7 +17,11 @@ function getInitialState(): AppState {
   const stored = getStoredItem<Partial<FilterState>>(STORAGE_KEYS.FILTERS)
   return {
     filters: stored
-      ? { ...initialFilterState, weightClass: stored.weightClass ?? null, year: stored.year ?? null }
+      ? {
+          ...initialFilterState,
+          weightClass: stored.weightClass ?? null,
+          year: stored.year ?? null,
+        }
       : initialFilterState,
     ui: initialUIState,
   }

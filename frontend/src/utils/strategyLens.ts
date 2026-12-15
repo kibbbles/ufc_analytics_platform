@@ -16,8 +16,21 @@
 import type { BettingPick, UpcomingFight } from '@t/api'
 import { sideSurname } from './fightSides'
 import {
-  DEFAULT_STAKE, PRESETS, SMALL_SAMPLE, START, affordable, beyondLuck, payout, placeBet, runStrategy, strategyStats,
-  type Cond, type Preset, type Ranked, type Side, type Strategy,
+  DEFAULT_STAKE,
+  PRESETS,
+  SMALL_SAMPLE,
+  START,
+  affordable,
+  beyondLuck,
+  payout,
+  placeBet,
+  runStrategy,
+  strategyStats,
+  type Cond,
+  type Preset,
+  type Ranked,
+  type Side,
+  type Strategy,
 } from './betting'
 
 const LINE_SIDES = new Set<Side>(['fav', 'dog', 'model'])
@@ -28,7 +41,11 @@ const LINE_CONDS = new Set<Cond>(['plus150', 'title'])
  * model and the title flag are enough to decide it.
  */
 export const needsTraits = (s: Strategy) =>
-  !(s.sides.every((k) => LINE_SIDES.has(k)) && s.axes.length === 0 && s.cond.every((k) => LINE_CONDS.has(k)))
+  !(
+    s.sides.every(k => LINE_SIDES.has(k)) &&
+    s.axes.length === 0 &&
+    s.cond.every(k => LINE_CONDS.has(k))
+  )
 
 /** Fighter A, fighter B, or no bet. */
 export type BoutSide = 'a' | 'b' | null
@@ -106,7 +123,7 @@ export function boutSide(f: UpcomingFight, s: Strategy): BoutSide {
 
 /** Each preset's side in the bout, by preset id. */
 export const boutSides = (f: UpcomingFight): Record<string, BoutSide> =>
-  Object.fromEntries(PRESETS.map((p) => [p.id, boutSide(f, p.strategy)]))
+  Object.fromEntries(PRESETS.map(p => [p.id, boutSide(f, p.strategy)]))
 
 /** One strategy in a bout's list. */
 export interface LensEntry {
@@ -152,9 +169,19 @@ export function boutChips(f: UpcomingFight, ranked: Ranked[]): BoutChips {
     if (r.bets < SMALL_SAMPLE) continue
     const side = boutSide(f, r.strategy)
     if (!side) continue
-    list[side].push({ id: r.id, name: r.name, chip: r.chip, rank: r.rank, roi: r.roi, bets: r.bets, wins: r.wins, beyondLuck: beyondLuck(r.profit, r.luck) })
+    list[side].push({
+      id: r.id,
+      name: r.name,
+      chip: r.chip,
+      rank: r.rank,
+      roi: r.roi,
+      bets: r.bets,
+      wins: r.wins,
+      beyondLuck: beyondLuck(r.profit, r.luck),
+    })
   }
-  const chip = (l: LensEntry[]): Chip | null => (l.length ? { top: l[0], more: l.length - 1 } : null)
+  const chip = (l: LensEntry[]): Chip | null =>
+    l.length ? { top: l[0], more: l.length - 1 } : null
   return { a: chip(list.a), b: chip(list.b), list }
 }
 
@@ -169,10 +196,15 @@ export const LIST_TOP = 5
  */
 export function listShown(c: BoutChips, all: boolean): BoutChips['list'] {
   if (all) return c.list
-  const top = new Set([...c.list.a, ...c.list.b].sort((x, y) => x.rank - y.rank).slice(0, LIST_TOP).map((e) => e.id))
+  const top = new Set(
+    [...c.list.a, ...c.list.b]
+      .sort((x, y) => x.rank - y.rank)
+      .slice(0, LIST_TOP)
+      .map(e => e.id),
+  )
   if (c.a) top.add(c.a.top.id)
   if (c.b) top.add(c.b.top.id)
-  return { a: c.list.a.filter((e) => top.has(e.id)), b: c.list.b.filter((e) => top.has(e.id)) }
+  return { a: c.list.a.filter(e => top.has(e.id)), b: c.list.b.filter(e => top.has(e.id)) }
 }
 
 /** A strategy's record on Betting Insights, as the single-strategy view states it. */
@@ -196,8 +228,12 @@ export interface StrategyRecord {
  * The record behind a strategy's line on the Upcoming card: the same bets,
  * stake and bankroll as the Ranked strategies table and the builder.
  */
-export function strategyRecord(picks: BettingPick[], ranked: Ranked[], p: Preset): StrategyRecord | null {
-  const r = ranked.find((x) => x.id === p.id)
+export function strategyRecord(
+  picks: BettingPick[],
+  ranked: Ranked[],
+  p: Preset,
+): StrategyRecord | null {
+  const r = ranked.find(x => x.id === p.id)
   if (!r) return null
   const all = runStrategy(picks, p.strategy, { stake: DEFAULT_STAKE })
   const bets = affordable(all, DEFAULT_STAKE)
@@ -244,5 +280,7 @@ export function betOutcome(
 ): { kind: 'won' | 'lost' | 'push'; amount: number } | null {
   if (result.outcome !== 'win') return { kind: 'push', amount: 0 }
   if (!result.winner_side) return null
-  return result.winner_side === bet.side ? { kind: 'won', amount: bet.toWin } : { kind: 'lost', amount: -bet.stake }
+  return result.winner_side === bet.side
+    ? { kind: 'won', amount: bet.toWin }
+    : { kind: 'lost', amount: -bet.stake }
 }

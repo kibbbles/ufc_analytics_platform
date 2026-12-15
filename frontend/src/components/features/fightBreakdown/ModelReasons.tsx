@@ -85,7 +85,15 @@ function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string;
   )
 }
 
-export default function ModelReasons({ explanation: e, note, nameA, nameB, lastNameA, lastNameB, past = false }: Props) {
+export default function ModelReasons({
+  explanation: e,
+  note,
+  nameA,
+  nameB,
+  lastNameA,
+  lastNameB,
+  past = false,
+}: Props) {
   // ?inputs=all, so Back to the fight keeps every input showing.
   const [params, patch] = useUrlState()
   const showAll = params.get('inputs') === 'all'

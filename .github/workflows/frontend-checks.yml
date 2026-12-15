@@ -1,6 +1,6 @@
 name: Frontend Checks
 
-# Type-check, lint and unit tests for the React app on every change to it.
+# Type-check, lint, formatting and unit tests for the React app on every change to it.
 # Vercel only builds the app; nothing else ran these before a deploy.
 on:
   push:
@@ -41,6 +41,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
 
       - name: Unit tests
         run: npm test

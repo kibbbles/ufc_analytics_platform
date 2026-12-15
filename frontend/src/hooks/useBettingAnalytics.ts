@@ -30,7 +30,7 @@ export function writeBettingAnalytics(on: boolean) {
   } catch {
     memory = on
   }
-  listeners.forEach((l) => l())
+  listeners.forEach(l => l())
 }
 
 function snapshot(): boolean {

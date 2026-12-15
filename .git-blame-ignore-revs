@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Prettier pass over frontend/src
+205ec0acb82a986192487e822bbb1999e77e93c4

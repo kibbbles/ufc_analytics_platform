@@ -28,7 +28,7 @@ export default function FighterSearchBar({
       <input
         type="search"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label="Search fighters"
         className={[

@@ -44,13 +44,24 @@ function labelShift(p: number): string {
 }
 
 const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-const SECONDARY_TEXT = 'text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
+const SECONDARY_TEXT =
+  'text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
 const MUTED_TEXT = 'text-[var(--color-text-muted)]'
 const ACCENT_TEXT = 'text-[var(--color-accent-light)] dark:text-[var(--color-accent)]'
 
 export default function UpcomingFightCard({ fight, live }: Props) {
-  const { fighter_a_name, fighter_b_name, weight_class, is_title_fight, is_interim_title, is_bmf,
-          prediction, implied_prob_a, odds_a, odds_b } = fight
+  const {
+    fighter_a_name,
+    fighter_b_name,
+    weight_class,
+    is_title_fight,
+    is_interim_title,
+    is_bmf,
+    prediction,
+    implied_prob_a,
+    odds_a,
+    odds_b,
+  } = fight
 
   const probA = prediction?.win_prob_a ?? null
   const probB = prediction?.win_prob_b ?? null
@@ -75,7 +86,8 @@ export default function UpcomingFightCard({ fight, live }: Props) {
         </span>
         {conviction != null && (
           <span className={`shrink-0 text-xs ${SECONDARY_TEXT}`}>
-            Conviction <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(conviction)}</span>
+            Conviction{' '}
+            <span className={`font-mono tabular-nums ${PRIMARY_TEXT}`}>{pct(conviction)}</span>
           </span>
         )}
       </div>
@@ -86,26 +98,42 @@ export default function UpcomingFightCard({ fight, live }: Props) {
         className={`grid grid-cols-2 gap-3 ${PRIMARY_TEXT} after:absolute after:inset-0 after:content-[''] sm:flex sm:items-baseline sm:justify-between sm:gap-4`}
       >
         <span className="flex min-w-0 flex-col gap-0.5 max-sm:justify-between sm:flex-row sm:items-baseline sm:gap-3">
-          <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
+          <span
+            className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}
+          >
             {betSide === 'a' && <BetTag />}
             <span className="min-w-0 break-words sm:truncate">{fighter_a_name ?? EMPTY}</span>
           </span>
           <span className="flex items-baseline gap-2">
             {betSide === 'a' && <BetTag phone />}
-            <span className={`font-mono text-md tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}>
+            <span
+              className={`font-mono text-md tabular-nums sm:text-base ${aWins ? 'font-semibold' : 'font-normal'}`}
+            >
               {pct(probA)}
             </span>
-            {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_a)}</span>}
+            {hasOdds && (
+              <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>
+                {fmtOdds(odds_a)}
+              </span>
+            )}
           </span>
         </span>
         <span className="flex min-w-0 flex-col items-end gap-0.5 text-right max-sm:justify-between sm:flex-row-reverse sm:items-baseline sm:gap-3">
-          <span className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
+          <span
+            className={`flex min-w-0 items-center gap-1.5 text-md sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}
+          >
             <span className="min-w-0 break-words sm:truncate">{fighter_b_name ?? EMPTY}</span>
             {betSide === 'b' && <BetTag />}
           </span>
           <span className="flex items-baseline gap-2">
-            {hasOdds && <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>{fmtOdds(odds_b)}</span>}
-            <span className={`font-mono text-md tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}>
+            {hasOdds && (
+              <span className={`font-mono text-xs tabular-nums ${SECONDARY_TEXT}`}>
+                {fmtOdds(odds_b)}
+              </span>
+            )}
+            <span
+              className={`font-mono text-md tabular-nums sm:text-base ${hasPrediction && !aWins ? 'font-semibold' : 'font-normal'}`}
+            >
               {pct(probB)}
             </span>
             {betSide === 'b' && <BetTag phone />}

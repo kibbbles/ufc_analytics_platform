@@ -20,8 +20,6 @@ export interface ChatResponse {
 
 export const chatService = {
   send(request: ChatRequest): Promise<ChatResponse> {
-    return apiClient
-      .post<ChatResponse>('/chat', request)
-      .then((r) => r.data)
+    return apiClient.post<ChatResponse>('/chat', request).then(r => r.data)
   },
 }

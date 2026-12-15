@@ -27,7 +27,8 @@ export default function BackLink({ to, back, children }: Props) {
   // just after this page renders (PreviousPageTracker).
   const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
     // A new tab or window (modifier keys, middle click) opens `to`, since it has no history to go back to.
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)
+      return
     const prev = previousPage(entryKey(location))?.split('?')[0]
     if (prev == null) return
     const named = back === 'any' || (back ? back(prev) : prev === to.split('?')[0])

@@ -35,7 +35,15 @@ const THUMB =
  * The filled bar between the handles drags too: it slides the whole range,
  * keeping its width, and stops at either end of the rail.
  */
-export default function RangeSlider({ min, max, step, value: [lo, hi], onChange, label, minOnly = false }: Props) {
+export default function RangeSlider({
+  min,
+  max,
+  step,
+  value: [lo, hi],
+  onChange,
+  label,
+  minOnly = false,
+}: Props) {
   const at = (v: number) => (v - min) / (max - min)
   const fill: CSSProperties = {
     left: `calc(10px + (100% - 20px) * ${at(lo)})`,
@@ -60,7 +68,9 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
     const shift = Math.max(min - d.lo, Math.min(max - d.hi, Math.round(raw / step) * step))
     if (d.lo + shift !== lo) onChange([d.lo + shift, d.hi + shift])
   }
-  const onUp = () => { drag.current = null }
+  const onUp = () => {
+    drag.current = null
+  }
   const input = (which: 'lo' | 'hi') => (
     <input
       type="range"
@@ -69,7 +79,7 @@ export default function RangeSlider({ min, max, step, value: [lo, hi], onChange,
       step={step}
       value={which === 'lo' ? lo : hi}
       aria-label={minOnly ? label : `${label}, ${which === 'lo' ? 'low' : 'high'} end`}
-      onChange={(e) => {
+      onChange={e => {
         const v = Number(e.target.value)
         onChange(which === 'lo' ? [Math.min(v, hi), hi] : [lo, Math.max(v, lo)])
       }}

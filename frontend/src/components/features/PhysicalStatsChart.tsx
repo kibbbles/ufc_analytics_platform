@@ -31,32 +31,39 @@ const WC_ORDER = [
 ]
 
 const WC_SHORT: Record<string, string> = {
-  'Heavyweight':            'HW',
-  'Light Heavyweight':      'LHW',
-  'Middleweight':           'MW',
-  'Welterweight':           'WW',
-  'Lightweight':            'LW',
-  'Featherweight':          'FW',
-  'Bantamweight':           'BW',
-  'Flyweight':              'FLY',
-  'Strawweight':            'STR',
-  "Women's Featherweight":  'W-FW',
-  "Women's Bantamweight":   'W-BW',
-  "Women's Flyweight":      'W-FLY',
-  "Women's Strawweight":    'W-STR',
+  Heavyweight: 'HW',
+  'Light Heavyweight': 'LHW',
+  Middleweight: 'MW',
+  Welterweight: 'WW',
+  Lightweight: 'LW',
+  Featherweight: 'FW',
+  Bantamweight: 'BW',
+  Flyweight: 'FLY',
+  Strawweight: 'STR',
+  "Women's Featherweight": 'W-FW',
+  "Women's Bantamweight": 'W-BW',
+  "Women's Flyweight": 'W-FLY',
+  "Women's Strawweight": 'W-STR',
 }
 
 // ── Shared tooltip ────────────────────────────────────────────────────────────
 
-function PhysicalTooltip({ active, payload, label, isTimeSeries }: ChartTooltipProps & { isTimeSeries: boolean }) {
+function PhysicalTooltip({
+  active,
+  payload,
+  label,
+  isTimeSeries,
+}: ChartTooltipProps & { isTimeSeries: boolean }) {
   if (!active || !payload?.length) return null
-  const row = (payload[0]?.payload ?? {}) as { full_name?: string; fighter_count?: number; year?: number | string }
+  const row = (payload[0]?.payload ?? {}) as {
+    full_name?: string
+    fighter_count?: number
+    year?: number | string
+  }
   return (
     <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-xs shadow-lg">
-      <p className="font-bold mb-1">
-        {isTimeSeries ? label : row.full_name ?? label}
-      </p>
-      {payload.map((p) => (
+      <p className="font-bold mb-1">{isTimeSeries ? label : (row.full_name ?? label)}</p>
+      {payload.map(p => (
         <p key={p.dataKey} style={{ color: p.color ?? p.fill }}>
           {p.name}: {typeof p.value === 'number' ? `${p.value.toFixed(1)}"` : p.value}
         </p>
@@ -78,9 +85,7 @@ function PhysicalTooltip({ active, payload, label, isTimeSeries }: ChartTooltipP
 // ── Time-series view (single weight class selected) ───────────────────────────
 
 function TimeSeriesView({ data, weightClass }: { data: PhysicalStatPoint[]; weightClass: string }) {
-  const filtered = data
-    .filter((d) => d.weight_class === weightClass)
-    .sort((a, b) => a.year - b.year)
+  const filtered = data.filter(d => d.weight_class === weightClass).sort((a, b) => a.year - b.year)
 
   if (!filtered.length) {
     return (
@@ -91,11 +96,21 @@ function TimeSeriesView({ data, weightClass }: { data: PhysicalStatPoint[]; weig
   }
 
   const currentYear = new Date().getFullYear()
-  const hasCurrentYear = filtered.some((d) => d.year === currentYear)
+  const hasCurrentYear = filtered.some(d => d.year === currentYear)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const partialDot = (color: string) => (props: any) => {
     if (props.payload?.year === currentYear) {
-      return <circle key={props.index} cx={props.cx} cy={props.cy} r={3} fill="none" stroke={color} strokeWidth={2} />
+      return (
+        <circle
+          key={props.index}
+          cx={props.cx}
+          cy={props.cy}
+          r={3}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+        />
+      )
     }
     return <g key={props.index} />
   }
@@ -174,13 +189,12 @@ function SnapshotView({ data }: { data: PhysicalStatPoint[] }) {
     }
   }
 
-  const chartData = WC_ORDER
-    .filter((wc) => latestByWc[wc])
-    .map((wc) => ({
+  const chartData = WC_ORDER.filter(wc => latestByWc[wc])
+    .map(wc => ({
       wc: WC_SHORT[wc] ?? wc,
       full_name: wc,
       avg_height: latestByWc[wc].avg_height_inches,
-      avg_reach:  latestByWc[wc].avg_reach_inches,
+      avg_reach: latestByWc[wc].avg_reach_inches,
       year: latestByWc[wc].year,
       fighter_count: latestByWc[wc].fighter_count,
     }))
@@ -230,8 +244,20 @@ function SnapshotView({ data }: { data: PhysicalStatPoint[] }) {
             </span>
           )}
         />
-        <Bar dataKey="avg_height" name="Avg height (in)" fill="var(--color-chart-2)" radius={[0, 2, 2, 0]} isAnimationActive={false} />
-        <Bar dataKey="avg_reach"  name="Avg reach (in)"  fill="var(--color-chart-1)" radius={[0, 2, 2, 0]} isAnimationActive={false} />
+        <Bar
+          dataKey="avg_height"
+          name="Avg height (in)"
+          fill="var(--color-chart-2)"
+          radius={[0, 2, 2, 0]}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="avg_reach"
+          name="Avg reach (in)"
+          fill="var(--color-chart-1)"
+          radius={[0, 2, 2, 0]}
+          isAnimationActive={false}
+        />
       </BarChart>
     </ResponsiveContainer>
   )

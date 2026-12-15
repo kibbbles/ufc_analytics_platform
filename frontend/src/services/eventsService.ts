@@ -10,8 +10,8 @@ export interface GetEventsParams {
 
 export const eventsService = {
   getList: (params: GetEventsParams = {}) =>
-    apiClient.get<EventListResponse>('/events', { params }).then((r) => r.data),
+    apiClient.get<EventListResponse>('/events', { params }).then(r => r.data),
 
   getById: (id: string) =>
-    apiClient.get<EventWithFightsResponse>(`/events/${id}`).then((r) => r.data),
+    apiClient.get<EventWithFightsResponse>(`/events/${id}`).then(r => r.data),
 }

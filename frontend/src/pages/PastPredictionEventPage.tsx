@@ -46,14 +46,15 @@ export default function PastPredictionEventPage() {
                 {(data.accuracy * 100).toFixed(1)}% accurate
               </span>
               <span className="text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-                {' · '}{data.correct_count}/{data.fight_count} fights
+                {' · '}
+                {data.correct_count}/{data.fight_count} fights
               </span>
             </p>
           </div>
 
           {/* Fight list */}
           <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-4">
-            {data.fights.map((fight) => (
+            {data.fights.map(fight => (
               <PastPredictionCard key={fight.fight_id} variant="event" item={fight} />
             ))}
           </div>

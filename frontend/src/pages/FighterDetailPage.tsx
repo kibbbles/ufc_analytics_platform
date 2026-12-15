@@ -8,10 +8,11 @@ import { FighterProfileHeader, FightHistoryRow } from '@components/features'
 export default function FighterDetailPage() {
   const { id } = useParams<{ id: string }>()
 
-  const { data: fighter, loading: fighterLoading, error: fighterError } = useApi(
-    () => fightersService.getById(id!),
-    [id],
-  )
+  const {
+    data: fighter,
+    loading: fighterLoading,
+    error: fighterError,
+  } = useApi(() => fightersService.getById(id!), [id])
 
   const { data: fights, loading: fightsLoading } = useApi(
     () => fightsService.getList({ fighter_id: id, page_size: 50 }),
@@ -68,7 +69,7 @@ export default function FighterDetailPage() {
 
             {fights && !fightsLoading && fights.data.length > 0 && (
               <div className="-my-1">
-                {fights.data.map((fight) => (
+                {fights.data.map(fight => (
                   <FightHistoryRow key={fight.id} fight={fight} viewingFighterId={id} />
                 ))}
               </div>

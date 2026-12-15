@@ -9,9 +9,33 @@ import BankrollChart from '@components/features/BankrollChart'
 import { BetList, UpsetList } from '@components/features/BettingLists'
 import StrategyBoard from '@components/features/StrategyBoard'
 import {
-  AXES, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, PCT, SMALL_SAMPLE, START, affordable, calibrate,
-  condLabel, confidenceBand, isFull, luckVerdict, modelPoints, pctText, presetById, rangeText, money, rankPresets, roiLabel, runStrategy, sideLabel, strategyStats, upsets,
-  vegasPoints, type CalBucket,
+  AXES,
+  CONV,
+  DEFAULT_STAKE,
+  DEFAULT_STRATEGY,
+  EDGE,
+  PCT,
+  SMALL_SAMPLE,
+  START,
+  affordable,
+  calibrate,
+  condLabel,
+  confidenceBand,
+  isFull,
+  luckVerdict,
+  modelPoints,
+  pctText,
+  presetById,
+  rangeText,
+  money,
+  rankPresets,
+  roiLabel,
+  runStrategy,
+  sideLabel,
+  strategyStats,
+  upsets,
+  vegasPoints,
+  type CalBucket,
 } from '@utils/betting'
 import type { BettingPick } from '@t/api'
 
@@ -23,8 +47,18 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-const RANGES: readonly (readonly [RangeId, number | null])[] = [['1M', 30], ['3M', 91], ['6M', 182], ['All', null]]
-const RANGE_WORDS: Record<RangeId, string> = { '1M': 'month', '3M': '3 months', '6M': '6 months', All: '' }
+const RANGES: readonly (readonly [RangeId, number | null])[] = [
+  ['1M', 30],
+  ['3M', 91],
+  ['6M', 182],
+  ['All', null],
+]
+const RANGE_WORDS: Record<RangeId, string> = {
+  '1M': 'month',
+  '3M': '3 months',
+  '6M': '6 months',
+  All: '',
+}
 /** Slip changes that pick different fights redraw the line; sliders and the stake reshape it in place. */
 const REDRAW: (keyof Slip)[] = ['sides', 'cond', 'axes', 'wc']
 const FRESH_SLIP = (): Slip => ({ ...DEFAULT_STRATEGY, wc: '', stake: DEFAULT_STAKE })
@@ -40,19 +74,30 @@ function slipDetails(slip: Slip): string[] {
   if (!isFull(slip.edge, EDGE)) out.push('edge ' + rangeText(slip.edge, EDGE, true))
   if (slip.wc) out.push(slip.wc)
   if (slip.axes.length === 1) {
-    const ax = lower(AXES.find((a) => a[0] === slip.axes[0])![1])
-    const ranks = [!isFull(slip.mine, PCT) && 'yours ' + pctText(slip.mine), !isFull(slip.opp, PCT) && 'opponent ' + pctText(slip.opp)].filter(Boolean)
+    const ax = lower(AXES.find(a => a[0] === slip.axes[0])![1])
+    const ranks = [
+      !isFull(slip.mine, PCT) && 'yours ' + pctText(slip.mine),
+      !isFull(slip.opp, PCT) && 'opponent ' + pctText(slip.opp),
+    ].filter(Boolean)
     out.push(ranks.length ? `${ax} (${ranks.join(', ')})` : ax)
   }
-  if (slip.axes.length > 1) out.push(`${slip.axes.length} skills${slip.lead ? `, over ${slip.lead} pts each` : ''}`)
+  if (slip.axes.length > 1)
+    out.push(`${slip.axes.length} skills${slip.lead ? `, over ${slip.lead} pts each` : ''}`)
   for (const k of slip.cond) out.push(lower(condLabel(k)))
   if (slip.stake !== DEFAULT_STAKE) out.push(`$${slip.stake.toLocaleString('en-US')} a bet`)
   return out
 }
 
 const isDefaultSlip = (slip: Slip) =>
-  slip.sides.length === 1 && slip.sides[0] === 'fav' && isFull(slip.conv, CONV) && isFull(slip.edge, EDGE) &&
-  !slip.axes.length && !slip.cond.length && !slip.wc && isFull(slip.mine, PCT) && isFull(slip.opp, PCT) &&
+  slip.sides.length === 1 &&
+  slip.sides[0] === 'fav' &&
+  isFull(slip.conv, CONV) &&
+  isFull(slip.edge, EDGE) &&
+  !slip.axes.length &&
+  !slip.cond.length &&
+  !slip.wc &&
+  isFull(slip.mine, PCT) &&
+  isFull(slip.opp, PCT) &&
   slip.stake === DEFAULT_STAKE
 
 const UP = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
@@ -64,7 +109,11 @@ const PANEL = `rounded-xl border ${BORDER} bg-[var(--color-surface-light)] dark:
 const SKELETON = 'animate-pulse bg-[var(--color-border-light)] dark:bg-[var(--color-border)]'
 
 const shortDate = (d: string, year = false) =>
-  new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year && { year: 'numeric' }) })
+  new Date(d + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    ...(year && { year: 'numeric' }),
+  })
 
 export default function BettingInsightsPage() {
   const { data, loading, error } = useApi(() => analyticsService.getBettingPicks(), [])
@@ -79,10 +128,18 @@ export default function BettingInsightsPage() {
     )
   }
   if (error || !data) {
-    return <p className="mx-auto max-w-6xl py-8 text-[var(--color-text-muted)]">Failed to load betting insights. Try refreshing.</p>
+    return (
+      <p className="mx-auto max-w-6xl py-8 text-[var(--color-text-muted)]">
+        Failed to load betting insights. Try refreshing.
+      </p>
+    )
   }
   if (!data.picks.length) {
-    return <p className="mx-auto max-w-6xl py-8 text-[var(--color-text-muted)]">No settled live picks with odds yet.</p>
+    return (
+      <p className="mx-auto max-w-6xl py-8 text-[var(--color-text-muted)]">
+        No settled live picks with odds yet.
+      </p>
+    )
   }
   return <Insights picks={data.picks} refunded={data.refunded ?? 0} />
 }
@@ -90,7 +147,7 @@ export default function BettingInsightsPage() {
 function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number }) {
   const [params, patch] = useUrlState()
   const asked = params.get('tab')
-  const tab: TabId = TABS.find((t) => t.id === asked)?.id ?? 'build'
+  const tab: TabId = TABS.find(t => t.id === asked)?.id ?? 'build'
   const setTab = (t: TabId) => patch({ tab: t === 'build' ? null : t })
   // On a phone the tabs scroll sideways; keep the selected one in view.
   const tabList = useRef<HTMLDivElement>(null)
@@ -105,19 +162,27 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
     const list = tabList.current
     if (!list) return
     const edges = () => {
-      const l = list.scrollLeft > 1, r = list.scrollLeft < list.scrollWidth - list.clientWidth - 1
-      setMore((m) => (m.l === l && m.r === r ? m : { l, r }))
+      const l = list.scrollLeft > 1,
+        r = list.scrollLeft < list.scrollWidth - list.clientWidth - 1
+      setMore(m => (m.l === l && m.r === r ? m : { l, r }))
     }
     edges()
     list.addEventListener('scroll', edges, { passive: true })
     const ro = new ResizeObserver(edges)
     ro.observe(list)
-    return () => { list.removeEventListener('scroll', edges); ro.disconnect() }
+    return () => {
+      list.removeEventListener('scroll', edges)
+      ro.disconnect()
+    }
   }, [])
-  const fade = more.l && more.r
-    ? 'linear-gradient(to right, transparent, #000 20%, #000 80%, transparent)'
-    : more.r ? 'linear-gradient(to right, #000 80%, transparent)'
-    : more.l ? 'linear-gradient(to left, #000 80%, transparent)' : undefined
+  const fade =
+    more.l && more.r
+      ? 'linear-gradient(to right, transparent, #000 20%, #000 80%, transparent)'
+      : more.r
+        ? 'linear-gradient(to right, #000 80%, transparent)'
+        : more.l
+          ? 'linear-gradient(to left, #000 80%, transparent)'
+          : undefined
 
   // The strategy and date range live in the URL (utils/slipParams), so Back,
   // a reload and a shared link open them again. A ?preset= link, as from the
@@ -141,19 +206,19 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
   const [range, setRange] = useState<RangeId>(initial.range)
   useThrottledUrlWrite(patch, slipToParams(slip, range))
   const [drawKey, setDrawKey] = useState(0)
-  const redraw = () => setDrawKey((k) => k + 1)
+  const redraw = () => setDrawKey(k => k + 1)
 
   const ranked = useMemo(() => rankPresets(picks), [picks])
   const weightClasses = useMemo(
-    () => [...new Set(picks.map((f) => f.weight_class).filter((w): w is string => !!w))].sort(),
+    () => [...new Set(picks.map(f => f.weight_class).filter((w): w is string => !!w))].sort(),
     [picks],
   )
   const first = picks[0].event_date
-  const pickems = picks.filter((f) => f.odds_a === f.odds_b).length
+  const pickems = picks.filter(f => f.odds_a === f.odds_b).length
   const last = picks[picks.length - 1].event_date
 
   const since = useMemo(() => {
-    const days = RANGES.find((r) => r[0] === range)?.[1]
+    const days = RANGES.find(r => r[0] === range)?.[1]
     if (days == null) return null
     const d = new Date(last + 'T00:00:00')
     d.setDate(d.getDate() - days)
@@ -172,14 +237,18 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
   // How many fights the slip would bet with a change; the slip greys out choices that leave none.
   const count = useCallback(
     (next: Partial<Slip>) =>
-      runStrategy(picks, { ...slip, ...next }, { stake: slip.stake, weightClass: next.wc ?? slip.wc, since }).length,
+      runStrategy(
+        picks,
+        { ...slip, ...next },
+        { stake: slip.stake, weightClass: next.wc ?? slip.wc, since },
+      ).length,
     [picks, slip, since],
   )
   const isDefault = isDefaultSlip(slip)
 
   const change = (next: Partial<Slip>) => {
-    setSlip((cur) => ({ ...cur, ...next }))
-    if (REDRAW.some((k) => k in next)) redraw()
+    setSlip(cur => ({ ...cur, ...next }))
+    if (REDRAW.some(k => k in next)) redraw()
   }
   const reset = () => {
     setSlip(FRESH_SLIP())
@@ -188,26 +257,30 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
   const load = (id: string) => {
     const preset = presetById(id)
     if (!preset) return
-    setSlip((cur) => ({ ...preset.strategy, wc: '', stake: cur.stake }))
+    setSlip(cur => ({ ...preset.strategy, wc: '', stake: cur.stake }))
     redraw()
     setTab('build')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const diff = s.profit - s.favProfit
-  const firstMonth = new Date(first + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const firstMonth = new Date(first + 'T00:00:00').toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  })
   const details = [...slipDetails(slip), `${s.bets} ${s.bets === 1 ? 'bet' : 'bets'}`]
 
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="type-page-title">What if you&apos;d bet it every fight?</h1>
       <p className={`mt-1.5 max-w-[72ch] ${SUB}`}>
-        Pick who to back, set how sure the model has to be, match up fighter styles, and watch what $1,000 would have done.
-        Tap any strategy in the ribbon to load it, or any bet to open that fight.
+        Pick who to back, set how sure the model has to be, match up fighter styles, and watch what
+        $1,000 would have done. Tap any strategy in the ribbon to load it, or any bet to open that
+        fight.
       </p>
       <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-        Real results from the {picks.length} live picks with odds, {shortDate(first)} to {shortDate(last, true)}. Never a
-        backfilled pick.
+        Real results from the {picks.length} live picks with odds, {shortDate(first)} to{' '}
+        {shortDate(last, true)}. Never a backfilled pick.
         {pickems > 0 &&
           ` ${pickems} ${pickems === 1 ? "was a pick'em" : "were pick'ems"}, with the same odds on both fighters, so the Vegas pick and underdog skip ${pickems === 1 ? 'it' : 'them'}.`}
         {refunded > 0 &&
@@ -215,7 +288,7 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
       </p>
 
       <div className="mt-5">
-        <StrategyTicker ranked={ranked.filter((r) => r.bets >= SMALL_SAMPLE)} onSelect={load} />
+        <StrategyTicker ranked={ranked.filter(r => r.bets >= SMALL_SAMPLE)} onSelect={load} />
       </div>
 
       <div
@@ -224,7 +297,7 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
         style={fade ? { maskImage: fade, WebkitMaskImage: fade } : undefined}
         className={`mt-3.5 flex gap-1 overflow-x-auto border-b ${BORDER} [scrollbar-width:none]`}
       >
-        {TABS.map((t) => (
+        {TABS.map(t => (
           <button
             key={t.id}
             role="tab"
@@ -252,7 +325,9 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
             >
               <p className={`min-w-0 text-[13px] leading-snug md:text-sm ${SUB}`}>
                 Backing <b className={STRONG}>{slip.sides.map(sideLabel).join(' + ')}</b>
-                <span className="block md:inline md:before:content-['_·_']">{details.join(' · ')}</span>
+                <span className="block md:inline md:before:content-['_·_']">
+                  {details.join(' · ')}
+                </span>
               </p>
               <div className="flex shrink-0 items-center gap-1">
                 {!isDefault && (
@@ -275,7 +350,13 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
                 </button>
               </div>
             </div>
-            {sheetOpen && <div className="fixed inset-0 z-[55] bg-black/50 md:hidden" onClick={closeSheet} aria-hidden="true" />}
+            {sheetOpen && (
+              <div
+                className="fixed inset-0 z-[55] bg-black/50 md:hidden"
+                onClick={closeSheet}
+                aria-hidden="true"
+              />
+            )}
             <div className="grid items-start gap-x-5 gap-y-3 md:grid-cols-[minmax(0,350px)_minmax(0,1fr)]">
               <StrategySlip
                 slip={slip}
@@ -302,7 +383,9 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
                         ? `Bankroll, starting with $1,000 in ${firstMonth}`
                         : `Last ${RANGE_WORDS[range]}: a fresh $1,000 starting ${shortDate(since, true)}`}
                     </p>
-                    <p className={`font-mono text-[clamp(2.125rem,5vw,3rem)] font-bold leading-none tabular-nums ${s.profit >= 0 ? UP : DOWN}`}>
+                    <p
+                      className={`font-mono text-[clamp(2.125rem,5vw,3rem)] font-bold leading-none tabular-nums ${s.profit >= 0 ? UP : DOWN}`}
+                    >
                       {money(START + s.profit)}
                     </p>
                   </div>
@@ -312,7 +395,10 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
                         key={r}
                         type="button"
                         aria-pressed={range === r}
-                        onClick={() => { setRange(r); redraw() }}
+                        onClick={() => {
+                          setRange(r)
+                          redraw()
+                        }}
                         className={`min-h-11 min-w-11 px-2.5 text-xs font-semibold ${
                           range === r
                             ? 'bg-[var(--color-text-primary-light)] text-white dark:bg-[var(--color-text-primary)] dark:text-[var(--color-bg)]'
@@ -346,58 +432,74 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
                     90% confidence interval
                   </span>
                 </div>
-                <dl className={`mt-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-border-light)] dark:bg-[var(--color-border)] sm:grid-cols-3`}>
-                  {([
-                    ['Record', `${s.wins}-${s.bets - s.wins}`, 0],
-                    ['Profit', money(s.profit, true), s.profit],
-                    ['Return', s.bets ? roiLabel(s.roi) : '-', s.roi],
-                    ['Biggest win', money(s.biggestWin, true), s.biggestWin],
-                    ['Worst skid', money(s.worstSkid), s.worstSkid],
-                    ['Vegas pick, same fights', money(s.favProfit, true), s.favProfit],
-                  ] as const).map(([k, v, sign]) => (
-                    <div key={k} className="bg-[var(--color-surface-light)] px-3 py-2.5 dark:bg-[var(--color-surface)]">
+                <dl
+                  className={`mt-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-border-light)] dark:bg-[var(--color-border)] sm:grid-cols-3`}
+                >
+                  {(
+                    [
+                      ['Record', `${s.wins}-${s.bets - s.wins}`, 0],
+                      ['Profit', money(s.profit, true), s.profit],
+                      ['Return', s.bets ? roiLabel(s.roi) : '-', s.roi],
+                      ['Biggest win', money(s.biggestWin, true), s.biggestWin],
+                      ['Worst skid', money(s.worstSkid), s.worstSkid],
+                      ['Vegas pick, same fights', money(s.favProfit, true), s.favProfit],
+                    ] as const
+                  ).map(([k, v, sign]) => (
+                    <div
+                      key={k}
+                      className="bg-[var(--color-surface-light)] px-3 py-2.5 dark:bg-[var(--color-surface)]"
+                    >
                       <dt className={`text-xs ${SUB}`}>{k}</dt>
-                      <dd className={`font-mono text-lg font-bold tabular-nums ${sign > 0 ? UP : sign < 0 ? DOWN : ''}`}>{v}</dd>
+                      <dd
+                        className={`font-mono text-lg font-bold tabular-nums ${sign > 0 ? UP : sign < 0 ? DOWN : ''}`}
+                      >
+                        {v}
+                      </dd>
                     </div>
                   ))}
                 </dl>
                 {unbet > 0 && s.bets > 0 && (
                   <p className="mt-2.5 rounded-lg border border-[var(--color-error-light)] px-3 py-2.5 text-sm dark:border-[var(--color-error)]">
-                    <b>Out of money</b> on {shortDate(bets.at(-1)!.f.event_date)} after {s.bets} bets. The bankroll couldn&apos;t
-                    cover a ${slip.stake.toLocaleString('en-US')} stake, so the last {unbet} {unbet === 1 ? 'fight' : 'fights'} went unbet.
+                    <b>Out of money</b> on {shortDate(bets.at(-1)!.f.event_date)} after {s.bets}{' '}
+                    bets. The bankroll couldn&apos;t cover a ${slip.stake.toLocaleString('en-US')}{' '}
+                    stake, so the last {unbet} {unbet === 1 ? 'fight' : 'fights'} went unbet.
                   </p>
                 )}
                 {s.bets > 0 && (
                   <p className="mt-2 text-xs text-[var(--color-text-muted)]">
-                    90% confidence interval: where 90% of bankrolls end up if each of these bets wins only as often as its
-                    odds say. A line above the shaded area did better than chance explains; inside it, the result could be chance.
+                    90% confidence interval: where 90% of bankrolls end up if each of these bets
+                    wins only as often as its odds say. A line above the shaded area did better than
+                    chance explains; inside it, the result could be chance.
                   </p>
                 )}
                 {s.bets > 0 && (
                   <p className={`mt-3 text-sm ${SUB}`}>
                     {s.bets >= SMALL_SAMPLE && Math.abs(diff) < 0.5 ? (
                       <>
-                        Same result as betting the Vegas pick on these fights. Over {s.bets} bets, luck alone can swing profit by about{' '}
+                        Same result as betting the Vegas pick on these fights. Over {s.bets} bets,
+                        luck alone can swing profit by about{' '}
                         <b className={STRONG}>{money(s.luck)}</b>, so{' '}
                         {luckVerdict(s.profit, s.luck)}
                       </>
                     ) : s.bets < SMALL_SAMPLE ? (
                       <>
-                        Only <b className={STRONG}>{s.bets} bets</b>. Too few to tell a good strategy from a lucky streak.
+                        Only <b className={STRONG}>{s.bets} bets</b>. Too few to tell a good
+                        strategy from a lucky streak.
                       </>
                     ) : (
                       <>
                         {diff >= 0 ? 'Beat' : 'Trailed'} the Vegas pick on the same fights by{' '}
-                        <b className={STRONG}>{money(Math.abs(diff))}</b>. Over {s.bets} bets, luck alone can swing profit by
-                        about <b className={STRONG}>{money(s.luck)}</b>, so{' '}
-                        {luckVerdict(s.profit, s.luck)}
+                        <b className={STRONG}>{money(Math.abs(diff))}</b>. Over {s.bets} bets, luck
+                        alone can swing profit by about <b className={STRONG}>{money(s.luck)}</b>,
+                        so {luckVerdict(s.profit, s.luck)}
                       </>
                     )}
                   </p>
                 )}
                 {s.bets > 0 && slip.axes.length > 1 && (
                   <p className="mt-1.5 text-xs text-[var(--color-text-muted)]">
-                    Combining skills makes it easy to find one that looks good by chance. Treat this as a lead, not proof.
+                    Combining skills makes it easy to find one that looks good by chance. Treat this
+                    as a lead, not proof.
                   </p>
                 )}
               </div>
@@ -429,31 +531,48 @@ function Insights({ picks, refunded }: { picks: BettingPick[]; refunded: number 
   )
 }
 
-function CalibrationCard({ title, hint, buckets }: { title: string; hint: string; buckets: CalBucket[] }) {
+function CalibrationCard({
+  title,
+  hint,
+  buckets,
+}: {
+  title: string
+  hint: string
+  buckets: CalBucket[]
+}) {
   return (
     <div className={`${PANEL} p-4`}>
       <h2 className="text-md font-semibold">{title}</h2>
       <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">{hint}</p>
-      {buckets.map((b) => (
-        <div key={b.label} className="mt-2 grid grid-cols-[4.5em_minmax(0,1fr)_3.6em] items-center gap-2 text-xs">
+      {buckets.map(b => (
+        <div
+          key={b.label}
+          className="mt-2 grid grid-cols-[4.5em_minmax(0,1fr)_3.6em] items-center gap-2 text-xs"
+        >
           <span className="font-mono tabular-nums">{b.label}</span>
           <div
             className="relative h-[22px] rounded bg-white dark:bg-[var(--color-bg)]"
             role="img"
             aria-label={`Expected ${Math.round(b.expected * 100)}%, happened ${Math.round(b.actual * 100)}% of ${b.fights} fights`}
           >
-            <i className="absolute left-0 top-[3px] h-[7px] rounded-sm bg-[var(--color-text-muted)]" style={{ width: `${b.expected * 100}%` }} />
+            <i
+              className="absolute left-0 top-[3px] h-[7px] rounded-sm bg-[var(--color-text-muted)]"
+              style={{ width: `${b.expected * 100}%` }}
+            />
             <i
               className={`absolute left-0 top-3 h-[7px] rounded-sm ${b.actual >= b.expected ? 'bg-[var(--color-success-light)] dark:bg-[var(--color-success)]' : 'bg-[var(--color-error-light)] dark:bg-[var(--color-error)]'}`}
               style={{ width: `${b.actual * 100}%` }}
             />
           </div>
           <span className="font-mono tabular-nums">
-            {Math.round(b.actual * 100)}% <span className="text-[var(--color-text-muted)]">{b.fights}</span>
+            {Math.round(b.actual * 100)}%{' '}
+            <span className="text-[var(--color-text-muted)]">{b.fights}</span>
           </span>
         </div>
       ))}
-      <p className="mt-2 text-xs text-[var(--color-text-muted)]">Last column: how often it won, then the number of fights.</p>
+      <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+        Last column: how often it won, then the number of fights.
+      </p>
     </div>
   )
 }

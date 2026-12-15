@@ -21,11 +21,10 @@ export interface SearchFightsParams {
 
 export const fightsService = {
   getList: (params: GetFightsParams = {}) =>
-    apiClient.get<FightListResponse>('/fights', { params }).then((r) => r.data),
+    apiClient.get<FightListResponse>('/fights', { params }).then(r => r.data),
 
-  getById: (id: string) =>
-    apiClient.get<FightResponse>(`/fights/${id}`).then((r) => r.data),
+  getById: (id: string) => apiClient.get<FightResponse>(`/fights/${id}`).then(r => r.data),
 
   search: (params: SearchFightsParams = {}) =>
-    apiClient.get<FightSearchResponse>('/fights/search', { params }).then((r) => r.data),
+    apiClient.get<FightSearchResponse>('/fights/search', { params }).then(r => r.data),
 }

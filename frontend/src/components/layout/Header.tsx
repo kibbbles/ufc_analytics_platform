@@ -4,21 +4,19 @@ import { useTheme } from '@hooks/useTheme'
 
 // Plain nav links (no dropdown)
 const navLinks = [
-  { to: '/',         label: 'Home',           end: true },
+  { to: '/', label: 'Home', end: true },
   { to: '/upcoming', label: 'Upcoming' },
-  { to: '/events',   label: 'Fight Database' },
+  { to: '/events', label: 'Fight Database' },
   { to: '/fighters', label: 'Fighter Lookup' },
 ]
 
-const trailingLinks = [
-  { to: '/about', label: 'About' },
-]
+const trailingLinks = [{ to: '/about', label: 'About' }]
 
 // Analytics dropdown items — add new analytics pages here
 const analyticsLinks = [
-  { to: '/analytics/style-evolution',   label: 'How UFC Changed' },
-  { to: '/analytics/betting-insights',  label: 'Betting Insights' },
-  { to: '/predictions',                 label: 'Fight Predictor' },
+  { to: '/analytics/style-evolution', label: 'How UFC Changed' },
+  { to: '/analytics/betting-insights', label: 'Betting Insights' },
+  { to: '/predictions', label: 'Fight Predictor' },
   // { to: '/analytics/fighter-endurance', label: 'Fighter Endurance' },
 ]
 
@@ -75,9 +73,7 @@ function ThemeToggle() {
         'relative inline-flex h-7 w-14 shrink-0 rounded-full border',
         'transition-colors duration-200',
         'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)] focus-visible:ring-offset-2',
-        isDark
-          ? 'bg-slate-700 border-slate-600'
-          : 'bg-amber-100 border-amber-300',
+        isDark ? 'bg-slate-700 border-slate-600' : 'bg-amber-100 border-amber-300',
       ].join(' ')}
     >
       <span
@@ -89,9 +85,11 @@ function ThemeToggle() {
           isDark ? 'translate-x-7 bg-slate-900' : 'translate-x-0 bg-white',
         ].join(' ')}
       >
-        {isDark
-          ? <MoonIcon className="size-3.5 text-slate-300" />
-          : <SunIcon className="size-3.5 text-amber-500" />}
+        {isDark ? (
+          <MoonIcon className="size-3.5 text-slate-300" />
+        ) : (
+          <SunIcon className="size-3.5 text-amber-500" />
+        )}
       </span>
     </button>
   )
@@ -123,11 +121,7 @@ function AnalyticsDropdown() {
     }`
 
   return (
-    <div
-      className="relative"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
+    <div className="relative" onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
       {/* Trigger button - styled like a nav link, active on any page the menu covers */}
       <button
         aria-haspopup="true"
@@ -171,7 +165,7 @@ function MobileAnalyticsAccordion({ onNavigate }: { onNavigate: () => void }) {
   return (
     <div>
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(o => !o)}
         className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors ${
           isAnalyticsActive
             ? 'bg-[var(--color-primary)] text-white'
@@ -221,16 +215,17 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-[var(--color-surface-light)]/95 dark:bg-[var(--color-surface)]/95 backdrop-blur-sm">
       <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8 flex items-center justify-between h-14">
-
         {/* Logo */}
         <NavLink
           to="/"
           className="flex flex-col leading-tight text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]"
         >
           <span className="font-bold text-base tracking-tight">
-            <span className="text-[var(--color-primary)]">Kabe's</span>
-            {' '}Maybes
-            <span className="hidden md:inline text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] font-normal"> | UFC odds, my way</span>
+            <span className="text-[var(--color-primary)]">Kabe's</span> Maybes
+            <span className="hidden md:inline text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] font-normal">
+              {' '}
+              | UFC odds, my way
+            </span>
           </span>
         </NavLink>
 
@@ -258,15 +253,37 @@ export default function Header() {
             className="md:hidden p-1.5 rounded-md text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-high-light)] dark:hover:bg-[var(--color-surface-high)] transition-colors"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => setMenuOpen(o => !o)}
           >
             {menuOpen ? (
-              <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             ) : (
-              <svg className="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <svg
+                className="size-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               </svg>
             )}
           </button>

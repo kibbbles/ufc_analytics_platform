@@ -3,7 +3,17 @@ import type { LiveBoutStatus, LiveResult, UpcomingFight } from '@t/api'
 import { useStrategyLens } from '@hooks/useStrategyLens'
 import { useUrlState } from '@hooks/useUrlState'
 import { oddsLabel, roiLabel } from '@utils/betting'
-import { LIST_TOP, betOutcome, boutBet, boutChips, hasLine, listShown, missingTraits, type Chip, type LensEntry } from '@utils/strategyLens'
+import {
+  LIST_TOP,
+  betOutcome,
+  boutBet,
+  boutChips,
+  hasLine,
+  listShown,
+  missingTraits,
+  type Chip,
+  type LensEntry,
+} from '@utils/strategyLens'
 import { BORDER, DOWN, MUTED_TEXT, PRIMARY_TEXT, SECONDARY_TEXT, SURFACE, UP } from './styles'
 
 /** What the live card knows about a bout on fight night. */
@@ -18,8 +28,18 @@ export interface BoutLive {
 
 const dollars = (v: number) => `$${Math.round(Math.abs(v)).toLocaleString('en-US')}`
 
-function ChipButton({ chip, open, controls, onClick, align }: {
-  chip: Chip; open: boolean; controls: string; onClick: () => void; align: 'left' | 'right'
+function ChipButton({
+  chip,
+  open,
+  controls,
+  onClick,
+  align,
+}: {
+  chip: Chip
+  open: boolean
+  controls: string
+  onClick: () => void
+  align: 'left' | 'right'
 }) {
   return (
     <button
@@ -41,7 +61,15 @@ function ChipButton({ chip, open, controls, onClick, align }: {
   )
 }
 
-function StrategyList({ id, groups, total, anyBeyondLuck, showAll, onShowAll, onPick }: {
+function StrategyList({
+  id,
+  groups,
+  total,
+  anyBeyondLuck,
+  showAll,
+  onShowAll,
+  onPick,
+}: {
   id: string
   groups: { side: 'a' | 'b'; title: string; items: LensEntry[] }[]
   total: number
@@ -66,42 +94,78 @@ function StrategyList({ id, groups, total, anyBeyondLuck, showAll, onShowAll, on
   // right, arrows pointing in. A phone stacks them, the left fighter's first.
   const split = groups.length === 2
   return (
-    <div id={id} className={`mt-1.5 overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]`}>
+    <div
+      id={id}
+      className={`mt-1.5 overflow-hidden rounded-lg border ${BORDER} bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]`}
+    >
       <div className={split ? 'sm:grid sm:grid-cols-2' : ''}>
-        {groups.map((g) => {
+        {groups.map(g => {
           const mirror = split && g.side === 'b'
           return (
             <div key={g.side} className={mirror ? `sm:border-l ${BORDER}` : ''}>
-              <p className={`px-2.5 pt-2 pb-0.5 text-xs font-semibold ${SECONDARY_TEXT} ${mirror ? 'sm:text-right' : ''}`}>{g.title}</p>
+              <p
+                className={`px-2.5 pt-2 pb-0.5 text-xs font-semibold ${SECONDARY_TEXT} ${mirror ? 'sm:text-right' : ''}`}
+              >
+                {g.title}
+              </p>
               <ul>
-                {g.items.map((it) => (
+                {g.items.map(it => (
                   <li key={it.id}>
                     <button
                       type="button"
                       onClick={() => onPick(it.id)}
                       className={`flex min-h-11 w-full items-center gap-2 border-t px-2.5 py-1 text-left transition-colors ${BORDER} hover:bg-[var(--color-border)]/20 active:bg-[var(--color-border)]/30 ${mirror ? 'sm:flex-row-reverse sm:text-right' : ''}`}
                     >
-                      <span className={`w-8 shrink-0 font-mono text-sm tabular-nums ${SECONDARY_TEXT}`}>#{it.rank}</span>
+                      <span
+                        className={`w-8 shrink-0 font-mono text-sm tabular-nums ${SECONDARY_TEXT}`}
+                      >
+                        #{it.rank}
+                      </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-sm font-medium ${PRIMARY_TEXT}`}>{it.name}</span>
+                        <span className={`block text-sm font-medium ${PRIMARY_TEXT}`}>
+                          {it.name}
+                        </span>
                         {/* Nearly every strategy is within normal luck, so only the exception says so; the note below covers the rest. */}
                         <span className={`block text-xs ${SECONDARY_TEXT}`}>
-                          <span className="font-mono tabular-nums" title={`${it.wins} won, ${it.bets - it.wins} lost`}>
+                          <span
+                            className="font-mono tabular-nums"
+                            title={`${it.wins} won, ${it.bets - it.wins} lost`}
+                          >
                             {it.wins}-{it.bets - it.wins}
                           </span>
                           <span className="sr-only"> won-lost</span>
                           {' · '}
                           <span className="whitespace-nowrap">
-                            won <span className="font-mono tabular-nums">{Math.round((it.wins / it.bets) * 100)}%</span>
+                            won{' '}
+                            <span className="font-mono tabular-nums">
+                              {Math.round((it.wins / it.bets) * 100)}%
+                            </span>
                           </span>
                           {' · '}
                           <span className="whitespace-nowrap">
-                            return <span className={`font-mono tabular-nums ${it.roi >= 0 ? UP : DOWN}`}>{roiLabel(it.roi)}</span>
+                            return{' '}
+                            <span className={`font-mono tabular-nums ${it.roi >= 0 ? UP : DOWN}`}>
+                              {roiLabel(it.roi)}
+                            </span>
                           </span>
-                          {it.beyondLuck && <span className={`whitespace-nowrap font-semibold ${PRIMARY_TEXT}`}> · Bigger than normal luck</span>}
+                          {it.beyondLuck && (
+                            <span className={`whitespace-nowrap font-semibold ${PRIMARY_TEXT}`}>
+                              {' '}
+                              · Bigger than normal luck
+                            </span>
+                          )}
                         </span>
                       </span>
-                      <svg aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 ${MUTED_TEXT} ${mirror ? 'sm:rotate-180' : ''}`} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+                      <svg
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 shrink-0 ${MUTED_TEXT} ${mirror ? 'sm:rotate-180' : ''}`}
+                        viewBox="0 0 14 14"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
                         <path d="M5 3l4 4-4 4" />
                       </svg>
                     </button>
@@ -125,7 +189,9 @@ function StrategyList({ id, groups, total, anyBeyondLuck, showAll, onShowAll, on
           {showAll ? `Show top ${LIST_TOP}` : `Show all ${total}`}
         </button>
       )}
-      <p className={`border-t px-2.5 py-2 text-xs leading-normal ${BORDER} ${MUTED_TEXT} ${split ? 'sm:text-center' : ''}`}>
+      <p
+        className={`border-t px-2.5 py-2 text-xs leading-normal ${BORDER} ${MUTED_TEXT} ${split ? 'sm:text-center' : ''}`}
+      >
         Strategies overlap, so how many back a fighter is not evidence.
         {!anyBeyondLuck
           ? ' None of these has beaten normal luck.'
@@ -157,7 +223,9 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
     if (!c.a && !c.b) {
       return (
         <p className={`relative mt-3 text-xs ${MUTED_TEXT}`}>
-          {hasLine(fight) ? 'No ranked strategy bets this bout.' : 'No line yet: strategies bet once the odds are in.'}
+          {hasLine(fight)
+            ? 'No ranked strategy bets this bout.'
+            : 'No line yet: strategies bet once the odds are in.'}
         </p>
       )
     }
@@ -169,23 +237,31 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
     const groups = [
       { side: 'a' as const, title: `Backing ${fight.fighter_a_name ?? 'TBA'}`, items: shown.a },
       { side: 'b' as const, title: `Backing ${fight.fighter_b_name ?? 'TBA'}`, items: shown.b },
-    ].filter((g) => g.items.length)
+    ].filter(g => g.items.length)
     const toggle = () => patch({ list: open ? null : fight.id, all: null })
     return (
       // relative: above the row's stretched link, so taps reach the chips.
       <div className="relative">
         <div className="flex justify-between gap-2">
-          <span className="min-w-0">{c.a && <ChipButton chip={c.a} open={open} controls={listId} onClick={toggle} align="left" />}</span>
-          <span className="min-w-0 text-right">{c.b && <ChipButton chip={c.b} open={open} controls={listId} onClick={toggle} align="right" />}</span>
+          <span className="min-w-0">
+            {c.a && (
+              <ChipButton chip={c.a} open={open} controls={listId} onClick={toggle} align="left" />
+            )}
+          </span>
+          <span className="min-w-0 text-right">
+            {c.b && (
+              <ChipButton chip={c.b} open={open} controls={listId} onClick={toggle} align="right" />
+            )}
+          </span>
         </div>
         {open && (
           <StrategyList
             id={listId}
             groups={groups}
             total={total}
-            anyBeyondLuck={[...c.list.a, ...c.list.b].some((it) => it.beyondLuck)}
+            anyBeyondLuck={[...c.list.a, ...c.list.b].some(it => it.beyondLuck)}
             showAll={showAll}
-            onShowAll={capped ? (all) => patch({ all: all ? 1 : null }) : null}
+            onShowAll={capped ? all => patch({ all: all ? 1 : null }) : null}
             onPick={setChoice}
           />
         )}
@@ -213,12 +289,25 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
     if (!live.revealed) line = `${at} · result hidden`
     else {
       const o = betOutcome(bet, live.result)
-      line = !o ? at : o.kind === 'push'
-        ? `${at}: stake returned (${live.result.outcome === 'draw' ? 'draw' : 'no contest'})`
-        : <>{at}: <b className={o.kind === 'won' ? UP : DOWN}>{o.kind === 'won' ? `won ${dollars(o.amount)}` : `lost ${dollars(o.amount)}`}</b></>
+      line = !o ? (
+        at
+      ) : o.kind === 'push' ? (
+        `${at}: stake returned (${live.result.outcome === 'draw' ? 'draw' : 'no contest'})`
+      ) : (
+        <>
+          {at}:{' '}
+          <b className={o.kind === 'won' ? UP : DOWN}>
+            {o.kind === 'won' ? `won ${dollars(o.amount)}` : `lost ${dollars(o.amount)}`}
+          </b>
+        </>
+      )
     }
   } else if (live?.locked) line = `${at}, locked`
   return (
-    <p className={`relative mt-3 text-xs ${SECONDARY_TEXT} ${bet.side === 'a' ? 'text-left' : 'text-right'}`}>{line}</p>
+    <p
+      className={`relative mt-3 text-xs ${SECONDARY_TEXT} ${bet.side === 'a' ? 'text-left' : 'text-right'}`}
+    >
+      {line}
+    </p>
   )
 }

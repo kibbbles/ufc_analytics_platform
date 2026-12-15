@@ -9,7 +9,6 @@ import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
-
 /**
  * The Vegas favorite: 'a', 'b', or null for a pick'em (the same odds on both)
  * or no line. The shorter price is the favorite.
@@ -23,21 +22,26 @@ function vegasFavorite(item: PastPredictionItem): 'a' | 'b' | null {
 function VegasOdds({ item }: { item: PastPredictionItem }) {
   return (
     <span>
-      {sideSurname(item, 'a')} <span className="font-mono tabular-nums">{oddsLabel(item.odds_a ?? 0)}</span>
+      {sideSurname(item, 'a')}{' '}
+      <span className="font-mono tabular-nums">{oddsLabel(item.odds_a ?? 0)}</span>
       <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-      {sideSurname(item, 'b')} <span className="font-mono tabular-nums">{oddsLabel(item.odds_b ?? 0)}</span>
+      {sideSurname(item, 'b')}{' '}
+      <span className="font-mono tabular-nums">{oddsLabel(item.odds_b ?? 0)}</span>
     </span>
   )
 }
 
-const PICK_RIGHT = 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
-const PICK_WRONG = 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+const PICK_RIGHT =
+  'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+const PICK_WRONG =
+  'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
 
 /** Both fighters' moneylines and whether the Vegas favorite won, laid out like the Model line. */
 function VegasLine({ item }: { item: PastPredictionItem }) {
   if (item.odds_a == null || item.odds_b == null) return null
   const fav = vegasFavorite(item)
-  const favWon = fav != null && item.actual_winner_id === (fav === 'a' ? item.fighter_a_id : item.fighter_b_id)
+  const favWon =
+    fav != null && item.actual_winner_id === (fav === 'a' ? item.fighter_a_id : item.fighter_b_id)
   const settled =
     item.actual_winner_id === item.fighter_a_id ||
     item.actual_winner_id === item.fighter_b_id ||
@@ -53,7 +57,9 @@ function VegasLine({ item }: { item: PastPredictionItem }) {
       {fav == null ? (
         <span className="text-xs text-[var(--color-text-muted)]">pick'em</span>
       ) : settled ? (
-        <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${favWon ? PICK_RIGHT : PICK_WRONG}`}>
+        <span
+          className={`text-xs px-1.5 py-0.5 rounded font-medium ${favWon ? PICK_RIGHT : PICK_WRONG}`}
+        >
           {favWon ? '✓' : '✗'} {sideSurname(item, fav)}
         </span>
       ) : null}
@@ -90,9 +96,16 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
 
   let indicator: string
   let color: string
-  if (isUpset)        { indicator = '~'; color = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]' }
-  else if (isCorrect) { indicator = '✓'; color = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
-  else                { indicator = '✗'; color = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
+  if (isUpset) {
+    indicator = '~'
+    color = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]'
+  } else if (isCorrect) {
+    indicator = '✓'
+    color = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+  } else {
+    indicator = '✗'
+    color = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+  }
 
   return (
     <ResultCard
@@ -100,7 +113,11 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
       mark={indicator}
       markClass={color}
       title={`${item.fighter_a_name ?? EMPTY} vs ${item.fighter_b_name ?? EMPTY}`}
-      meta={[item.event_name ?? '—', item.event_date && formatDate(item.event_date), item.weight_class]
+      meta={[
+        item.event_name ?? '—',
+        item.event_date && formatDate(item.event_date),
+        item.weight_class,
+      ]
         .filter(Boolean)
         .join(' · ')}
       rows={[
@@ -108,7 +125,9 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
           label: 'Predicted',
           value: (
             <>
-              <span className={isCorrect ? RESULT_EMPHASIS : ''}>{winnerName(item, item.predicted_winner_id)}</span>
+              <span className={isCorrect ? RESULT_EMPHASIS : ''}>
+                {winnerName(item, item.predicted_winner_id)}
+              </span>
               {item.predicted_method && <span> via {item.predicted_method}</span>}
             </>
           ),
@@ -124,7 +143,11 @@ function SearchLayout({ item }: { item: PastPredictionItem }) {
         },
         {
           label: 'Conviction',
-          value: <span className="font-mono font-semibold tabular-nums">{formatPct(item.confidence)}</span>,
+          value: (
+            <span className="font-mono font-semibold tabular-nums">
+              {formatPct(item.confidence)}
+            </span>
+          ),
         },
         ...(item.odds_a != null && item.odds_b != null
           ? [{ label: 'Vegas', value: <VegasOdds item={item} /> }]
@@ -149,12 +172,21 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
   const resultBadge = notScored
     ? { label: 'Not scored', cls: 'bg-[var(--color-border)]/40 text-[var(--color-text-muted)]' }
     : !hasPred
-    ? { label: '·', cls: 'bg-[var(--color-border)]/40 text-[var(--color-text-muted)]' }
-    : isUpset
-    ? { label: '~ Upset', cls: 'bg-[var(--color-warning)]/15 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]' }
-    : isCorrect
-    ? { label: '✓', cls: 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
-    : { label: '✗', cls: 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
+      ? { label: '·', cls: 'bg-[var(--color-border)]/40 text-[var(--color-text-muted)]' }
+      : isUpset
+        ? {
+            label: '~ Upset',
+            cls: 'bg-[var(--color-warning)]/15 text-[var(--color-warning-light)] dark:text-[var(--color-warning)]',
+          }
+        : isCorrect
+          ? {
+              label: '✓',
+              cls: 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]',
+            }
+          : {
+              label: '✗',
+              cls: 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]',
+            }
 
   const rowClass =
     'block py-3 border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] last:border-0 space-y-1.5'
@@ -164,11 +196,25 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
       {/* Fighter names + result badge */}
       <div className="flex items-start justify-between gap-3">
         <p className="font-semibold leading-snug text-sm">
-          <span className={winnerIsA ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}>
+          <span
+            className={
+              winnerIsA
+                ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+                : 'text-[var(--color-text-muted)]'
+            }
+          >
             {item.fighter_a_name ?? EMPTY}
           </span>
           <span className="mx-1.5 font-normal text-[var(--color-text-muted)]">vs</span>
-          <span className={!winnerIsA && item.actual_winner_id ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : !item.actual_winner_id ? '' : 'text-[var(--color-text-muted)]'}>
+          <span
+            className={
+              !winnerIsA && item.actual_winner_id
+                ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+                : !item.actual_winner_id
+                  ? ''
+                  : 'text-[var(--color-text-muted)]'
+            }
+          >
             {item.fighter_b_name ?? EMPTY}
           </span>
         </p>
@@ -204,9 +250,7 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
 
       {/* Model row */}
       <div className="flex items-center gap-2 pt-0.5 flex-wrap">
-        <span className="type-label text-[var(--color-text-muted)]">
-          Model
-        </span>
+        <span className="type-label text-[var(--color-text-muted)]">Model</span>
         {notScored ? (
           <span className="text-xs text-[var(--color-text-muted)]">
             Not scored: written after the fight started.
@@ -218,11 +262,13 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
               {sideSurname(item, 'b')} {formatPct(item.win_prob_b)}
             </span>
-            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-              isCorrect
-                ? 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
-                : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
-            }`}>
+            <span
+              className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                isCorrect
+                  ? 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+                  : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+              }`}
+            >
               {isCorrect ? '✓' : '✗'}{' '}
               {predWinnerIsA ? sideSurname(item, 'a') : sideSurname(item, 'b')}
             </span>

@@ -28,17 +28,19 @@ function getStoredCooldownSecs(): number {
   try {
     const until = parseInt(localStorage.getItem(COOLDOWN_KEY) ?? '0', 10)
     return Math.max(0, Math.ceil((until - Date.now()) / 1000))
-  } catch { return 0 }
+  } catch {
+    return 0
+  }
 }
 
 export default function ChatPanel({ onClose }: Props) {
-  const [messages, setMessages]     = useState<Message[]>([])
-  const [input, setInput]           = useState('')
-  const [isLoading, setIsLoading]   = useState(false)
+  const [messages, setMessages] = useState<Message[]>([])
+  const [input, setInput] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
   const [cooldownSecs, setCooldownSecs] = useState(getStoredCooldownSecs)
   const cooldownTimer = useRef<ReturnType<typeof setInterval> | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
-  const inputRef  = useRef<HTMLTextAreaElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   // Auto-scroll to latest message
   useEffect(() => {
@@ -60,13 +62,21 @@ export default function ChatPanel({ onClose }: Props) {
   function startCooldown(secs: number) {
     if (cooldownTimer.current) clearInterval(cooldownTimer.current)
     const until = Date.now() + secs * 1000
-    try { localStorage.setItem(COOLDOWN_KEY, String(until)) } catch { /* localStorage unavailable (e.g. private mode) */ }
+    try {
+      localStorage.setItem(COOLDOWN_KEY, String(until))
+    } catch {
+      /* localStorage unavailable (e.g. private mode) */
+    }
     setCooldownSecs(secs)
     cooldownTimer.current = setInterval(() => {
-      setCooldownSecs((s) => {
+      setCooldownSecs(s => {
         if (s <= 1) {
           clearInterval(cooldownTimer.current!)
-          try { localStorage.removeItem(COOLDOWN_KEY) } catch { /* localStorage unavailable (e.g. private mode) */ }
+          try {
+            localStorage.removeItem(COOLDOWN_KEY)
+          } catch {
+            /* localStorage unavailable (e.g. private mode) */
+          }
           return 0
         }
         return s - 1
@@ -75,7 +85,9 @@ export default function ChatPanel({ onClose }: Props) {
   }
 
   useEffect(() => {
-    return () => { if (cooldownTimer.current) clearInterval(cooldownTimer.current) }
+    return () => {
+      if (cooldownTimer.current) clearInterval(cooldownTimer.current)
+    }
   }, [])
 
   async function send() {
@@ -84,16 +96,16 @@ export default function ChatPanel({ onClose }: Props) {
 
     const userMsg: Message = { role: 'user', content: question }
     const history: ChatMessage[] = messages
-      .filter((m) => m.status !== 'error')
-      .map((m) => ({ role: m.role, content: m.content }))
+      .filter(m => m.status !== 'error')
+      .map(m => ({ role: m.role, content: m.content }))
 
-    setMessages((prev) => [...prev, userMsg])
+    setMessages(prev => [...prev, userMsg])
     setInput('')
     setIsLoading(true)
 
     try {
       const resp = await chatService.send({ question, history })
-      setMessages((prev) => [
+      setMessages(prev => [
         ...prev,
         {
           role: 'assistant',
@@ -105,7 +117,7 @@ export default function ChatPanel({ onClose }: Props) {
       ])
       if (resp.status === 'rate_limited') startCooldown(resp.retry_after ?? 60)
     } catch {
-      setMessages((prev) => [
+      setMessages(prev => [
         ...prev,
         { role: 'assistant', content: 'Something went wrong. Please try again.', status: 'error' },
       ])
@@ -122,15 +134,15 @@ export default function ChatPanel({ onClose }: Props) {
   }
 
   const sendDisabled = isLoading || cooldownSecs > 0 || !input.trim()
-  const sendTitle    = cooldownSecs > 0
-    ? `Rate limited. Try again in ${cooldownSecs}s`
-    : isLoading
-    ? 'Waiting for response…'
-    : undefined
+  const sendTitle =
+    cooldownSecs > 0
+      ? `Rate limited. Try again in ${cooldownSecs}s`
+      : isLoading
+        ? 'Waiting for response…'
+        : undefined
 
   return (
     <div className="flex flex-col w-[calc(100vw-24px)] max-w-[360px] h-[520px] rounded-xl border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] shadow-2xl overflow-hidden">
-
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border-light)] dark:border-[var(--color-border)] shrink-0">
         <div>
@@ -144,7 +156,13 @@ export default function ChatPanel({ onClose }: Props) {
           aria-label="Close chat"
           className="-my-2 -mr-2.5 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-[var(--color-text-muted)] active:bg-[var(--color-border-light)] dark:active:bg-[var(--color-border)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)] transition-colors"
         >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <svg
+            className="h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth={2}
+          >
             <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
@@ -161,10 +179,13 @@ export default function ChatPanel({ onClose }: Props) {
               'Who has the most knockouts in UFC history?',
               'Which weight class has the highest finish rate?',
               'What are the chances on the next upcoming card?',
-            ].map((q) => (
+            ].map(q => (
               <button
                 key={q}
-                onClick={() => { setInput(q); inputRef.current?.focus() }}
+                onClick={() => {
+                  setInput(q)
+                  inputRef.current?.focus()
+                }}
                 className="text-xs px-3 py-1.5 rounded-full border border-[var(--color-border-light)] dark:border-[var(--color-border)] hover:border-[var(--color-primary)]/50 text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] transition-colors"
               >
                 {q}
@@ -209,7 +230,7 @@ export default function ChatPanel({ onClose }: Props) {
           <div className="flex justify-start">
             <div className="bg-[var(--color-surface-high-light)] dark:bg-[var(--color-surface-high)] rounded-xl rounded-bl-sm px-4 py-3">
               <span className="flex gap-1 items-center">
-                {[0, 1, 2].map((d) => (
+                {[0, 1, 2].map(d => (
                   <span
                     key={d}
                     className="w-1.5 h-1.5 rounded-full bg-[var(--color-text-muted)] animate-bounce"
@@ -235,7 +256,7 @@ export default function ChatPanel({ onClose }: Props) {
           <textarea
             ref={inputRef}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask about any fighter or fight…"
             rows={1}
@@ -250,8 +271,18 @@ export default function ChatPanel({ onClose }: Props) {
             aria-label="Send message"
             className="shrink-0 rounded-lg bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-40 disabled:cursor-not-allowed text-white p-2.5 transition-colors"
           >
-            <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+            <svg
+              className="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"
+              />
             </svg>
           </button>
         </div>

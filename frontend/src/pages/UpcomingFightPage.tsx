@@ -19,8 +19,7 @@ const PRIMARY_TEXT = 'text-[var(--color-text-primary-light)] dark:text-[var(--co
 const SECTION_LABEL = 'type-label text-[var(--color-text-muted)]'
 
 function FighterName({ id, name }: { id: string | null; name: string }) {
-  if (!id)
-    return <span className={`type-page-title ${PRIMARY_TEXT}`}>{name}</span>
+  if (!id) return <span className={`type-page-title ${PRIMARY_TEXT}`}>{name}</span>
   return (
     <Link
       to={`/fighters/${id}`}
@@ -82,7 +81,9 @@ export default function UpcomingFightPage() {
   return (
     <div className="mx-auto max-w-[1100px]">
       {/* Reached some other way (a shared link), it opens Upcoming on this fight's card. */}
-      <BackLink to={fight?.event_id ? `/upcoming?event=${fight.event_id}` : '/upcoming'}>Upcoming</BackLink>
+      <BackLink to={fight?.event_id ? `/upcoming?event=${fight.event_id}` : '/upcoming'}>
+        Upcoming
+      </BackLink>
 
       {loading && (
         <div className="space-y-4">
