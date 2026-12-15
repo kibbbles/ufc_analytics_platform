@@ -9,8 +9,7 @@ export interface GetFightersParams {
 
 export const fightersService = {
   getList: (params: GetFightersParams = {}) =>
-    apiClient.get<FighterListResponse>('/fighters', { params }).then((r) => r.data),
+    apiClient.get<FighterListResponse>('/fighters', { params }).then(r => r.data),
 
-  getById: (id: string) =>
-    apiClient.get<FighterResponse>(`/fighters/${id}`).then((r) => r.data),
+  getById: (id: string) => apiClient.get<FighterResponse>(`/fighters/${id}`).then(r => r.data),
 }

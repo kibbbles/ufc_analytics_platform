@@ -18,19 +18,19 @@ const WC_ORDER = [
 ]
 
 const WC_SHORT: Record<string, string> = {
-  'Heavyweight':            'HW',
-  'Light Heavyweight':      'LHW',
-  'Middleweight':           'MW',
-  'Welterweight':           'WW',
-  'Lightweight':            'LW',
-  'Featherweight':          'FW',
-  'Bantamweight':           'BW',
-  'Flyweight':              'FLY',
-  'Strawweight':            'STR',
-  "Women's Featherweight":  'W-FW',
-  "Women's Bantamweight":   'W-BW',
-  "Women's Flyweight":      'W-FLY',
-  "Women's Strawweight":    'W-STR',
+  Heavyweight: 'HW',
+  'Light Heavyweight': 'LHW',
+  Middleweight: 'MW',
+  Welterweight: 'WW',
+  Lightweight: 'LW',
+  Featherweight: 'FW',
+  Bantamweight: 'BW',
+  Flyweight: 'FLY',
+  Strawweight: 'STR',
+  "Women's Featherweight": 'W-FW',
+  "Women's Bantamweight": 'W-BW',
+  "Women's Flyweight": 'W-FLY',
+  "Women's Strawweight": 'W-STR',
 }
 
 interface ActiveCell {
@@ -54,10 +54,10 @@ export default function WeightClassHeatmap({ data }: Props) {
     lookup[d.weight_class][d.year] = d
   }
 
-  const years = [...new Set(data.map((d) => d.year))].sort()
-  const weightClasses = WC_ORDER.filter((wc) => lookup[wc])
+  const years = [...new Set(data.map(d => d.year))].sort()
+  const weightClasses = WC_ORDER.filter(wc => lookup[wc])
 
-  const allRates = data.map((d) => d.finish_rate)
+  const allRates = data.map(d => d.finish_rate)
   const minRate = Math.min(...allRates)
   const maxRate = Math.max(...allRates)
 
@@ -71,10 +71,11 @@ export default function WeightClassHeatmap({ data }: Props) {
   const showYearLabel = (y: number) => y % 5 === 0
 
   const handleCellClick = (wc: string, year: number, cell: WeightClassYearPoint | undefined) => {
-    if (!cell) { setActive(null); return }
-    setActive((prev) =>
-      prev?.wc === wc && prev?.year === year ? null : { wc, year, cell }
-    )
+    if (!cell) {
+      setActive(null)
+      return
+    }
+    setActive(prev => (prev?.wc === wc && prev?.year === year ? null : { wc, year, cell }))
   }
 
   return (
@@ -87,7 +88,7 @@ export default function WeightClassHeatmap({ data }: Props) {
         <div className="sticky left-0 z-10 bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)] text-[var(--color-text-muted)] font-medium pb-1">
           Division
         </div>
-        {years.map((y) => (
+        {years.map(y => (
           <div
             key={y}
             className="text-center text-[var(--color-text-muted)] pb-1 font-mono tabular-nums leading-none"
@@ -97,18 +98,22 @@ export default function WeightClassHeatmap({ data }: Props) {
         ))}
 
         {/* One row per weight class */}
-        {weightClasses.map((wc) => (
+        {weightClasses.map(wc => (
           <Fragment key={wc}>
             <div className="text-right pr-2 text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)] leading-7 truncate sticky left-0 z-10 bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]">
               {WC_SHORT[wc] ?? wc}
             </div>
-            {years.map((y) => {
+            {years.map(y => {
               const cell = lookup[wc]?.[y]
               const isActive = active?.wc === wc && active?.year === y
               return (
                 <div
                   key={y}
-                  title={cell ? `${wc} ${y}: ${(cell.finish_rate * 100).toFixed(0)}% finish rate (${cell.total_fights} fights)` : undefined}
+                  title={
+                    cell
+                      ? `${wc} ${y}: ${(cell.finish_rate * 100).toFixed(0)}% finish rate (${cell.total_fights} fights)`
+                      : undefined
+                  }
                   onClick={() => handleCellClick(wc, y, cell)}
                   className={`h-7 border cursor-pointer transition-opacity ${
                     isActive
@@ -130,11 +135,11 @@ export default function WeightClassHeatmap({ data }: Props) {
             <span className="font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
               {active.wc} · {active.year}
             </span>
-            {': '}{(active.cell.finish_rate * 100).toFixed(0)}% finish rate
-            {' '}({(active.cell.ko_tko_rate * 100).toFixed(0)}% KO/TKO,
-            {' '}{(active.cell.submission_rate * 100).toFixed(0)}% sub,
-            {' '}{(active.cell.decision_rate * 100).toFixed(0)}% dec)
-            {' '}· {active.cell.total_fights} fights
+            {': '}
+            {(active.cell.finish_rate * 100).toFixed(0)}% finish rate (
+            {(active.cell.ko_tko_rate * 100).toFixed(0)}% KO/TKO,{' '}
+            {(active.cell.submission_rate * 100).toFixed(0)}% sub,{' '}
+            {(active.cell.decision_rate * 100).toFixed(0)}% dec) · {active.cell.total_fights} fights
           </span>
           <button
             onClick={() => setActive(null)}
@@ -151,7 +156,10 @@ export default function WeightClassHeatmap({ data }: Props) {
         <span className="text-xs text-[var(--color-text-muted)]">Lower finish rate</span>
         <div
           className="h-2.5 w-28 rounded"
-          style={{ background: 'linear-gradient(to right, color-mix(in srgb, var(--color-chart-1) 8%, transparent), color-mix(in srgb, var(--color-chart-1) 90%, transparent))' }}
+          style={{
+            background:
+              'linear-gradient(to right, color-mix(in srgb, var(--color-chart-1) 8%, transparent), color-mix(in srgb, var(--color-chart-1) 90%, transparent))',
+          }}
         />
         <span className="text-xs text-[var(--color-text-muted)]">Higher finish rate</span>
       </div>

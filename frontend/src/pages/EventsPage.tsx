@@ -30,7 +30,11 @@ export default function EventsPage() {
   const debouncedSearch = useDebounce(searchQuery, 300)
   const { filters, setYear } = useFilters()
 
-  const { data: completedData, loading: completedLoading, error: completedError } = useApi(
+  const {
+    data: completedData,
+    loading: completedLoading,
+    error: completedError,
+  } = useApi(
     () =>
       eventsService.getList({
         page,
@@ -43,7 +47,9 @@ export default function EventsPage() {
 
   // A ?page= past the end (an old link, or a filter with fewer pages) goes to the last page.
   const totalPages = completedData?.meta.total_pages ?? 0
-  useClampPage(page, activeTab === 'events' ? totalPages : 0, last => setPage(last, { replace: true }))
+  useClampPage(page, activeTab === 'events' ? totalPages : 0, last =>
+    setPage(last, { replace: true }),
+  )
 
   function handleYearChange(e: React.ChangeEvent<HTMLSelectElement>) {
     setYear(e.target.value ? Number(e.target.value) : null)
@@ -68,7 +74,7 @@ export default function EventsPage() {
         className="mb-4 flex rounded-lg border border-[var(--color-border)] bg-[var(--color-border)]/20 p-1 gap-1"
         role="tablist"
       >
-        {(['events', 'fights'] as Tab[]).map((tab) => (
+        {(['events', 'fights'] as Tab[]).map(tab => (
           <button
             key={tab}
             role="tab"
@@ -117,7 +123,7 @@ export default function EventsPage() {
               className="rounded-md border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
             >
               <option value="">All years</option>
-              {YEARS.map((y) => (
+              {YEARS.map(y => (
                 <option key={y} value={y}>
                   {y}
                 </option>
@@ -151,7 +157,7 @@ export default function EventsPage() {
                       : `No events found${filters.year ? ` for ${filters.year}` : ''}.`}
                   </div>
                 ) : (
-                  completedData.data.map((event) => <EventCard key={event.id} event={event} />)
+                  completedData.data.map(event => <EventCard key={event.id} event={event} />)
                 )}
                 <Pagination
                   page={page}

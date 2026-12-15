@@ -67,7 +67,7 @@ export default function FightersPage() {
                   : 'No fighters found.'}
               </div>
             ) : (
-              data.data.map((fighter) => <FighterCard key={fighter.id} fighter={fighter} />)
+              data.data.map(fighter => <FighterCard key={fighter.id} fighter={fighter} />)
             )}
             <Pagination
               page={page}

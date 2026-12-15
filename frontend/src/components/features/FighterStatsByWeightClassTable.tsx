@@ -18,19 +18,19 @@ const WC_ORDER = [
 ]
 
 const WC_SHORT: Record<string, string> = {
-  'Heavyweight':            'HW',
-  'Light Heavyweight':      'LHW',
-  'Middleweight':           'MW',
-  'Welterweight':           'WW',
-  'Lightweight':            'LW',
-  'Featherweight':          'FW',
-  'Bantamweight':           'BW',
-  'Flyweight':              'FLY',
-  'Strawweight':            'STR',
-  "Women's Featherweight":  'W-FW',
-  "Women's Bantamweight":   'W-BW',
-  "Women's Flyweight":      'W-FLY',
-  "Women's Strawweight":    'W-STR',
+  Heavyweight: 'HW',
+  'Light Heavyweight': 'LHW',
+  Middleweight: 'MW',
+  Welterweight: 'WW',
+  Lightweight: 'LW',
+  Featherweight: 'FW',
+  Bantamweight: 'BW',
+  Flyweight: 'FLY',
+  Strawweight: 'STR',
+  "Women's Featherweight": 'W-FW',
+  "Women's Bantamweight": 'W-BW',
+  "Women's Flyweight": 'W-FLY',
+  "Women's Strawweight": 'W-STR',
 }
 
 interface Column {
@@ -42,14 +42,14 @@ interface Column {
 }
 
 const COLUMNS: Column[] = [
-  { key: 'avg_slpm',    label: 'Sig. Strikes/min',      format: (v) => v.toFixed(2) },
-  { key: 'avg_str_acc', label: 'Striking Accuracy',     format: (v) => `${(v * 100).toFixed(0)}%` },
-  { key: 'avg_sapm',    label: 'Strikes Absorbed/min',  format: (v) => v.toFixed(2) },
-  { key: 'avg_str_def', label: 'Strike Defense',        format: (v) => `${(v * 100).toFixed(0)}%` },
-  { key: 'avg_td_avg',  label: 'Takedowns/15min',       format: (v) => v.toFixed(2) },
-  { key: 'avg_td_acc',  label: 'Takedown Accuracy',     format: (v) => `${(v * 100).toFixed(0)}%` },
-  { key: 'avg_td_def',  label: 'Takedown Defense',      format: (v) => `${(v * 100).toFixed(0)}%` },
-  { key: 'avg_sub_avg', label: 'Sub. Attempts/15min',   format: (v) => v.toFixed(2) },
+  { key: 'avg_slpm', label: 'Sig. Strikes/min', format: v => v.toFixed(2) },
+  { key: 'avg_str_acc', label: 'Striking Accuracy', format: v => `${(v * 100).toFixed(0)}%` },
+  { key: 'avg_sapm', label: 'Strikes Absorbed/min', format: v => v.toFixed(2) },
+  { key: 'avg_str_def', label: 'Strike Defense', format: v => `${(v * 100).toFixed(0)}%` },
+  { key: 'avg_td_avg', label: 'Takedowns/15min', format: v => v.toFixed(2) },
+  { key: 'avg_td_acc', label: 'Takedown Accuracy', format: v => `${(v * 100).toFixed(0)}%` },
+  { key: 'avg_td_def', label: 'Takedown Defense', format: v => `${(v * 100).toFixed(0)}%` },
+  { key: 'avg_sub_avg', label: 'Sub. Attempts/15min', format: v => v.toFixed(2) },
 ]
 
 function cellColor(value: number, min: number, max: number): string {
@@ -66,12 +66,12 @@ interface Props {
 export default function FighterStatsByWeightClassTable({ data }: Props) {
   if (!data.length) return null
 
-  const byWc = Object.fromEntries(data.map((d) => [d.weight_class, d]))
-  const rows = WC_ORDER.filter((wc) => byWc[wc])
+  const byWc = Object.fromEntries(data.map(d => [d.weight_class, d]))
+  const rows = WC_ORDER.filter(wc => byWc[wc])
 
   // Per-column min/max for normalization
   const colStats = COLUMNS.map(({ key }) => {
-    const vals = data.map((d) => d[key] as number).filter((v) => v > 0)
+    const vals = data.map(d => d[key] as number).filter(v => v > 0)
     return { min: Math.min(...vals), max: Math.max(...vals) }
   })
 
@@ -83,7 +83,7 @@ export default function FighterStatsByWeightClassTable({ data }: Props) {
             <th className="text-center px-3 py-2 text-[var(--color-text-muted)] font-medium sticky left-0 bg-[var(--color-bg-light)] dark:bg-[var(--color-bg)]">
               Division
             </th>
-            {COLUMNS.map((col) => (
+            {COLUMNS.map(col => (
               <th
                 key={col.key}
                 className="px-3 py-2 text-right text-[var(--color-text-muted)] font-medium whitespace-nowrap"
@@ -97,7 +97,7 @@ export default function FighterStatsByWeightClassTable({ data }: Props) {
           </tr>
         </thead>
         <tbody>
-          {rows.map((wc) => {
+          {rows.map(wc => {
             const row = byWc[wc]
             return (
               <Fragment key={wc}>
@@ -111,7 +111,9 @@ export default function FighterStatsByWeightClassTable({ data }: Props) {
                       <td
                         key={col.key}
                         className="px-3 py-2 text-right font-mono tabular-nums"
-                        style={{ backgroundColor: cellColor(val, colStats[i].min, colStats[i].max) }}
+                        style={{
+                          backgroundColor: cellColor(val, colStats[i].min, colStats[i].max),
+                        }}
                       >
                         {col.format(val)}
                       </td>
@@ -129,7 +131,9 @@ export default function FighterStatsByWeightClassTable({ data }: Props) {
 
       {/* Column legend */}
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
-        <span>Career averages from UFC bouts. Color intensity = relative value within each column.</span>
+        <span>
+          Career averages from UFC bouts. Color intensity = relative value within each column.
+        </span>
       </div>
     </div>
   )

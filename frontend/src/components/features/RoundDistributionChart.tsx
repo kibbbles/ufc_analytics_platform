@@ -17,9 +17,9 @@ import type { RoundDistributionPoint } from '@t/api'
 // pale pink and stay legible on BOTH the light and dark backgrounds - mixing
 // toward transparent blends into the page and turns muddy on the dark theme.
 const ROUND_COLORS = {
-  r1:     'color-mix(in srgb, var(--color-chart-1) 100%, white)',
-  r2:     'color-mix(in srgb, var(--color-chart-1) 75%, white)',
-  r3:     'color-mix(in srgb, var(--color-chart-1) 50%, white)',
+  r1: 'color-mix(in srgb, var(--color-chart-1) 100%, white)',
+  r2: 'color-mix(in srgb, var(--color-chart-1) 75%, white)',
+  r3: 'color-mix(in srgb, var(--color-chart-1) 50%, white)',
   r4plus: 'color-mix(in srgb, var(--color-chart-1) 30%, white)',
 }
 
@@ -30,7 +30,7 @@ function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   return (
     <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-xs shadow-lg">
       <p className="font-bold mb-1">{label}</p>
-      {payload.map((p) => (
+      {payload.map(p => (
         <p key={p.dataKey} style={{ color: p.fill }}>
           {p.name}: {(Number(p.value) * 100).toFixed(1)}%
         </p>
@@ -79,10 +79,35 @@ export default function RoundDistributionChart({ data }: Props) {
             </span>
           )}
         />
-        <Bar dataKey="r1_pct"     name="Round 1" stackId="a" fill={ROUND_COLORS.r1}     isAnimationActive={false} />
-        <Bar dataKey="r2_pct"     name="Round 2" stackId="a" fill={ROUND_COLORS.r2}     isAnimationActive={false} />
-        <Bar dataKey="r3_pct"     name="Round 3" stackId="a" fill={ROUND_COLORS.r3}     isAnimationActive={false} />
-        <Bar dataKey="r4plus_pct" name="Round 4/5" stackId="a" fill={ROUND_COLORS.r4plus} isAnimationActive={false} radius={[2, 2, 0, 0]} />
+        <Bar
+          dataKey="r1_pct"
+          name="Round 1"
+          stackId="a"
+          fill={ROUND_COLORS.r1}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="r2_pct"
+          name="Round 2"
+          stackId="a"
+          fill={ROUND_COLORS.r2}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="r3_pct"
+          name="Round 3"
+          stackId="a"
+          fill={ROUND_COLORS.r3}
+          isAnimationActive={false}
+        />
+        <Bar
+          dataKey="r4plus_pct"
+          name="Round 4/5"
+          stackId="a"
+          fill={ROUND_COLORS.r4plus}
+          isAnimationActive={false}
+          radius={[2, 2, 0, 0]}
+        />
       </BarChart>
     </ResponsiveContainer>
   )

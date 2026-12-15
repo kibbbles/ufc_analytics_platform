@@ -26,11 +26,25 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
       <div className="flex items-start justify-between gap-3 lg:justify-center">
         <div className="min-w-0">
           <p className="font-semibold leading-snug">
-            <span className={winnerIsA ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}>
+            <span
+              className={
+                winnerIsA
+                  ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+                  : 'text-[var(--color-text-muted)]'
+              }
+            >
               {fight.fighter_a_name ?? '—'}
             </span>
             <span className="mx-1.5 text-[var(--color-text-muted)] font-normal">vs</span>
-            <span className={!winnerIsA && fight.winner_id ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : !fight.winner_id ? '' : 'text-[var(--color-text-muted)]'}>
+            <span
+              className={
+                !winnerIsA && fight.winner_id
+                  ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+                  : !fight.winner_id
+                    ? ''
+                    : 'text-[var(--color-text-muted)]'
+              }
+            >
               {fight.fighter_b_name ?? '—'}
             </span>
           </p>
@@ -54,7 +68,9 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
 
       {/* Winner + method */}
       <p className="text-xs">
-        <span className="text-[var(--color-text-muted)]">{fight.winner_name || !fight.method ? 'Winner: ' : 'Result: '}</span>
+        <span className="text-[var(--color-text-muted)]">
+          {fight.winner_name || !fight.method ? 'Winner: ' : 'Result: '}
+        </span>
         <span className="font-medium text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]">
           {fight.winner_name ?? (fight.method ? noWinnerLabel(fight.method) : EMPTY)}
         </span>
@@ -75,9 +91,7 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
 
       {/* Model row */}
       <div className="flex items-center gap-2 pt-0.5 lg:justify-center">
-        <span className="type-label text-[var(--color-text-muted)]">
-          Model
-        </span>
+        <span className="type-label text-[var(--color-text-muted)]">Model</span>
         {hasPred ? (
           <>
             <span className="text-xs font-mono tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
@@ -85,11 +99,13 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
               {sideSurname(fight, 'b')} {(fight.win_prob_b! * 100).toFixed(0)}%
             </span>
-            <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-              fight.predicted_winner_id === fight.winner_id
-                ? 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
-                : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
-            }`}>
+            <span
+              className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                fight.predicted_winner_id === fight.winner_id
+                  ? 'bg-[var(--color-success)]/15 text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+                  : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+              }`}
+            >
               {fight.predicted_winner_id === fight.winner_id ? '✓' : '✗'}{' '}
               {predWinnerIsA ? sideSurname(fight, 'a') : sideSurname(fight, 'b')}
             </span>

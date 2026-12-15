@@ -16,8 +16,19 @@ const FIELD =
 // Last names keep the Vegas row on one line at phone width.
 
 /** The home page's fight search card for a pick, with one extra row. */
-function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label: string; value: ReactNode }) {
-  const pick = f.model_picked_a == null ? null : f.model_picked_a ? f.fighter_a_name : f.fighter_b_name
+function PickCard({
+  f,
+  ok,
+  label,
+  value,
+}: {
+  f: BettingPick
+  ok: boolean
+  label: string
+  value: ReactNode
+}) {
+  const pick =
+    f.model_picked_a == null ? null : f.model_picked_a ? f.fighter_a_name : f.fighter_b_name
   return (
     <ResultCard
       to={`/past-predictions/fights/${f.fight_id}`}
@@ -28,31 +39,57 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
       badges={
         (f.is_title_fight || f.is_bmf || f.is_main_event) && (
           <>
-            {f.is_title_fight && <Badge variant="warning" className="shrink-0">{f.is_interim_title ? 'Interim' : 'Title'}</Badge>}
-            {f.is_bmf && <Badge variant="warning" className="shrink-0">BMF</Badge>}
+            {f.is_title_fight && (
+              <Badge variant="warning" className="shrink-0">
+                {f.is_interim_title ? 'Interim' : 'Title'}
+              </Badge>
+            )}
+            {f.is_bmf && (
+              <Badge variant="warning" className="shrink-0">
+                BMF
+              </Badge>
+            )}
             {f.is_main_event && <Badge className="shrink-0">Main event</Badge>}
           </>
         )
       }
       rows={[
-        { label: 'Predicted', value: <span className={f.model_picked_a === f.a_won ? RESULT_EMPHASIS : ''}>{pick ?? '-'}</span> },
+        {
+          label: 'Predicted',
+          value: (
+            <span className={f.model_picked_a === f.a_won ? RESULT_EMPHASIS : ''}>
+              {pick ?? '-'}
+            </span>
+          ),
+        },
         {
           label: 'Actual',
           value: (
             <>
-              <span className={RESULT_EMPHASIS}>{f.a_won ? f.fighter_a_name : f.fighter_b_name}</span>
+              <span className={RESULT_EMPHASIS}>
+                {f.a_won ? f.fighter_a_name : f.fighter_b_name}
+              </span>
               {f.actual_method && <span> via {f.actual_method}</span>}
             </>
           ),
         },
-        { label: 'Conviction', value: <span className={`font-mono font-semibold tabular-nums ${RESULT_EMPHASIS}`}>{formatPct(f.conviction)}</span> },
+        {
+          label: 'Conviction',
+          value: (
+            <span className={`font-mono font-semibold tabular-nums ${RESULT_EMPHASIS}`}>
+              {formatPct(f.conviction)}
+            </span>
+          ),
+        },
         {
           label: 'Vegas',
           value: (
             <span>
-              {sideSurname(f, 'a')} <span className="font-mono tabular-nums">{oddsLabel(f.odds_a)}</span>
+              {sideSurname(f, 'a')}{' '}
+              <span className="font-mono tabular-nums">{oddsLabel(f.odds_a)}</span>
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-              {sideSurname(f, 'b')} <span className="font-mono tabular-nums">{oddsLabel(f.odds_b)}</span>
+              {sideSurname(f, 'b')}{' '}
+              <span className="font-mono tabular-nums">{oddsLabel(f.odds_b)}</span>
             </span>
           ),
         },
@@ -63,13 +100,31 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
 }
 
 /** Fighter Lookup's pager, plus scrolling back up to the list's heading when it is off screen. */
-function Pager({ page, total, onPage, top }: { page: number; total: number; onPage: (p: number) => void; top: RefObject<HTMLElement | null> }) {
+function Pager({
+  page,
+  total,
+  onPage,
+  top,
+}: {
+  page: number
+  total: number
+  onPage: (p: number) => void
+  top: RefObject<HTMLElement | null>
+}) {
   const go = (p: number) => {
     onPage(p)
     const h = top.current
     if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ block: 'start' })
   }
-  return <Pagination page={page} totalPages={total} onPrev={() => go(page - 1)} onNext={() => go(page + 1)} onPageChange={go} />
+  return (
+    <Pagination
+      page={page}
+      totalPages={total}
+      onPrev={() => go(page - 1)}
+      onNext={() => go(page + 1)}
+      onPageChange={go}
+    />
+  )
 }
 
 const BET_PAGE = 7 // the bets sit under the chart, so they page shorter than other lists
@@ -98,18 +153,24 @@ export function BetList({ bets }: { bets: Bet[] }) {
     patch({ bpage: null })
   }, [bets, patch])
 
-  const years = [...new Set(bets.map((b) => b.f.event_date.slice(0, 4)))].sort().reverse()
+  const years = [...new Set(bets.map(b => b.f.event_date.slice(0, 4)))].sort().reverse()
   const needle = q.trim().toLowerCase()
   const shown = bets
     .slice()
     .reverse()
-    .filter((b) => (!year || b.f.event_date.startsWith(year)) && (!needle || `${b.f.fighter_a_name} ${b.f.fighter_b_name}`.toLowerCase().includes(needle)))
+    .filter(
+      b =>
+        (!year || b.f.event_date.startsWith(year)) &&
+        (!needle || `${b.f.fighter_a_name} ${b.f.fighter_b_name}`.toLowerCase().includes(needle)),
+    )
   const pages = Math.max(1, Math.ceil(shown.length / BET_PAGE))
   const at = Math.min(page, pages)
 
   return (
     <section className="mt-8">
-      <h2 ref={head} className="type-section-title scroll-mt-20">The bets it would have made</h2>
+      <h2 ref={head} className="type-section-title scroll-mt-20">
+        The bets it would have made
+      </h2>
       <p className="mt-1 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
         Every past fight this strategy would have bet on, newest first. Tap one to open the fight.
       </p>
@@ -119,7 +180,10 @@ export function BetList({ bets }: { bets: Bet[] }) {
             type="text"
             placeholder="Search fighter name…"
             value={q}
-            onChange={(e) => { setQ(e.target.value); setPage(1) }}
+            onChange={e => {
+              setQ(e.target.value)
+              setPage(1)
+            }}
             aria-label="Search by fighter name"
             autoComplete="off"
             className={`w-full pr-11 ${FIELD}`}
@@ -127,7 +191,10 @@ export function BetList({ bets }: { bets: Bet[] }) {
           {q && (
             <button
               type="button"
-              onClick={() => { setQ(''); setPage(1) }}
+              onClick={() => {
+                setQ('')
+                setPage(1)
+              }}
               aria-label="Clear search"
               className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-lg leading-none text-[var(--color-text-muted)] hover:text-[var(--color-text-primary-light)] dark:hover:text-[var(--color-text-primary)]"
             >
@@ -135,19 +202,29 @@ export function BetList({ bets }: { bets: Bet[] }) {
             </button>
           )}
         </div>
-        <select value={year} onChange={(e) => patch({ byear: e.target.value, bpage: null })} aria-label="Filter by year" className={FIELD}>
+        <select
+          value={year}
+          onChange={e => patch({ byear: e.target.value, bpage: null })}
+          aria-label="Filter by year"
+          className={FIELD}
+        >
           <option value="">All years</option>
-          {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          {years.map(y => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
         </select>
       </div>
       {shown.length > 0 && (
         <p className="mb-2.5 text-xs text-[var(--color-text-muted)]">
-          {shown.length} {shown.length === 1 ? 'bet' : 'bets'}{needle || year ? ' matching filters' : ''}
+          {shown.length} {shown.length === 1 ? 'bet' : 'bets'}
+          {needle || year ? ' matching filters' : ''}
         </p>
       )}
       {shown.length ? (
         <div className="space-y-2">
-          {shown.slice((at - 1) * BET_PAGE, at * BET_PAGE).map((b) => (
+          {shown.slice((at - 1) * BET_PAGE, at * BET_PAGE).map(b => (
             <PickCard
               key={b.f.fight_id}
               f={b.f}
@@ -155,15 +232,21 @@ export function BetList({ bets }: { bets: Bet[] }) {
               label="Bet"
               value={
                 <>
-                  <span className={RESULT_EMPHASIS}>{b.a ? b.f.fighter_a_name : b.f.fighter_b_name} {oddsLabel(b.odds)}</span>{' '}
-                  <span className={`font-mono font-semibold tabular-nums ${b.win ? UP : DOWN}`}>{money(b.pl, true)}</span>
+                  <span className={RESULT_EMPHASIS}>
+                    {b.a ? b.f.fighter_a_name : b.f.fighter_b_name} {oddsLabel(b.odds)}
+                  </span>{' '}
+                  <span className={`font-mono font-semibold tabular-nums ${b.win ? UP : DOWN}`}>
+                    {money(b.pl, true)}
+                  </span>
                 </>
               }
             />
           ))}
         </div>
       ) : (
-        <p className="py-8 text-center text-sm text-[var(--color-text-muted)]">{bets.length ? 'No bets match your filter.' : 'No bets.'}</p>
+        <p className="py-8 text-center text-sm text-[var(--color-text-muted)]">
+          {bets.length ? 'No bets match your filter.' : 'No bets.'}
+        </p>
       )}
       <Pager page={at} total={pages} onPage={setPage} top={head} />
     </section>
@@ -181,8 +264,12 @@ export function UpsetList({ upsets }: { upsets: { f: BettingPick; odds: number }
   const at = Math.min(page, pages)
   return (
     <div>
-      <p ref={head} className="scroll-mt-20 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-        {upsets.length} underdogs who won, longest odds first. The mark shows whether the model had picked them.
+      <p
+        ref={head}
+        className="scroll-mt-20 text-sm text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]"
+      >
+        {upsets.length} underdogs who won, longest odds first. The mark shows whether the model had
+        picked them.
       </p>
       <div className="mt-3 space-y-2">
         {upsets.slice((at - 1) * PAGE, at * PAGE).map(({ f, odds }) => (
@@ -193,8 +280,13 @@ export function UpsetList({ upsets }: { upsets: { f: BettingPick; odds: number }
             label="Paid"
             value={
               <>
-                <span className={RESULT_EMPHASIS}>{f.a_won ? f.fighter_a_name : f.fighter_b_name} {oddsLabel(odds)}</span>{' '}
-                <span className={`font-mono font-semibold tabular-nums ${UP}`}>{money(payout(odds) * 100, true)}</span> on $100
+                <span className={RESULT_EMPHASIS}>
+                  {f.a_won ? f.fighter_a_name : f.fighter_b_name} {oddsLabel(odds)}
+                </span>{' '}
+                <span className={`font-mono font-semibold tabular-nums ${UP}`}>
+                  {money(payout(odds) * 100, true)}
+                </span>{' '}
+                on $100
               </>
             }
           />

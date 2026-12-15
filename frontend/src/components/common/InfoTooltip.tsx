@@ -38,9 +38,9 @@ export default function InfoTooltip({ label, children }: InfoTooltipProps) {
         type="button"
         aria-label={label}
         aria-expanded={open}
-        onClick={(e) => {
+        onClick={e => {
           e.stopPropagation()
-          setOpen((o) => !o)
+          setOpen(o => !o)
         }}
         className="relative inline-flex h-4 w-4 items-center justify-center rounded-full border border-current text-xs font-semibold leading-none opacity-60 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent)] before:absolute before:-inset-3 before:content-['']"
       >

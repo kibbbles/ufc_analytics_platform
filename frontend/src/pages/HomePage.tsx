@@ -37,7 +37,7 @@ const MODES: ScorecardModalMode[] = ['backtest', 'pre_fight']
  */
 function ModelScorecard() {
   const [params, patch] = useUrlState()
-  const modal = MODES.find((m) => m === params.get('scorecard')) ?? null
+  const modal = MODES.find(m => m === params.get('scorecard')) ?? null
   const setModal = (m: ScorecardModalMode | null) => patch({ scorecard: m })
   const tab: ScorecardTab = params.get('view') === 'fights' ? 'fights' : 'events'
   const page = parsePageParam(params.get('page'))
@@ -45,18 +45,23 @@ function ModelScorecard() {
   const yearParam = Number(params.get('year'))
   const year = Number.isInteger(yearParam) && yearParam > 0 ? yearParam : undefined
   // The box shows what is typed; the URL, and the search, follow 300 ms later.
-  const [search, setSearch]         = useState(() => params.get('q') ?? '')
-  const debouncedSearch             = useDebounce(search, 300)
+  const [search, setSearch] = useState(() => params.get('q') ?? '')
+  const debouncedSearch = useDebounce(search, 300)
   useThrottledUrlWrite(patch, { q: debouncedSearch })
 
   // Summary (fetched once; includes available_years)
-  const { data: summaryData, loading: summaryLoading, error: summaryError } = useApi(
-    () => pastPredictionsService.get(1),
-    [],
-  )
+  const {
+    data: summaryData,
+    loading: summaryLoading,
+    error: summaryError,
+  } = useApi(() => pastPredictionsService.get(1), [])
 
   // Events tab
-  const { data: eventsData, loading: eventsLoading, error: eventsError } = useApi(
+  const {
+    data: eventsData,
+    loading: eventsLoading,
+    error: eventsError,
+  } = useApi(
     () =>
       tab === 'events'
         ? pastPredictionsService.getEvents({
@@ -73,7 +78,11 @@ function ModelScorecard() {
   useClampPage(page, tab === 'events' ? (eventsData?.total_pages ?? 0) : 0, setPage)
 
   // Fights tab — show most recent by default, filter by search/year when provided
-  const { data: fightsData, loading: fightsLoading, error: fightsError } = useApi(
+  const {
+    data: fightsData,
+    loading: fightsLoading,
+    error: fightsError,
+  } = useApi(
     () =>
       tab === 'fights'
         ? pastPredictionsService.searchFights({
@@ -86,13 +95,13 @@ function ModelScorecard() {
     [tab, page, debouncedSearch, year],
   )
 
-  const summary    = summaryData?.summary
+  const summary = summaryData?.summary
   const availYears = summary?.available_years ?? []
 
   let dateLabel = 'Test set'
   if (summary?.date_from) {
     const fromDate = new Date(summary.date_from + 'T00:00:00')
-    const fromStr  = fromDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
+    const fromStr = fromDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
     dateLabel = `Test set · ${fromStr} – present`
   }
 
@@ -129,7 +138,9 @@ function ModelScorecard() {
       {summaryLoading ? (
         <LoadingSkeleton lines={2} />
       ) : summaryError ? (
-        <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">Failed to load scorecard: {summaryError}</p>
+        <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">
+          Failed to load scorecard: {summaryError}
+        </p>
       ) : summary && summary.total_fights > 0 ? (
         <ScorecardSummary summary={summary} onOpen={setModal} />
       ) : null}
@@ -139,7 +150,7 @@ function ModelScorecard() {
         className="mb-3 flex rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-[var(--color-border)]/20 p-1 gap-1"
         role="tablist"
       >
-        {(['events', 'fights'] as ScorecardTab[]).map((t) => (
+        {(['events', 'fights'] as ScorecardTab[]).map(t => (
           <button
             key={t}
             role="tab"
@@ -185,19 +196,24 @@ function ModelScorecard() {
             className="rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           >
             <option value="">All years</option>
-            {availYears.map((y) => (
-              <option key={y} value={y}>{y}</option>
+            {availYears.map(y => (
+              <option key={y} value={y}>
+                {y}
+              </option>
             ))}
           </select>
         )}
       </div>
 
       {/* ── Events tab ─────────────────────────────────────────────────────── */}
-      {tab === 'events' && (
-        eventsLoading ? (
+      {tab === 'events' &&
+        (eventsLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] p-4">
+              <div
+                key={i}
+                className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] p-4"
+              >
                 <LoadingSkeleton lines={2} />
               </div>
             ))}
@@ -209,7 +225,7 @@ function ModelScorecard() {
         ) : eventsData && eventsData.data.length > 0 ? (
           <>
             <div className="space-y-2">
-              {eventsData.data.map((event) => (
+              {eventsData.data.map(event => (
                 <Link
                   key={event.event_id}
                   to={`/past-predictions/events/${event.event_id}`}
@@ -221,7 +237,8 @@ function ModelScorecard() {
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                       {event.event_date ? formatDate(event.event_date) : '—'}
-                      {' · '}{event.fight_count} {event.fight_count === 1 ? 'bout' : 'bouts'}
+                      {' · '}
+                      {event.fight_count} {event.fight_count === 1 ? 'bout' : 'bouts'}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -247,15 +264,17 @@ function ModelScorecard() {
           <p className="py-8 text-center text-sm text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
             {debouncedSearch || year ? 'No events match your filter.' : 'No past predictions yet.'}
           </p>
-        )
-      )}
+        ))}
 
       {/* ── Fights tab ─────────────────────────────────────────────────────── */}
-      {tab === 'fights' && (
-        fightsLoading ? (
+      {tab === 'fights' &&
+        (fightsLoading ? (
           <div className="space-y-2">
             {Array.from({ length: 4 }, (_, i) => (
-              <div key={i} className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] p-4">
+              <div
+                key={i}
+                className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] p-4"
+              >
                 <LoadingSkeleton lines={2} />
               </div>
             ))}
@@ -267,7 +286,7 @@ function ModelScorecard() {
         ) : fightsData && fightsData.data.length > 0 ? (
           <>
             <div className="space-y-2">
-              {fightsData.data.map((fight) => (
+              {fightsData.data.map(fight => (
                 <PastPredictionCard key={fight.fight_id} variant="search" item={fight} />
               ))}
             </div>
@@ -280,10 +299,11 @@ function ModelScorecard() {
           </>
         ) : (
           <p className="py-8 text-center text-sm text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-            {debouncedSearch || year ? `No fights found matching your filter.` : 'No past predictions yet.'}
+            {debouncedSearch || year
+              ? `No fights found matching your filter.`
+              : 'No past predictions yet.'}
           </p>
-        )
-      )}
+        ))}
 
       {/* Scorecard detail modal */}
       {modal && <ScorecardModal mode={modal} onClose={() => setModal(null)} />}
@@ -304,17 +324,34 @@ export default function HomePage() {
           ML-powered fight predictions and historical analysis
         </p>
         <p className="mt-1 text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-          Fight results and stats scraped every Sunday · Upcoming predictions refreshed after the Sunday retrain and again on Friday and Saturday, then frozen once a fight starts
+          Fight results and stats scraped every Sunday · Upcoming predictions refreshed after the
+          Sunday retrain and again on Friday and Saturday, then frozen once a fight starts
         </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { title: 'Upcoming Card', desc: "Pre-computed predictions for this Saturday's event", to: '/upcoming' },
-          { title: 'Fight Database', desc: 'Browse all UFC events, fight cards, and individual fight matchups', to: '/events' },
-          { title: 'Betting Insights', desc: 'Build a betting strategy and see what $1,000 would have done on real picks', to: '/analytics/betting-insights' },
-          { title: 'Fighter Lookup', desc: 'Search any fighter for their record, stats and fight history', to: '/fighters' },
-        ].map((card) => (
+          {
+            title: 'Upcoming Card',
+            desc: "Pre-computed predictions for this Saturday's event",
+            to: '/upcoming',
+          },
+          {
+            title: 'Fight Database',
+            desc: 'Browse all UFC events, fight cards, and individual fight matchups',
+            to: '/events',
+          },
+          {
+            title: 'Betting Insights',
+            desc: 'Build a betting strategy and see what $1,000 would have done on real picks',
+            to: '/analytics/betting-insights',
+          },
+          {
+            title: 'Fighter Lookup',
+            desc: 'Search any fighter for their record, stats and fight history',
+            to: '/fighters',
+          },
+        ].map(card => (
           <Link
             key={card.to}
             to={card.to}

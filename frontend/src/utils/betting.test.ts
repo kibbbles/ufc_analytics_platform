@@ -1,24 +1,75 @@
 import { describe, expect, it } from 'vitest'
 import type { BettingPick } from '@t/api'
 import {
-  CONV, EDGE, PCT, affordable, calibrate, presetById, PRESETS, confidenceBand, rankPresets, readBoardSort, runStrategy, SMALL_SAMPLE, sortBoard, strategyStats, toggleSide, upsets, type Strategy,
+  CONV,
+  EDGE,
+  PCT,
+  affordable,
+  calibrate,
+  presetById,
+  PRESETS,
+  confidenceBand,
+  rankPresets,
+  readBoardSort,
+  runStrategy,
+  SMALL_SAMPLE,
+  sortBoard,
+  strategyStats,
+  toggleSide,
+  upsets,
+  type Strategy,
 } from './betting'
 
 function pick(over: Partial<BettingPick> = {}): BettingPick {
   return {
-    fight_id: 'F1', event_name: 'UFC 1', event_date: '2026-05-01', weight_class: 'Lightweight',
-    is_title_fight: false, fighter_a_id: 'A', fighter_a_name: 'Alpha One', fighter_b_id: 'B',
-    fighter_b_name: 'Bravo Two', a_won: true, actual_method: 'KO/TKO', model_picked_a: true,
-    win_prob_a: 0.6, conviction: 0.2, odds_a: -200, odds_b: 170, implied_prob_a: 0.667,
-    implied_prob_b: 0.37, age_diff_years: -4, reach_diff_inches: 2, height_diff_inches: 1,
-    win_streak_diff: 1, is_main_event: false, is_interim_title: false, ufc_debut_a: false, ufc_debut_b: false, layoff_days_a: 120,
-    layoff_days_b: 200, ko_loss_last_a: false, ko_loss_last_b: false, weight_move_a: 0, weight_move_b: 0,
-    style: null, ...over,
+    fight_id: 'F1',
+    event_name: 'UFC 1',
+    event_date: '2026-05-01',
+    weight_class: 'Lightweight',
+    is_title_fight: false,
+    fighter_a_id: 'A',
+    fighter_a_name: 'Alpha One',
+    fighter_b_id: 'B',
+    fighter_b_name: 'Bravo Two',
+    a_won: true,
+    actual_method: 'KO/TKO',
+    model_picked_a: true,
+    win_prob_a: 0.6,
+    conviction: 0.2,
+    odds_a: -200,
+    odds_b: 170,
+    implied_prob_a: 0.667,
+    implied_prob_b: 0.37,
+    age_diff_years: -4,
+    reach_diff_inches: 2,
+    height_diff_inches: 1,
+    win_streak_diff: 1,
+    is_main_event: false,
+    is_interim_title: false,
+    ufc_debut_a: false,
+    ufc_debut_b: false,
+    layoff_days_a: 120,
+    layoff_days_b: 200,
+    ko_loss_last_a: false,
+    ko_loss_last_b: false,
+    weight_move_a: 0,
+    weight_move_b: 0,
+    style: null,
+    ...over,
   }
 }
 
-const strat = (s: Partial<Strategy>): Strategy =>
-  ({ sides: ['fav'], conv: CONV, edge: EDGE, axes: [], lead: 0, mine: PCT, opp: PCT, cond: [], ...s })
+const strat = (s: Partial<Strategy>): Strategy => ({
+  sides: ['fav'],
+  conv: CONV,
+  edge: EDGE,
+  axes: [],
+  lead: 0,
+  mine: PCT,
+  opp: PCT,
+  cond: [],
+  ...s,
+})
 
 describe('runStrategy', () => {
   it('pays a winning favorite at its odds and charges a losing bet the stake', () => {
@@ -45,8 +96,12 @@ describe('runStrategy', () => {
   it('measures edge for the backed fighter, not fighter A', () => {
     // Model gives B 40% where the odds imply 37%: a +3pp edge on B, -6.7pp on A.
     const f = pick()
-    expect(runStrategy([f], strat({ sides: ['dog'], edge: [0, 30] }), { stake: 100 })).toHaveLength(1)
-    expect(runStrategy([f], strat({ sides: ['fav'], edge: [0, 30] }), { stake: 100 })).toHaveLength(0)
+    expect(runStrategy([f], strat({ sides: ['dog'], edge: [0, 30] }), { stake: 100 })).toHaveLength(
+      1,
+    )
+    expect(runStrategy([f], strat({ sides: ['fav'], edge: [0, 30] }), { stake: 100 })).toHaveLength(
+      0,
+    )
   })
 
   it('reads style percentiles from the backed fighter and their opponent', () => {
@@ -56,7 +111,9 @@ describe('runStrategy', () => {
     const [bet] = runStrategy([f], s, { stake: 100 })
     expect(bet.a).toBe(false)
     // An unranked fighter leaves the fight out.
-    expect(runStrategy([pick({ style: { striking_offense: [null, 90] } })], s, { stake: 100 })).toHaveLength(0)
+    expect(
+      runStrategy([pick({ style: { striking_offense: [null, 90] } })], s, { stake: 100 }),
+    ).toHaveLength(0)
   })
 
   it('with several skills, backs only a fighter ahead on every one', () => {
@@ -66,24 +123,40 @@ describe('runStrategy', () => {
     const unranked = pick({ fight_id: 'F4', style: { experience: [80, 40], reach: [null, 10] } })
     const picks = [both, split, close, unranked]
     const s = strat({ sides: ['style'], axes: ['experience', 'reach'] })
-    expect(runStrategy(picks, s, { stake: 100 }).map((b) => [b.f.fight_id, b.a])).toEqual([['F1', true], ['F3', true]])
+    expect(runStrategy(picks, s, { stake: 100 }).map(b => [b.f.fight_id, b.a])).toEqual([
+      ['F1', true],
+      ['F3', true],
+    ])
     // A 10-point lead on each skill leaves out the near-tie.
-    expect(runStrategy(picks, { ...s, lead: 10 }, { stake: 100 }).map((b) => b.f.fight_id)).toEqual(['F1'])
+    expect(runStrategy(picks, { ...s, lead: 10 }, { stake: 100 }).map(b => b.f.fight_id)).toEqual([
+      'F1',
+    ])
     // Any side with several skills keeps only fights where its fighter leads on all of them.
-    expect(runStrategy(picks, { ...s, sides: ['fav'] }, { stake: 100 }).map((b) => b.f.fight_id)).toEqual(['F1', 'F3'])
+    expect(
+      runStrategy(picks, { ...s, sides: ['fav'] }, { stake: 100 }).map(b => b.f.fight_id),
+    ).toEqual(['F1', 'F3'])
     expect(runStrategy(picks, { ...s, sides: ['dog'] }, { stake: 100 })).toHaveLength(0)
   })
 
   it('filters by weight class and start date', () => {
-    const picks = [pick(), pick({ fight_id: 'F2', weight_class: 'Flyweight', event_date: '2026-09-01' })]
+    const picks = [
+      pick(),
+      pick({ fight_id: 'F2', weight_class: 'Flyweight', event_date: '2026-09-01' }),
+    ]
     expect(runStrategy(picks, strat({}), { stake: 100, weightClass: 'Flyweight' })).toHaveLength(1)
-    expect(runStrategy(picks, strat({}), { stake: 100, since: '2026-06-01' })[0].f.fight_id).toBe('F2')
+    expect(runStrategy(picks, strat({}), { stake: 100, since: '2026-06-01' })[0].f.fight_id).toBe(
+      'F2',
+    )
   })
 })
 
 describe('strategyStats', () => {
   it('tracks the worst fall from a high point', () => {
-    const picks = [pick(), pick({ fight_id: 'F2', a_won: false }), pick({ fight_id: 'F3', a_won: false })]
+    const picks = [
+      pick(),
+      pick({ fight_id: 'F2', a_won: false }),
+      pick({ fight_id: 'F3', a_won: false }),
+    ]
     const s = strategyStats(runStrategy(picks, strat({}), { stake: 100 }), 100, 1000)
     expect(s.bets).toBe(3)
     expect(s.wins).toBe(1)
@@ -97,14 +170,18 @@ describe('rankPresets', () => {
   it('puts the best return first', () => {
     const ranked = rankPresets([pick({ a_won: false })])
     expect(ranked[0].roi).toBeGreaterThanOrEqual(ranked.at(-1)!.roi)
-    expect(ranked.find((r) => r.name === 'Always the underdog')!.roi).toBeCloseTo(1.7)
+    expect(ranked.find(r => r.name === 'Always the underdog')!.roi).toBeCloseTo(1.7)
   })
 })
 
 describe('calibrate', () => {
   it('buckets chances from 50% and leaves empty buckets out', () => {
-    const b = calibrate([{ p: 0.52, won: true }, { p: 0.54, won: false }, { p: 0.85, won: true }])
-    expect(b.map((x) => x.label)).toEqual(['50-55%', '80%+'])
+    const b = calibrate([
+      { p: 0.52, won: true },
+      { p: 0.54, won: false },
+      { p: 0.85, won: true },
+    ])
+    expect(b.map(x => x.label)).toEqual(['50-55%', '80%+'])
     expect(b[0]).toMatchObject({ actual: 0.5, fights: 2 })
   })
 })
@@ -116,7 +193,10 @@ describe('upsets', () => {
       pick({ fight_id: 'chalk' }),
       pick({ fight_id: 'big', a_won: false, odds_b: 400 }),
     ])
-    expect(list.map((u) => [u.f.fight_id, u.odds])).toEqual([['big', 400], ['small', 120]])
+    expect(list.map(u => [u.f.fight_id, u.odds])).toEqual([
+      ['big', 400],
+      ['small', 120],
+    ])
   })
 })
 
@@ -124,13 +204,23 @@ describe('stacked traits', () => {
   it('backs a fighter only when they have every chosen trait', () => {
     // A is the favorite, younger, longer and taller; B has been out longer.
     const f = pick()
-    expect(runStrategy([f], strat({ sides: ['fav', 'young', 'tall'] }), { stake: 100 })[0].a).toBe(true)
+    expect(runStrategy([f], strat({ sides: ['fav', 'young', 'tall'] }), { stake: 100 })[0].a).toBe(
+      true,
+    )
     expect(runStrategy([f], strat({ sides: ['fresh'] }), { stake: 100 })[0].a).toBe(true)
     // The traits split between the fighters: no bet.
     expect(runStrategy([f], strat({ sides: ['dog', 'young'] }), { stake: 100 })).toHaveLength(0)
     // Any undecidable trait leaves the fight out.
-    expect(runStrategy([pick({ height_diff_inches: 0 })], strat({ sides: ['fav', 'tall'] }), { stake: 100 })).toHaveLength(0)
-    expect(runStrategy([pick({ layoff_days_b: null, ufc_debut_b: true })], strat({ sides: ['fresh'] }), { stake: 100 })).toHaveLength(0)
+    expect(
+      runStrategy([pick({ height_diff_inches: 0 })], strat({ sides: ['fav', 'tall'] }), {
+        stake: 100,
+      }),
+    ).toHaveLength(0)
+    expect(
+      runStrategy([pick({ layoff_days_b: null, ufc_debut_b: true })], strat({ sides: ['fresh'] }), {
+        stake: 100,
+      }),
+    ).toHaveLength(0)
   })
 
   it('toggles traits, never empties the list, and swaps Vegas pick and underdog', () => {
@@ -143,11 +233,20 @@ describe('stacked traits', () => {
 
 describe('fighter situations', () => {
   it('reads the situation from the side of the fighter backed', () => {
-    const f = pick({ ko_loss_last_b: true, layoff_days_b: 400, weight_move_b: 1, weight_move_a: -1, is_main_event: true })
+    const f = pick({
+      ko_loss_last_b: true,
+      layoff_days_b: 400,
+      weight_move_b: 1,
+      weight_move_a: -1,
+      is_main_event: true,
+    })
     for (const k of ['oppko', 'opprust', 'oppup', 'medown', 'main'] as const) {
       expect(runStrategy([f], strat({ sides: ['fav'], cond: [k] }), { stake: 100 })).toHaveLength(1)
       // Backing B makes A the opponent, and A is in none of these situations.
-      if (k !== 'main') expect(runStrategy([f], strat({ sides: ['dog'], cond: [k] }), { stake: 100 })).toHaveLength(0)
+      if (k !== 'main')
+        expect(runStrategy([f], strat({ sides: ['dog'], cond: [k] }), { stake: 100 })).toHaveLength(
+          0,
+        )
     }
     const debut = pick({ ufc_debut_b: true, layoff_days_b: null })
     expect(runStrategy([debut], strat({ cond: ['oppdebut'] }), { stake: 100 })).toHaveLength(1)
@@ -175,7 +274,9 @@ describe('confidenceBand', () => {
     expect(hi[40] - lo[40]).toBeGreaterThan(hi[5] - lo[5])
     expect(confidenceBand(bets, 50)).toEqual([lo, hi])
     // Never below zero: a simulated bettor stops once broke.
-    expect(Math.min(...confidenceBand(runStrategy(picks, strat({}), { stake: 500 }), 500)[0])).toBeGreaterThanOrEqual(0)
+    expect(
+      Math.min(...confidenceBand(runStrategy(picks, strat({}), { stake: 500 }), 500)[0]),
+    ).toBeGreaterThanOrEqual(0)
   })
 })
 
@@ -183,18 +284,29 @@ describe('rankPresets ordering', () => {
   it('ranks strategies with too few bets after every other strategy', () => {
     // 60 fights: the Vegas pick bets all of them, narrow strategies only a few.
     const picks = Array.from({ length: 60 }, (_, i) =>
-      pick({ fight_id: `F${i}`, event_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`, a_won: i % 3 !== 0, is_main_event: i < 5 }),
+      pick({
+        fight_id: `F${i}`,
+        event_date: `2026-01-${String((i % 28) + 1).padStart(2, '0')}`,
+        a_won: i % 3 !== 0,
+        is_main_event: i < 5,
+      }),
     )
     const ranked = rankPresets(picks)
-    const firstSmall = ranked.findIndex((r) => r.bets < SMALL_SAMPLE)
+    const firstSmall = ranked.findIndex(r => r.bets < SMALL_SAMPLE)
     expect(firstSmall).toBeGreaterThan(0)
-    expect(ranked.slice(firstSmall).every((r) => r.bets < SMALL_SAMPLE)).toBe(true)
-    expect(ranked.slice(firstSmall).some((r) => r.roi > ranked[0].roi)).toBe(true) // a lucky small one would have topped it
+    expect(ranked.slice(firstSmall).every(r => r.bets < SMALL_SAMPLE)).toBe(true)
+    expect(ranked.slice(firstSmall).some(r => r.roi > ranked[0].roi)).toBe(true) // a lucky small one would have topped it
   })
 })
 
 describe('sortBoard', () => {
-  const row = (name: string, bets: number, wins: number, profit: number) => ({ name, bets, wins, profit, roi: bets ? profit / (bets * 50) : 0 })
+  const row = (name: string, bets: number, wins: number, profit: number) => ({
+    name,
+    bets,
+    wins,
+    profit,
+    roi: bets ? profit / (bets * 50) : 0,
+  })
   const rows = [
     row('Big, low win rate', 300, 120, 900), // 40%, +6.0%
     row('Big, high win rate', 200, 140, -400), // 70%, -4.0%
@@ -203,33 +315,72 @@ describe('sortBoard', () => {
     row('Small', 40, 20, -100), // 50%, -5.0%
     row('No bets', 0, 0, 0),
   ]
-  const names = (by: Parameters<typeof sortBoard>[1], dir: Parameters<typeof sortBoard>[2]) => sortBoard(rows, by, dir).map((r) => r.name)
+  const names = (by: Parameters<typeof sortBoard>[1], dir: Parameters<typeof sortBoard>[2]) =>
+    sortBoard(rows, by, dir).map(r => r.name)
 
   it('sorts Record by win rate, not by wins', () => {
-    expect(names('record', 'desc').slice(0, 3)).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate'])
+    expect(names('record', 'desc').slice(0, 3)).toEqual([
+      'Big, high win rate',
+      'Mid',
+      'Big, low win rate',
+    ])
   })
 
   it('keeps small samples below the ranked group in either direction, sorted the same way', () => {
-    expect(names('return', 'desc')).toEqual(['Big, low win rate', 'Mid', 'Big, high win rate', 'Small and lucky', 'Small', 'No bets'])
-    expect(names('return', 'asc')).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate', 'Small', 'Small and lucky', 'No bets'])
-    expect(names('profit', 'asc')).toEqual(['Big, high win rate', 'Mid', 'Big, low win rate', 'Small', 'No bets', 'Small and lucky'])
+    expect(names('return', 'desc')).toEqual([
+      'Big, low win rate',
+      'Mid',
+      'Big, high win rate',
+      'Small and lucky',
+      'Small',
+      'No bets',
+    ])
+    expect(names('return', 'asc')).toEqual([
+      'Big, high win rate',
+      'Mid',
+      'Big, low win rate',
+      'Small',
+      'Small and lucky',
+      'No bets',
+    ])
+    expect(names('profit', 'asc')).toEqual([
+      'Big, high win rate',
+      'Mid',
+      'Big, low win rate',
+      'Small',
+      'No bets',
+      'Small and lucky',
+    ])
   })
 
   it('sorts Bets by count', () => {
-    expect(names('bets', 'desc')).toEqual(['Big, low win rate', 'Big, high win rate', 'Mid', 'Small', 'Small and lucky', 'No bets'])
+    expect(names('bets', 'desc')).toEqual([
+      'Big, low win rate',
+      'Big, high win rate',
+      'Mid',
+      'Small',
+      'Small and lucky',
+      'No bets',
+    ])
   })
 
   it('opens on the default, return best first, for a missing or unknown sort', () => {
     expect(readBoardSort(new URLSearchParams(''))).toEqual({ by: 'return', dir: 'desc' })
-    expect(readBoardSort(new URLSearchParams('sort=wins&dir=asc'))).toEqual({ by: 'return', dir: 'desc' })
-    expect(readBoardSort(new URLSearchParams('sort=record&dir=asc'))).toEqual({ by: 'record', dir: 'asc' })
+    expect(readBoardSort(new URLSearchParams('sort=wins&dir=asc'))).toEqual({
+      by: 'return',
+      dir: 'desc',
+    })
+    expect(readBoardSort(new URLSearchParams('sort=record&dir=asc'))).toEqual({
+      by: 'record',
+      dir: 'asc',
+    })
     expect(readBoardSort(new URLSearchParams('sort=profit'))).toEqual({ by: 'profit', dir: 'desc' })
   })
 })
 
 describe('preset ids', () => {
   it('gives every preset a unique, link-safe id', () => {
-    const ids = PRESETS.map((p) => p.id)
+    const ids = PRESETS.map(p => p.id)
     expect(new Set(ids).size).toBe(PRESETS.length)
     for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/)
   })

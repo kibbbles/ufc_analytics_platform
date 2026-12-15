@@ -16,10 +16,11 @@ export default function PastPredictionFightPage() {
   const { fight_id } = useParams<{ fight_id: string }>()
 
   // Base fight data — always loaded, drives the entire page
-  const { data: fightDetail, loading, error } = useApi(
-    () => fightsService.getById(fight_id!),
-    [fight_id],
-  )
+  const {
+    data: fightDetail,
+    loading,
+    error,
+  } = useApi(() => fightsService.getById(fight_id!), [fight_id])
 
   // Prediction — optional; 404 silently becomes null
   const { data: predItem } = useApi(
@@ -39,68 +40,92 @@ export default function PastPredictionFightPage() {
   const fdBId = fightDetail?.fighter_b_id ?? null
 
   const { data: profileFdA } = useApi(
-    () => fdAId ? fightersService.getById(fdAId) : Promise.resolve(null),
+    () => (fdAId ? fightersService.getById(fdAId) : Promise.resolve(null)),
     [fdAId],
   )
   const { data: profileFdB } = useApi(
-    () => fdBId ? fightersService.getById(fdBId) : Promise.resolve(null),
+    () => (fdBId ? fightersService.getById(fdBId) : Promise.resolve(null)),
     [fdBId],
   )
   const { data: fightsFdA } = useApi(
-    () => fdAId ? fightsService.getList({ fighter_id: fdAId, page_size: 5 }) : Promise.resolve(null),
+    () =>
+      fdAId ? fightsService.getList({ fighter_id: fdAId, page_size: 5 }) : Promise.resolve(null),
     [fdAId],
   )
   const { data: fightsFdB } = useApi(
-    () => fdBId ? fightsService.getList({ fighter_id: fdBId, page_size: 5 }) : Promise.resolve(null),
+    () =>
+      fdBId ? fightsService.getList({ fighter_id: fdBId, page_size: 5 }) : Promise.resolve(null),
     [fdBId],
   )
 
   // One order for the whole page (the prediction's, when there is one), and
   // every name looked up by fighter id. See resolveFightSides.
   const sides = fightDetail ? resolveFightSides(fightDetail, predItem) : null
-  const faId  = sides?.a.id ?? null
-  const fbId  = sides?.b.id ?? null
+  const faId = sides?.a.id ?? null
+  const fbId = sides?.b.id ?? null
   const nameA = sides?.a.name ?? '—'
   const nameB = sides?.b.name ?? '—'
 
   const noSides = { a: null, b: null }
   const { a: fighterA, b: fighterB } = sides
-    ? orientById(sides, [[fdAId, profileFdA], [fdBId, profileFdB]])
+    ? orientById(sides, [
+        [fdAId, profileFdA],
+        [fdBId, profileFdB],
+      ])
     : noSides
   const { a: fightsA, b: fightsB } = sides
-    ? orientById(sides, [[fdAId, fightsFdA], [fdBId, fightsFdB]])
+    ? orientById(sides, [
+        [fdAId, fightsFdA],
+        [fdBId, fightsFdB],
+      ])
     : noSides
 
   // Win probability (prediction only)
-  const hasPred   = predItem?.win_prob_a != null && predItem?.win_prob_b != null
-  const probA     = predItem?.win_prob_a ?? 0
-  const probB     = predItem?.win_prob_b ?? 0
+  const hasPred = predItem?.win_prob_a != null && predItem?.win_prob_b != null
+  const probA = predItem?.win_prob_a ?? 0
+  const probB = predItem?.win_prob_b ?? 0
   const predAWins = probA >= probB
 
   // Actual result from base fight data, named by the winner's own id
-  const winnerId         = fightDetail?.winner_id
+  const winnerId = fightDetail?.winner_id
   const actualWinnerName = sides?.winner?.name ?? '—'
 
   const methods = [
     { label: 'KO/TKO', value: predItem?.pred_method_ko_tko },
-    { label: 'Sub',    value: predItem?.pred_method_sub },
-    { label: 'Dec',    value: predItem?.pred_method_dec },
+    { label: 'Sub', value: predItem?.pred_method_sub },
+    { label: 'Dec', value: predItem?.pred_method_dec },
   ]
   const topLabel = methods.reduce((a, b) => ((a.value ?? 0) > (b.value ?? 0) ? a : b)).label
 
   // Actual result card styling
   const isCorrect = predItem?.is_correct ?? null
-  const isUpset   = predItem?.is_upset   ?? null
+  const isUpset = predItem?.is_upset ?? null
   let resultBadge: string, resultBg: string, resultBadgeCls: string
-  if (isCorrect === null)  { resultBadge = 'Result';      resultBg = 'bg-[var(--color-border)]/20 border-[var(--color-border)]'; resultBadgeCls = 'text-[var(--color-text-muted)]' }
-  else if (isUpset)        { resultBadge = '~ Upset';     resultBg = 'bg-[var(--color-warning)]/10 border-[var(--color-warning)]/30';                     resultBadgeCls = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]' }
-  else if (isCorrect)      { resultBadge = '✓ Correct';   resultBg = 'bg-[var(--color-success)]/10 border-[var(--color-success)]/30';                     resultBadgeCls = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]' }
-  else                     { resultBadge = '✗ Incorrect'; resultBg = 'bg-[var(--color-error)]/10 border-[var(--color-error)]/30';                         resultBadgeCls = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]' }
+  if (isCorrect === null) {
+    resultBadge = 'Result'
+    resultBg = 'bg-[var(--color-border)]/20 border-[var(--color-border)]'
+    resultBadgeCls = 'text-[var(--color-text-muted)]'
+  } else if (isUpset) {
+    resultBadge = '~ Upset'
+    resultBg = 'bg-[var(--color-warning)]/10 border-[var(--color-warning)]/30'
+    resultBadgeCls = 'text-[var(--color-warning-light)] dark:text-[var(--color-warning)]'
+  } else if (isCorrect) {
+    resultBadge = '✓ Correct'
+    resultBg = 'bg-[var(--color-success)]/10 border-[var(--color-success)]/30'
+    resultBadgeCls = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
+  } else {
+    resultBadge = '✗ Incorrect'
+    resultBg = 'bg-[var(--color-error)]/10 border-[var(--color-error)]/30'
+    resultBadgeCls = 'text-[var(--color-error-light)] dark:text-[var(--color-error)]'
+  }
 
   return (
     <div className="mx-auto max-w-[1100px]">
       {/* Reached from another page of the site it is Back; opened from a shared link, it goes to the fight's event. */}
-      <BackLink back="any" to={predItem?.event_id ? `/past-predictions/events/${predItem.event_id}` : '/'}>
+      <BackLink
+        back="any"
+        to={predItem?.event_id ? `/past-predictions/events/${predItem.event_id}` : '/'}
+      >
         Back
       </BackLink>
 
@@ -113,7 +138,9 @@ export default function PastPredictionFightPage() {
       )}
 
       {error && (
-        <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">{error}</p>
+        <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">
+          {error}
+        </p>
       )}
 
       {fightDetail && !loading && (
@@ -131,7 +158,9 @@ export default function PastPredictionFightPage() {
                         : 'text-[var(--color-text-muted)]'
                       : winnerId === faId
                         ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-                        : winnerId ? 'text-[var(--color-text-muted)]' : ''
+                        : winnerId
+                          ? 'text-[var(--color-text-muted)]'
+                          : ''
                   }`}
                 >
                   {nameA}
@@ -150,7 +179,9 @@ export default function PastPredictionFightPage() {
                         : 'text-[var(--color-text-muted)]'
                       : winnerId === fbId
                         ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-                        : winnerId ? 'text-[var(--color-text-muted)]' : ''
+                        : winnerId
+                          ? 'text-[var(--color-text-muted)]'
+                          : ''
                   }`}
                 >
                   {nameB}
@@ -160,12 +191,18 @@ export default function PastPredictionFightPage() {
               )}
             </h1>
             <div className="mt-2 flex justify-center gap-2 flex-wrap items-center">
-              {predItem?.is_title_fight && !predItem?.is_interim_title && <Badge variant="warning">Title</Badge>}
+              {predItem?.is_title_fight && !predItem?.is_interim_title && (
+                <Badge variant="warning">Title</Badge>
+              )}
               {predItem?.is_interim_title && <Badge variant="warning">Interim</Badge>}
               {predItem?.is_bmf && <Badge variant="warning">BMF</Badge>}
               {/* One text run, so a wrapped line never starts with a separator. */}
               <span className="text-xs text-[var(--color-text-muted)]">
-                {[fightDetail.weight_class, predItem?.event_name, predItem?.event_date ? formatDate(predItem.event_date) : null]
+                {[
+                  fightDetail.weight_class,
+                  predItem?.event_name,
+                  predItem?.event_date ? formatDate(predItem.event_date) : null,
+                ]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -176,11 +213,15 @@ export default function PastPredictionFightPage() {
           {hasPred && (
             <Card>
               <div className="flex items-center justify-between gap-4">
-                <span className={`font-mono text-3xl font-bold tabular-nums ${predAWins ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                <span
+                  className={`font-mono text-3xl font-bold tabular-nums ${predAWins ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}
+                >
                   {pct(predItem!.win_prob_a)}
                 </span>
                 <span className="text-xs text-[var(--color-text-muted)]">win prob</span>
-                <span className={`font-mono text-3xl font-bold tabular-nums ${!predAWins ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
+                <span
+                  className={`font-mono text-3xl font-bold tabular-nums ${!predAWins ? 'text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}
+                >
                   {pct(predItem!.win_prob_b)}
                 </span>
               </div>
@@ -188,9 +229,10 @@ export default function PastPredictionFightPage() {
                 {methods.map(({ label, value }) => (
                   <span
                     key={label}
-                    className={label === topLabel
-                      ? 'font-bold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-                      : 'text-[var(--color-text-muted)] opacity-50'
+                    className={
+                      label === topLabel
+                        ? 'font-bold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+                        : 'text-[var(--color-text-muted)] opacity-50'
                     }
                   >
                     {label} {pct(value)}
@@ -284,17 +326,27 @@ export default function PastPredictionFightPage() {
 
           {/* Tale of the Tape */}
           {(fighterA || fighterB) && (
-            <Card header={<span className="type-label text-[var(--color-text-muted)]">Tale of the Tape</span>}>
+            <Card
+              header={
+                <span className="type-label text-[var(--color-text-muted)]">Tale of the Tape</span>
+              }
+            >
               <TaleOfTape a={fighterA} b={fighterB} nameA={nameA} nameB={nameB} />
             </Card>
           )}
 
           {/* Recent fights */}
           {(faId || fbId) && (
-            <Card header={<span className="type-label text-[var(--color-text-muted)]">Recent Fights</span>}>
+            <Card
+              header={
+                <span className="type-label text-[var(--color-text-muted)]">Recent Fights</span>
+              }
+            >
               <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6">
                 <div>
-                  <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">{nameA}</p>
+                  <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">
+                    {nameA}
+                  </p>
                   {!faId ? (
                     <p className="text-xs text-[var(--color-text-muted)]">No history</p>
                   ) : !fightsA ? (
@@ -306,7 +358,9 @@ export default function PastPredictionFightPage() {
                   )}
                 </div>
                 <div>
-                  <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">{nameB}</p>
+                  <p className="mb-3 text-xs font-semibold text-[var(--color-text-muted)]">
+                    {nameB}
+                  </p>
                   {!fbId ? (
                     <p className="text-xs text-[var(--color-text-muted)]">No history</p>
                   ) : !fightsB ? (

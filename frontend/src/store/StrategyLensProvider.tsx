@@ -5,14 +5,18 @@ import { useBettingAnalytics } from '@hooks/useBettingAnalytics'
 import { useUrlState } from '@hooks/useUrlState'
 import { useCalculator } from '@hooks/useCalculator'
 import { PRESETS, presetById, rankPresets } from '@utils/betting'
-import { StrategyLensContext, type StrategyChoice, type StrategyLensValue } from './strategyLensContextValue'
+import {
+  StrategyLensContext,
+  type StrategyChoice,
+  type StrategyLensValue,
+} from './strategyLensContextValue'
 
 // The settled picks change once a week, so one fetch serves the whole visit.
 let picksRequest: Promise<BettingPick[]> | null = null
 function loadPicks(): Promise<BettingPick[]> {
   picksRequest ??= analyticsService.getBettingPicks().then(
-    (r) => r.picks,
-    (err) => {
+    r => r.picks,
+    err => {
       picksRequest = null
       throw err
     },
@@ -68,15 +72,24 @@ export function StrategyLensProvider({ children }: { children: ReactNode }) {
     if (!on || picks) return
     let cancelled = false
     loadPicks().then(
-      (p) => { if (!cancelled) { setPicks(p); setFailed(false) } },
-      () => { if (!cancelled) setFailed(true) },
+      p => {
+        if (!cancelled) {
+          setPicks(p)
+          setFailed(false)
+        }
+      },
+      () => {
+        if (!cancelled) setFailed(true)
+      },
     )
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+    }
   }, [on, picks, attempt])
 
   const ranked = useMemo(() => (picks ? rankPresets(picks) : []), [picks])
   const options = useMemo(() => {
-    const rank = new Map(ranked.map((r) => [r.id, r.rank]))
+    const rank = new Map(ranked.map(r => [r.id, r.rank]))
     return [...PRESETS].sort((a, b) => (rank.get(a.id) ?? 99) - (rank.get(b.id) ?? 99))
   }, [ranked])
 
@@ -87,7 +100,10 @@ export function StrategyLensProvider({ children }: { children: ReactNode }) {
     setChoice,
     preset,
     status: !on ? 'off' : picks ? 'ready' : failed ? 'error' : 'loading',
-    retry: () => { setFailed(false); setAttempt((a) => a + 1) },
+    retry: () => {
+      setFailed(false)
+      setAttempt(a => a + 1)
+    },
     picks: picks ?? [],
     ranked,
     options,

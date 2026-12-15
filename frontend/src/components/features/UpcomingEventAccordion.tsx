@@ -58,7 +58,7 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
     let settled = false
     upcomingService
       .getEventWithFights(event.id)
-      .then((data) => {
+      .then(data => {
         settled = true
         if (!cancelled) setFightCard(data)
       })
@@ -77,7 +77,7 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
   function retry() {
     requestedRef.current = false
     setError(null)
-    setAttempt((a) => a + 1)
+    setAttempt(a => a + 1)
   }
 
   // Derived, not stored: in flight is exactly "opened, with neither result yet".
@@ -165,7 +165,9 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
           )}
           {error && (
             <div className="py-4 text-center">
-              <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">{error}</p>
+              <p className="text-sm text-[var(--color-error-light)] dark:text-[var(--color-error)]">
+                {error}
+              </p>
               <button
                 onClick={retry}
                 className="mt-2 rounded border border-[var(--color-border)] px-3 py-2 text-xs font-semibold text-[var(--color-text-secondary-light)] transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] dark:text-[var(--color-text-secondary)]"
@@ -189,15 +191,16 @@ export default function UpcomingEventAccordion({ event, isOpen, isNext, onToggle
           {fightCard && !loading && !live && fightCard.fights.length > 0 && (
             <StrategyPicker fights={fightCard.fights} />
           )}
-          {fightCard && !loading && !live && (
-            fightCard.fights.length > 0 ? (
-              fightCard.fights.map((fight) => <UpcomingFightCard key={fight.id} fight={fight} />)
+          {fightCard &&
+            !loading &&
+            !live &&
+            (fightCard.fights.length > 0 ? (
+              fightCard.fights.map(fight => <UpcomingFightCard key={fight.id} fight={fight} />)
             ) : (
               <p className="py-4 text-center text-sm text-[var(--color-text-muted)]">
                 No bouts announced yet.
               </p>
-            )
-          )}
+            ))}
         </div>
       )}
     </div>

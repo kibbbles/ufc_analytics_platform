@@ -38,8 +38,10 @@ function Bout({ fight }: { fight: FightListItem }) {
   const aWon = won === 'a'
   // The loser's name is content, not decoration, so it stays on the secondary text
   // token rather than muted — muted lands at 3.5:1 on the card surface, under AA.
-  const winnerClass = 'font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
-  const loserClass = 'font-normal text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
+  const winnerClass =
+    'font-semibold text-[var(--color-text-primary-light)] dark:text-[var(--color-text-primary)]'
+  const loserClass =
+    'font-normal text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]'
 
   return (
     <>
@@ -66,7 +68,9 @@ export default function FightHistoryRow({ fight, viewingFighterId }: FightRowPro
           <Bout fight={fight} />
         </p>
         <div className="mt-0.5 flex items-center gap-1.5">
-          {fight.is_title_fight && !fight.is_interim_title && <Badge variant="warning">Title</Badge>}
+          {fight.is_title_fight && !fight.is_interim_title && (
+            <Badge variant="warning">Title</Badge>
+          )}
           {fight.is_interim_title && <Badge variant="warning">Interim</Badge>}
           {fight.is_bmf && <Badge variant="warning">BMF</Badge>}
           <span className="text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">

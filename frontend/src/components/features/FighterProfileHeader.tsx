@@ -23,7 +23,8 @@ function StatItem({ label, value }: StatItemProps) {
 }
 
 export default function FighterProfileHeader({ fighter }: FighterProfileHeaderProps) {
-  const name = [fighter.first_name, fighter.last_name].filter(Boolean).join(' ') || 'Unknown Fighter'
+  const name =
+    [fighter.first_name, fighter.last_name].filter(Boolean).join(' ') || 'Unknown Fighter'
 
   const wins = fighter.wins ?? 0
   const losses = fighter.losses ?? 0
@@ -41,10 +42,22 @@ export default function FighterProfileHeader({ fighter }: FighterProfileHeaderPr
           </p>
         )}
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <Badge variant="success" className="text-sm px-3 py-1">{wins} Wins</Badge>
-          <Badge variant="danger" className="text-sm px-3 py-1">{losses} Losses</Badge>
-          {draws > 0 && <Badge variant="default" className="text-sm px-3 py-1">{draws} Draws</Badge>}
-          {nc > 0 && <Badge variant="default" className="text-sm px-3 py-1">{nc} NC</Badge>}
+          <Badge variant="success" className="text-sm px-3 py-1">
+            {wins} Wins
+          </Badge>
+          <Badge variant="danger" className="text-sm px-3 py-1">
+            {losses} Losses
+          </Badge>
+          {draws > 0 && (
+            <Badge variant="default" className="text-sm px-3 py-1">
+              {draws} Draws
+            </Badge>
+          )}
+          {nc > 0 && (
+            <Badge variant="default" className="text-sm px-3 py-1">
+              {nc} NC
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -63,14 +76,8 @@ export default function FighterProfileHeader({ fighter }: FighterProfileHeaderPr
           value={fighter.reach_inches != null ? `${fighter.reach_inches}"` : null}
         />
         <StatItem label="Stance" value={fighter.stance} />
-        <StatItem
-          label="DOB"
-          value={fighter.dob_date ? formatDate(fighter.dob_date) : null}
-        />
-        <StatItem
-          label="Age"
-          value={fighter.dob_date ? ageFromDob(fighter.dob_date) : null}
-        />
+        <StatItem label="DOB" value={fighter.dob_date ? formatDate(fighter.dob_date) : null} />
+        <StatItem label="Age" value={fighter.dob_date ? ageFromDob(fighter.dob_date) : null} />
       </div>
 
       {/* Career averages */}

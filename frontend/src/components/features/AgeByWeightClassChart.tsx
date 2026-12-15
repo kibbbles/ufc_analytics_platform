@@ -30,27 +30,31 @@ const WC_ORDER = [
 ]
 
 const WC_SHORT: Record<string, string> = {
-  'Heavyweight':            'HW',
-  'Light Heavyweight':      'LHW',
-  'Middleweight':           'MW',
-  'Welterweight':           'WW',
-  'Lightweight':            'LW',
-  'Featherweight':          'FW',
-  'Bantamweight':           'BW',
-  'Flyweight':              'FLY',
-  'Strawweight':            'STR',
-  "Women's Featherweight":  'W-FW',
-  "Women's Bantamweight":   'W-BW',
-  "Women's Flyweight":      'W-FLY',
-  "Women's Strawweight":    'W-STR',
+  Heavyweight: 'HW',
+  'Light Heavyweight': 'LHW',
+  Middleweight: 'MW',
+  Welterweight: 'WW',
+  Lightweight: 'LW',
+  Featherweight: 'FW',
+  Bantamweight: 'BW',
+  Flyweight: 'FLY',
+  Strawweight: 'STR',
+  "Women's Featherweight": 'W-FW',
+  "Women's Bantamweight": 'W-BW',
+  "Women's Flyweight": 'W-FLY',
+  "Women's Strawweight": 'W-STR',
 }
 
 // ── Time-series view (single weight class selected) ───────────────────────────
 
-function TimeSeriesView({ data, weightClass }: { data: AgeByWeightClassPoint[]; weightClass: string }) {
-  const filtered = data
-    .filter((d) => d.weight_class === weightClass)
-    .sort((a, b) => a.year - b.year)
+function TimeSeriesView({
+  data,
+  weightClass,
+}: {
+  data: AgeByWeightClassPoint[]
+  weightClass: string
+}) {
+  const filtered = data.filter(d => d.weight_class === weightClass).sort((a, b) => a.year - b.year)
 
   if (!filtered.length) {
     return (
@@ -61,11 +65,21 @@ function TimeSeriesView({ data, weightClass }: { data: AgeByWeightClassPoint[]; 
   }
 
   const currentYear = new Date().getFullYear()
-  const hasCurrentYear = filtered.some((d) => d.year === currentYear)
+  const hasCurrentYear = filtered.some(d => d.year === currentYear)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const partialDot = (color: string) => (props: any) => {
     if (props.payload?.year === currentYear) {
-      return <circle key={props.index} cx={props.cx} cy={props.cy} r={3} fill="none" stroke={color} strokeWidth={2} />
+      return (
+        <circle
+          key={props.index}
+          cx={props.cx}
+          cy={props.cy}
+          r={3}
+          fill="none"
+          stroke={color}
+          strokeWidth={2}
+        />
+      )
     }
     return <g key={props.index} />
   }
@@ -96,7 +110,7 @@ function TimeSeriesView({ data, weightClass }: { data: AgeByWeightClassPoint[]; 
             width={32}
           />
           <Tooltip
-            content={((props: TooltipContentProps<TooltipValueType, string | number>) => {
+            content={(props: TooltipContentProps<TooltipValueType, string | number>) => {
               if (!props.active || !props.payload?.length) return null
               const d = props.payload[0]?.payload as AgeByWeightClassPoint
               return (
@@ -108,7 +122,7 @@ function TimeSeriesView({ data, weightClass }: { data: AgeByWeightClassPoint[]; 
                   </p>
                 </div>
               )
-            })}
+            }}
           />
           <Line
             dataKey="avg_age"
@@ -139,9 +153,8 @@ function SnapshotView({ data }: { data: AgeByWeightClassPoint[] }) {
     }
   }
 
-  const chartData = WC_ORDER
-    .filter((wc) => latestByWc[wc])
-    .map((wc) => ({
+  const chartData = WC_ORDER.filter(wc => latestByWc[wc])
+    .map(wc => ({
       wc: WC_SHORT[wc] ?? wc,
       full_name: wc,
       avg_age: latestByWc[wc].avg_age,
@@ -171,7 +184,13 @@ function SnapshotView({ data }: { data: AgeByWeightClassPoint[] }) {
           tick={{ fontSize: 11, fill: 'var(--color-text-muted)' }}
           tickLine={false}
           axisLine={false}
-          label={{ value: 'avg age (years)', position: 'insideBottomRight', offset: -4, fontSize: 10, fill: 'var(--color-text-muted)' }}
+          label={{
+            value: 'avg age (years)',
+            position: 'insideBottomRight',
+            offset: -4,
+            fontSize: 10,
+            fill: 'var(--color-text-muted)',
+          }}
         />
         <YAxis
           type="category"
@@ -183,7 +202,7 @@ function SnapshotView({ data }: { data: AgeByWeightClassPoint[] }) {
           interval={0}
         />
         <Tooltip
-          content={((props: TooltipContentProps<TooltipValueType, string | number>) => {
+          content={(props: TooltipContentProps<TooltipValueType, string | number>) => {
             if (!props.active || !props.payload?.length) return null
             const d = props.payload[0]?.payload
             return (
@@ -195,7 +214,7 @@ function SnapshotView({ data }: { data: AgeByWeightClassPoint[] }) {
                 </p>
               </div>
             )
-          })}
+          }}
         />
         <Legend
           wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
@@ -205,7 +224,13 @@ function SnapshotView({ data }: { data: AgeByWeightClassPoint[] }) {
             </span>
           )}
         />
-        <Bar dataKey="avg_age" name="Avg age" fill="var(--color-chart-1)" radius={[0, 2, 2, 0]} isAnimationActive={false} />
+        <Bar
+          dataKey="avg_age"
+          name="Avg age"
+          fill="var(--color-chart-1)"
+          radius={[0, 2, 2, 0]}
+          isAnimationActive={false}
+        />
       </BarChart>
     </ResponsiveContainer>
   )

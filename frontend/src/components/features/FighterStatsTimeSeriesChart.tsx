@@ -49,19 +49,21 @@ function MetricPanel({ data, dataKey, label, formatValue, color, currentYear }: 
             domain={['auto', 'auto']}
           />
           <Tooltip
-            content={((props: TooltipContentProps<TooltipValueType, string | number>) => {
+            content={(props: TooltipContentProps<TooltipValueType, string | number>) => {
               if (!props.active || !props.payload?.length) return null
               const d = props.payload[0]?.payload as StyleStatsByWeightClassPoint
               return (
                 <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-xs shadow-lg">
                   <p className="font-bold">{d.year}</p>
-                  <p style={{ color }}>{label}: {formatValue(d[dataKey] as number)}</p>
+                  <p style={{ color }}>
+                    {label}: {formatValue(d[dataKey] as number)}
+                  </p>
                   <p className="mt-1 text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                     {d.fight_count} fights
                   </p>
                 </div>
               )
-            })}
+            }}
           />
           <Line
             dataKey={dataKey as string}
@@ -70,7 +72,17 @@ function MetricPanel({ data, dataKey, label, formatValue, color, currentYear }: 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             dot={(props: any) => {
               if (props.payload?.year === currentYear) {
-                return <circle key={props.index} cx={props.cx} cy={props.cy} r={3} fill="none" stroke={color} strokeWidth={2} />
+                return (
+                  <circle
+                    key={props.index}
+                    cx={props.cx}
+                    cy={props.cy}
+                    r={3}
+                    fill="none"
+                    stroke={color}
+                    strokeWidth={2}
+                  />
+                )
               }
               return <g key={props.index} />
             }}
@@ -90,9 +102,7 @@ interface Props {
 export default function FighterStatsTimeSeriesChart({ data, weightClass }: Props) {
   const currentYear = new Date().getFullYear()
 
-  const filtered = data
-    .filter((d) => d.weight_class === weightClass)
-    .sort((a, b) => a.year - b.year)
+  const filtered = data.filter(d => d.weight_class === weightClass).sort((a, b) => a.year - b.year)
 
   if (!filtered.length) {
     return (
@@ -106,67 +116,67 @@ export default function FighterStatsTimeSeriesChart({ data, weightClass }: Props
     {
       dataKey: 'avg_slpm',
       label: 'Sig. Strikes/min',
-      formatValue: (v) => v.toFixed(1),
+      formatValue: v => v.toFixed(1),
       color: 'var(--color-chart-1)',
     },
     {
       dataKey: 'avg_sapm',
       label: 'Strikes Absorbed/min',
-      formatValue: (v) => v.toFixed(1),
+      formatValue: v => v.toFixed(1),
       color: 'var(--color-chart-1)',
     },
     {
       dataKey: 'avg_str_acc',
       label: 'Striking Accuracy',
-      formatValue: (v) => `${(v * 100).toFixed(0)}%`,
+      formatValue: v => `${(v * 100).toFixed(0)}%`,
       color: 'var(--color-chart-1)',
     },
     {
       dataKey: 'avg_str_def',
       label: 'Strike Defense',
-      formatValue: (v) => `${(v * 100).toFixed(0)}%`,
+      formatValue: v => `${(v * 100).toFixed(0)}%`,
       color: 'var(--color-chart-1)',
     },
     {
       dataKey: 'avg_td_per_fight',
       label: 'Takedowns/fight',
-      formatValue: (v) => v.toFixed(1),
+      formatValue: v => v.toFixed(1),
       color: 'var(--color-chart-2)',
     },
     {
       dataKey: 'avg_td_acc',
       label: 'Takedown Accuracy',
-      formatValue: (v) => `${(v * 100).toFixed(0)}%`,
+      formatValue: v => `${(v * 100).toFixed(0)}%`,
       color: 'var(--color-chart-2)',
     },
     {
       dataKey: 'avg_td_def',
       label: 'Takedown Defense',
-      formatValue: (v) => `${(v * 100).toFixed(0)}%`,
+      formatValue: v => `${(v * 100).toFixed(0)}%`,
       color: 'var(--color-chart-2)',
     },
     {
       dataKey: 'avg_sub_per_fight',
       label: 'Sub. Attempts/fight',
-      formatValue: (v) => v.toFixed(2),
+      formatValue: v => v.toFixed(2),
       color: 'var(--color-chart-2)',
     },
     {
       dataKey: 'avg_ctrl_seconds',
       label: 'Control time (s)',
-      formatValue: (v) => `${Math.round(v)}s`,
+      formatValue: v => `${Math.round(v)}s`,
       color: 'var(--color-chart-3)',
     },
   ]
 
-  const hasPartialYear = filtered.some((d) => d.year === currentYear)
+  const hasPartialYear = filtered.some(d => d.year === currentYear)
   const latestYear = filtered[filtered.length - 1]?.year ?? currentYear
   const missingYears = latestYear < currentYear - 1
 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-        {panels.map((p) => (
+        {panels.map(p => (
           <MetricPanel key={String(p.dataKey)} data={filtered} {...p} currentYear={currentYear} />
         ))}
       </div>
@@ -177,7 +187,8 @@ export default function FighterStatsTimeSeriesChart({ data, weightClass }: Props
       )}
       {missingYears && (
         <p className="text-xs text-[var(--color-text-muted)]">
-          Data runs through {latestYear}. Later years had fewer than 5 fights with complete stats recorded.
+          Data runs through {latestYear}. Later years had fewer than 5 fights with complete stats
+          recorded.
         </p>
       )}
     </div>

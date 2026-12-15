@@ -11,7 +11,13 @@ import {
   type RevealState,
 } from '@utils/spoilers'
 import { useRegisterLiveCard } from '@hooks/useLiveCardInView'
-import { cardStatusLabel, correctionChange, nowOrNext, roundLabel, sectionStarted } from '@utils/liveCard'
+import {
+  cardStatusLabel,
+  correctionChange,
+  nowOrNext,
+  roundLabel,
+  sectionStarted,
+} from '@utils/liveCard'
 import UpcomingFightCard from './UpcomingFightCard'
 
 interface Props {
@@ -35,7 +41,11 @@ const SMALL_BUTTON =
 
 function localTime(iso: string | null, zone = false): string {
   if (!iso) return ''
-  return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(zone && { timeZoneName: 'short' }) })
+  return new Date(iso).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+    ...(zone && { timeZoneName: 'short' }),
+  })
 }
 
 function boutKey(b: LiveBout): string {
@@ -46,9 +56,7 @@ function StatusPill({ bout }: { bout: LiveBout }) {
   switch (bout.status) {
     case 'in_progress':
       return (
-        <Badge variant="live">
-          In progress{roundLabel(bout) ? ` · ${roundLabel(bout)}` : ''}
-        </Badge>
+        <Badge variant="live">In progress{roundLabel(bout) ? ` · ${roundLabel(bout)}` : ''}</Badge>
       )
     case 'final':
       return <Badge>Final</Badge>
@@ -153,9 +161,7 @@ function SectionHeader({
         <span className={`font-mono text-xs tabular-nums ${SECONDARY}`}>
           {localTime(section.starts_at, true)}
         </span>
-        {underway && (
-          <span className={`text-xs font-semibold ${LIVE_TEXT}`}>Under way</span>
-        )}
+        {underway && <span className={`text-xs font-semibold ${LIVE_TEXT}`}>Under way</span>}
         {settled && <span className={`text-xs ${MUTED}`}>Finished</span>}
       </div>
       {anyFinal && !revealed && (
@@ -262,7 +268,9 @@ export default function LiveCard({ live, fights, header }: Props) {
         id={id}
         tabIndex={-1}
         className={`scroll-mt-20 rounded-md outline-none transition-shadow duration-300 motion-reduce:transition-none ${
-          flash === id ? 'ring-2 ring-[var(--color-accent-light)]/60 dark:ring-[var(--color-accent)]/60' : ''
+          flash === id
+            ? 'ring-2 ring-[var(--color-accent-light)]/60 dark:ring-[var(--color-accent)]/60'
+            : ''
         }`}
       >
         {fight ? (

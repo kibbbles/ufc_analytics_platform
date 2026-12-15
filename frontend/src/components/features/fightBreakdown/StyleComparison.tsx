@@ -92,7 +92,15 @@ function cell(value: string | null, pct: number | null) {
   )
 }
 
-export default function StyleComparison({ profile, note, nameA, nameB, lastNameA, lastNameB, asOf }: Props) {
+export default function StyleComparison({
+  profile,
+  note,
+  nameA,
+  nameB,
+  lastNameA,
+  lastNameB,
+  asOf,
+}: Props) {
   const lastA = surname(nameA, lastNameA)
   const lastB = surname(nameB, lastNameB)
   // With neither fighter ranked, an empty chart and a column of N/As say nothing the notes don't.

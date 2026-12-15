@@ -25,7 +25,9 @@ export default function BettingAnalyticsSwitch() {
       >
         <span
           className={`absolute top-0.5 h-[18px] w-[18px] rounded-full transition-[left] motion-reduce:transition-none ${
-            on ? 'left-[18px] bg-white dark:bg-[var(--color-bg)]' : 'left-0.5 bg-white dark:bg-[var(--color-surface)]'
+            on
+              ? 'left-[18px] bg-white dark:bg-[var(--color-bg)]'
+              : 'left-0.5 bg-white dark:bg-[var(--color-surface)]'
           }`}
         />
       </span>

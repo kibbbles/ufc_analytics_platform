@@ -30,7 +30,7 @@ export function useApi<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
   fetcherRef.current = fetcher
 
   const execute = useCallback(async () => {
-    setState((prev) => ({ ...prev, loading: true, error: null }))
+    setState(prev => ({ ...prev, loading: true, error: null }))
     try {
       const data = await fetcherRef.current()
       setState({ data, loading: false, error: null })

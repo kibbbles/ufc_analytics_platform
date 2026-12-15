@@ -34,7 +34,9 @@ export function StrategyTicker({ ranked, onSelect }: Props) {
             aria-hidden={i >= ranked.length || undefined}
             className="group/item flex min-h-11 items-center gap-2 whitespace-nowrap text-xs text-[var(--color-text-muted)]"
           >
-            {i % ranked.length === 0 && <span className="type-badge text-[var(--color-primary)]">Best</span>}
+            {i % ranked.length === 0 && (
+              <span className="type-badge text-[var(--color-primary)]">Best</span>
+            )}
             <span className="group-hover/item:underline group-active/item:underline group-hover/item:text-[var(--color-text-primary-light)] dark:group-hover/item:text-[var(--color-text-primary)]">
               {s.name}
             </span>
@@ -46,7 +48,12 @@ export function StrategyTicker({ ranked, onSelect }: Props) {
             <span>
               {s.bets} bets · {s.wins} wins{s.bets < SMALL_SAMPLE ? ' · small sample' : ''}
             </span>
-            <span className="text-[var(--color-border-light)] dark:text-[var(--color-border)]" aria-hidden="true">·</span>
+            <span
+              className="text-[var(--color-border-light)] dark:text-[var(--color-border)]"
+              aria-hidden="true"
+            >
+              ·
+            </span>
           </button>
         ))}
       </div>

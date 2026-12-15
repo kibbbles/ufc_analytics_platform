@@ -1,13 +1,5 @@
 import type { TooltipContentProps, TooltipValueType } from 'recharts'
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts'
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import type { FighterOutputPoint } from '@t/api'
 
 // ---------------------------------------------------------------------------
@@ -38,7 +30,7 @@ interface PanelProps {
 }
 
 function MetricPanel({ data, dataKey, label, formatValue, color, colorPartial }: PanelProps) {
-  const chartData = data.map((d) => ({
+  const chartData = data.map(d => ({
     ...d,
     value: d[dataKey] as number,
     fill: d.is_partial_year ? colorPartial : color,
@@ -72,19 +64,21 @@ function MetricPanel({ data, dataKey, label, formatValue, color, colorPartial }:
             width={32}
           />
           <Tooltip
-            content={((props: TooltipContentProps<TooltipValueType, string | number>) => {
+            content={(props: TooltipContentProps<TooltipValueType, string | number>) => {
               if (!props.active || !props.payload?.length) return null
               const d = props.payload[0]?.payload as FighterOutputPoint & { value: number }
               return (
                 <div className="rounded-lg border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-xs shadow-lg">
                   <p className="font-bold">{d.year}</p>
-                  <p>{label}: {formatValue(d.value)}</p>
+                  <p>
+                    {label}: {formatValue(d.value)}
+                  </p>
                   <p className="mt-1 text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
                     {d.total_fights} fights{d.is_partial_year ? ' · partial year' : ''}
                   </p>
                 </div>
               )
-            })}
+            }}
           />
           <Bar dataKey="value" radius={[2, 2, 0, 0]}>
             {chartData.map((entry, i) => (
@@ -113,23 +107,23 @@ export default function FighterOutputChart({ data, config = {} }: Props) {
     {
       dataKey: 'avg_sig_str_per_fight',
       label: 'Avg sig strikes per fight',
-      formatValue: (v) => v.toFixed(0),
+      formatValue: v => v.toFixed(0),
     },
     {
       dataKey: 'avg_td_attempts_per_fight',
       label: 'Avg TD attempts per fight',
-      formatValue: (v) => v.toFixed(1),
+      formatValue: v => v.toFixed(1),
     },
     {
       dataKey: 'avg_ctrl_seconds_per_fight',
       label: 'Avg control time per fight',
-      formatValue: (v) => `${Math.round(v)}s`,
+      formatValue: v => `${Math.round(v)}s`,
     },
   ]
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-      {panels.map((p) => (
+      {panels.map(p => (
         <MetricPanel
           key={String(p.dataKey)}
           data={data}

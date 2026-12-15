@@ -8,10 +8,7 @@ import { formatDate } from '@utils/format'
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>()
 
-  const { data, loading, error } = useApi(
-    () => eventsService.getById(id!),
-    [id],
-  )
+  const { data, loading, error } = useApi(() => eventsService.getById(id!), [id])
 
   return (
     <div>
@@ -56,7 +53,7 @@ export default function EventDetailPage() {
               </p>
             ) : (
               <div className="-my-1">
-                {data.fights.map((fight) => (
+                {data.fights.map(fight => (
                   <FightHistoryRow key={fight.id} fight={fight} />
                 ))}
               </div>

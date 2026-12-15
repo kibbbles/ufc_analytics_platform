@@ -71,7 +71,7 @@ export default function FightSearchTab() {
             type="text"
             placeholder="Search by fighter name…"
             value={fighterQuery}
-            onChange={(e) => search(e.target.value)}
+            onChange={e => search(e.target.value)}
             aria-label="Search by fighter name"
             className="w-full rounded-md border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 pr-8 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]"
           />
@@ -88,25 +88,29 @@ export default function FightSearchTab() {
 
         <select
           value={weightClass}
-          onChange={(e) => patch({ wc: e.target.value, page: null })}
+          onChange={e => patch({ wc: e.target.value, page: null })}
           aria-label="Filter by weight class"
           className={selectClass}
         >
           <option value="">All weight classes</option>
-          {WEIGHT_CLASSES.map((wc) => (
-            <option key={wc} value={wc}>{wc}</option>
+          {WEIGHT_CLASSES.map(wc => (
+            <option key={wc} value={wc}>
+              {wc}
+            </option>
           ))}
         </select>
 
         <select
           value={method}
-          onChange={(e) => patch({ method: e.target.value, page: null })}
+          onChange={e => patch({ method: e.target.value, page: null })}
           aria-label="Filter by method"
           className={selectClass}
         >
           <option value="">All methods</option>
-          {METHODS.map((m) => (
-            <option key={m} value={m}>{m}</option>
+          {METHODS.map(m => (
+            <option key={m} value={m}>
+              {m}
+            </option>
           ))}
         </select>
       </div>
@@ -123,7 +127,10 @@ export default function FightSearchTab() {
       {loading && (
         <div className="space-y-3">
           {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} className="rounded-lg border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] p-4">
+            <div
+              key={i}
+              className="rounded-lg border border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] p-4"
+            >
               <LoadingSkeleton lines={3} />
             </div>
           ))}
@@ -146,7 +153,7 @@ export default function FightSearchTab() {
             </div>
           ) : (
             <div className="space-y-3">
-              {data.data.map((fight) => (
+              {data.data.map(fight => (
                 <FightSearchCard key={fight.fight_id} fight={fight} />
               ))}
             </div>

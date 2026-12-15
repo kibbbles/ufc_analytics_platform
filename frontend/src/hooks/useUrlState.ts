@@ -33,7 +33,9 @@ export function useUrlState() {
   })
   useEffect(() => {
     mounted.current = true
-    return () => { mounted.current = false }
+    return () => {
+      mounted.current = false
+    }
   }, [])
 
   const patch = useCallback(
@@ -44,7 +46,10 @@ export function useUrlState() {
       // Commas stay readable in a shared link (back=model,dog); they need no escaping in a query.
       const next = patchParams(new URLSearchParams(now), changes).toString().replace(/%2C/gi, ',')
       if (next === now) return
-      navigate({ pathname, search: next ? `?${next}` : '', hash }, { replace: true, preventScrollReset: true })
+      navigate(
+        { pathname, search: next ? `?${next}` : '', hash },
+        { replace: true, preventScrollReset: true },
+      )
     },
     [navigate],
   )
@@ -58,7 +63,11 @@ export function useUrlState() {
  * address many times a second. The last value is always written, `ms` after
  * the change before it.
  */
-export function useThrottledUrlWrite(patch: (c: UrlChanges) => void, changes: UrlChanges, ms = 300) {
+export function useThrottledUrlWrite(
+  patch: (c: UrlChanges) => void,
+  changes: UrlChanges,
+  ms = 300,
+) {
   const key = JSON.stringify(changes)
   const last = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -77,5 +86,10 @@ export function useThrottledUrlWrite(patch: (c: UrlChanges) => void, changes: Ur
     else timer.current = setTimeout(write, wait)
   }, [key, ms, patch])
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
 }

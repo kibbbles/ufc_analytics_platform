@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* ─── Dark mode: toggled by .dark class on <html> ─────────────────────────── */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -12,17 +12,17 @@
   --breakpoint-xl: 1440px;
 
   /* Brand colours */
-  --color-primary:       #e63946;   /* UFC red */
+  --color-primary: #e63946; /* UFC red */
   --color-primary-hover: #c1121f;
-  --color-secondary:     #f77f00;   /* orange accent */
-  --color-accent:        #4cc9f0;   /* cyan — data highlights */
-  --color-accent-light:  #0e7490;   /* cyan on white: 5.4:1, where #4cc9f0 is 1.9:1 */
+  --color-secondary: #f77f00; /* orange accent */
+  --color-accent: #4cc9f0; /* cyan — data highlights */
+  --color-accent-light: #0e7490; /* cyan on white: 5.4:1, where #4cc9f0 is 1.9:1 */
 
   /* Win-probability bar: the two fighters' shares of one fight. The left
      fighter takes the higher-contrast ink in each mode. */
-  --color-prob-a:       #cbd5e1;
+  --color-prob-a: #cbd5e1;
   --color-prob-a-light: #475569;
-  --color-prob-b:       #475569;
+  --color-prob-b: #475569;
   --color-prob-b-light: #cbd5e1;
   /* Fighter A / B identity in the fight-detail charts (radar, model reasons).
      Blue and orange differ in lightness too, so they survive colour-blindness;
@@ -35,48 +35,48 @@
      #e63946, byte-identical to --color-primary, which is how the UFC-red
      accent and the error colour became conflated across the app.
      Unsuffixed = dark mode, -light = light mode, matching the text scale. */
-  --color-success:       #4ade80;
+  --color-success: #4ade80;
   --color-success-light: #16a34a;
-  --color-warning:       #fbbf24;
+  --color-warning: #fbbf24;
   --color-warning-light: #d97706;
-  --color-error:         #f87171;
-  --color-error-light:   #dc2626;
+  --color-error: #f87171;
+  --color-error-light: #dc2626;
 
   /* Categorical chart palette. Charts draw series colours from these and
      from nowhere else. Mid-tone values, legible on both surfaces. */
-  --color-chart-1: #e63946;   /* striking / KO-TKO / primary series */
-  --color-chart-2: #4361ee;   /* grappling / submission / secondary series */
-  --color-chart-3: #2a9d8f;   /* control time / tertiary series */
-  --color-chart-4: #e9c46a;   /* quaternary series */
-  --color-chart-5: #7209b7;   /* quinary series */
-  --color-chart-6: #8b9ab0;   /* neutral / "other" / late rounds */
-  --color-chart-axis: #898781;   /* tick labels */
+  --color-chart-1: #e63946; /* striking / KO-TKO / primary series */
+  --color-chart-2: #4361ee; /* grappling / submission / secondary series */
+  --color-chart-3: #2a9d8f; /* control time / tertiary series */
+  --color-chart-4: #e9c46a; /* quaternary series */
+  --color-chart-5: #7209b7; /* quinary series */
+  --color-chart-6: #8b9ab0; /* neutral / "other" / late rounds */
+  --color-chart-axis: #898781; /* tick labels */
 
   /* Dark-mode surface scale */
-  --color-bg:           #0f1117;   /* page background */
-  --color-surface:      #1a1d27;   /* cards */
-  --color-surface-high: #22263a;   /* elevated cards / modals */
-  --color-border:       #334155;   /* subtle dividers */
+  --color-bg: #0f1117; /* page background */
+  --color-surface: #1a1d27; /* cards */
+  --color-surface-high: #22263a; /* elevated cards / modals */
+  --color-border: #334155; /* subtle dividers */
 
   /* Light-mode surface scale */
-  --color-bg-light:           #ffffff;
-  --color-surface-light:      #f8fafc;
+  --color-bg-light: #ffffff;
+  --color-surface-light: #f8fafc;
   --color-surface-high-light: #f1f5f9;
-  --color-border-light:       #e2e8f0;
+  --color-border-light: #e2e8f0;
 
   /* Text */
-  --color-text-primary:   #f1f5f9;   /* slate-100 */
-  --color-text-secondary: #94a3b8;   /* slate-400 */
+  --color-text-primary: #f1f5f9; /* slate-100 */
+  --color-text-secondary: #94a3b8; /* slate-400 */
   /* Muted text is theme-aware: this light value applies everywhere, and the
      .dark rule below swaps in the dark one. About two thirds of muted text uses
      this token alone in both modes, so a dark-only value here would fail
      contrast on white. 5.2:1 on light cards, 5.3:1 on dark cards (AA). */
-  --color-text-muted:     #5b6b82;
+  --color-text-muted: #5b6b82;
 
   /* Light text */
-  --color-text-primary-light:   #0f172a;   /* slate-900 */
-  --color-text-secondary-light: #475569;   /* slate-600 */
-  --color-text-muted-light:     #5b6b82;
+  --color-text-primary-light: #0f172a; /* slate-900 */
+  --color-text-secondary-light: #475569; /* slate-600 */
+  --color-text-muted-light: #5b6b82;
 
   /* Small text is 13px, not Tailwind's 12px: the labels, captions and
      record lines set in text-xs were too small to read comfortably. */
@@ -136,7 +136,9 @@
 }
 
 /* ─── Base styles ──────────────────────────────────────────────────────────── */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -152,7 +154,9 @@ body {
   min-height: 100vh;
   background-color: var(--color-bg-light);
   color: var(--color-text-primary-light);
-  transition: background-color 0.2s ease, color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 /* Dark-mode values for theme-aware tokens (muted text, fighter colours).
@@ -170,9 +174,16 @@ body {
 }
 
 /* ─── Scrollbar (dark mode) ────────────────────────────────────────────────── */
-.dark ::-webkit-scrollbar { width: 6px; }
-.dark ::-webkit-scrollbar-track { background: var(--color-surface); }
-.dark ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+.dark ::-webkit-scrollbar {
+  width: 6px;
+}
+.dark ::-webkit-scrollbar-track {
+  background: var(--color-surface);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 3px;
+}
 
 /* ─── Form fields: no iOS focus zoom ──────────────────────────────────────── */
 /* iOS Safari zooms the page in when a focused field's text is under 16px, and

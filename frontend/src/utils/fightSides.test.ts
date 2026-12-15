@@ -1,6 +1,13 @@
 import { describe, it, expect } from 'vitest'
 import type { FightListItem, FightResponse, FighterResponse, PastPredictionItem } from '@t/api'
-import { resolveFightSides, orientById, listedFight, opponentOf, surname, sideSurname } from './fightSides'
+import {
+  resolveFightSides,
+  orientById,
+  listedFight,
+  opponentOf,
+  surname,
+  sideSurname,
+} from './fightSides'
 import { EMPTY } from './format'
 
 const STRICKLAND = '0d801111'
@@ -254,7 +261,7 @@ describe('sideSurname - one side of a listed fight', () => {
     fighter_b_last: 'Du Plessis',
   }
 
-  it('uses each side\'s own stored surname', () => {
+  it("uses each side's own stored surname", () => {
     expect(sideSurname(row, 'a')).toBe('Strickland')
     expect(sideSurname(row, 'b')).toBe('Du Plessis')
   })

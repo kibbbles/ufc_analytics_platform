@@ -21,10 +21,26 @@ function setup(start: string) {
     <MemoryRouter initialEntries={[start]}>
       <PreviousPageTracker />
       <Routes>
-        <Route path="/upcoming" element={<Link to="/upcoming/fights/F1">Oliveira vs. Lopes</Link>} />
-        <Route path="/analytics/betting-insights" element={<Link to="/upcoming/fights/F1">A bet's fight</Link>} />
-        <Route path="/upcoming/fights/:id" element={<BackLink to="/upcoming?event=E1">Upcoming</BackLink>} />
-        <Route path="/past/:id" element={<BackLink back="any" to="/past-event">Back</BackLink>} />
+        <Route
+          path="/upcoming"
+          element={<Link to="/upcoming/fights/F1">Oliveira vs. Lopes</Link>}
+        />
+        <Route
+          path="/analytics/betting-insights"
+          element={<Link to="/upcoming/fights/F1">A bet's fight</Link>}
+        />
+        <Route
+          path="/upcoming/fights/:id"
+          element={<BackLink to="/upcoming?event=E1">Upcoming</BackLink>}
+        />
+        <Route
+          path="/past/:id"
+          element={
+            <BackLink back="any" to="/past-event">
+              Back
+            </BackLink>
+          }
+        />
         <Route path="/events" element={<Link to="/past/F2">A past fight</Link>} />
       </Routes>
       <Where />

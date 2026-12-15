@@ -9,7 +9,13 @@ afterEach(cleanup)
 
 describe('patchParams', () => {
   it('sets keys and removes null, undefined and empty ones', () => {
-    const next = patchParams(new URLSearchParams('a=1&b=2&c=3'), { a: 'x', b: null, c: '', d: 4, e: undefined })
+    const next = patchParams(new URLSearchParams('a=1&b=2&c=3'), {
+      a: 'x',
+      b: null,
+      c: '',
+      d: 4,
+      e: undefined,
+    })
     expect(next.toString()).toBe('a=x&d=4')
   })
 })
@@ -18,12 +24,16 @@ let patchRef: ((c: UrlChanges) => void) | null = null
 let goRef: ((to: string) => void) | null = null
 function Page() {
   const [params, patch] = useUrlState()
-  useEffect(() => { patchRef = patch })
+  useEffect(() => {
+    patchRef = patch
+  })
   return <output data-testid="list">{params.get('list') ?? ''}</output>
 }
 function Where() {
   const go = useNavigate()
-  useEffect(() => { goRef = go })
+  useEffect(() => {
+    goRef = go
+  })
   const l = useLocation()
   return <output data-testid="where">{l.pathname + l.search}</output>
 }
@@ -43,7 +53,9 @@ describe('useUrlState', () => {
   it('writes into the current address, keeping the other keys and readable commas', () => {
     setup('/upcoming?event=E1&strategy=dog-hunter')
     act(() => patchRef!({ list: 'U1', back: 'model,dog' }))
-    expect(screen.getByTestId('where').textContent).toBe('/upcoming?event=E1&strategy=dog-hunter&list=U1&back=model,dog')
+    expect(screen.getByTestId('where').textContent).toBe(
+      '/upcoming?event=E1&strategy=dog-hunter&list=U1&back=model,dog',
+    )
     expect(screen.getByTestId('list').textContent).toBe('U1')
   })
 

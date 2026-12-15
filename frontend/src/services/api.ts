@@ -9,7 +9,7 @@ export const apiClient = axios.create({
 
 // Normalize error responses into plain Error objects
 apiClient.interceptors.response.use(
-  (response) => response,
+  response => response,
   (error: AxiosError) => {
     const rawDetail = (error.response?.data as { detail?: unknown } | undefined)?.detail
     const detail = typeof rawDetail === 'string' ? rawDetail : undefined

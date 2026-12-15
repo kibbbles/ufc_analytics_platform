@@ -18,8 +18,23 @@
  * preset too. Anything unreadable falls back to its default, never an error.
  */
 import {
-  AXES, CONDS, CONV, DEFAULT_STAKE, DEFAULT_STRATEGY, EDGE, LEAD_MAX, PCT, PRESETS, SIDES, SITUATIONS, START, presetById,
-  type Cond, type Range, type Side, type Strategy,
+  AXES,
+  CONDS,
+  CONV,
+  DEFAULT_STAKE,
+  DEFAULT_STRATEGY,
+  EDGE,
+  LEAD_MAX,
+  PCT,
+  PRESETS,
+  SIDES,
+  SITUATIONS,
+  START,
+  presetById,
+  type Cond,
+  type Range,
+  type Side,
+  type Strategy,
 } from './betting'
 
 export interface SlipState extends Strategy {
@@ -31,20 +46,40 @@ export const RANGE_IDS = ['1M', '3M', '6M', 'All'] as const
 export type RangeId = (typeof RANGE_IDS)[number]
 
 /** Every key this module writes; a write sets each one or removes it. */
-export const SLIP_KEYS = ['preset', 'back', 'conv', 'edge', 'skills', 'lead', 'mine', 'opp', 'when', 'wc', 'stake', 'range'] as const
+export const SLIP_KEYS = [
+  'preset',
+  'back',
+  'conv',
+  'edge',
+  'skills',
+  'lead',
+  'mine',
+  'opp',
+  'when',
+  'wc',
+  'stake',
+  'range',
+] as const
 
-const SIDE_KEYS = new Set<string>(SIDES.map((s) => s[0]))
-const AXIS_KEYS = new Set<string>(AXES.map((a) => a[0]))
-const COND_KEYS = new Set<string>([...CONDS, ...SITUATIONS].map((c) => c[0]))
+const SIDE_KEYS = new Set<string>(SIDES.map(s => s[0]))
+const AXIS_KEYS = new Set<string>(AXES.map(a => a[0]))
+const COND_KEYS = new Set<string>([...CONDS, ...SITUATIONS].map(c => c[0]))
 
-const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x) => b.includes(x))
+const sameSet = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every(x => b.includes(x))
 const sameRange = (a: Range, b: Range) => a[0] === b[0] && a[1] === b[1]
 
 /** True when two strategies make the same bets: the same fields, in any order. */
 export function sameStrategy(a: Strategy, b: Strategy): boolean {
   return (
-    sameSet(a.sides, b.sides) && sameRange(a.conv, b.conv) && sameRange(a.edge, b.edge) && sameSet(a.axes, b.axes) &&
-    a.lead === b.lead && sameRange(a.mine, b.mine) && sameRange(a.opp, b.opp) && sameSet(a.cond, b.cond)
+    sameSet(a.sides, b.sides) &&
+    sameRange(a.conv, b.conv) &&
+    sameRange(a.edge, b.edge) &&
+    sameSet(a.axes, b.axes) &&
+    a.lead === b.lead &&
+    sameRange(a.mine, b.mine) &&
+    sameRange(a.opp, b.opp) &&
+    sameSet(a.cond, b.cond)
   )
 }
 
@@ -52,21 +87,34 @@ const rangeParam = (r: Range, full: Range) => (sameRange(r, full) ? null : `${r[
 const listParam = (xs: readonly string[]) => (xs.length ? xs.join(',') : null)
 
 /** The URL params for a builder state: every SLIP_KEYS key, null where it is the default. */
-export function slipToParams(slip: SlipState, range: RangeId): Record<(typeof SLIP_KEYS)[number], string | null> {
-  const preset = PRESETS.find((p) => sameStrategy(p.strategy, slip))
+export function slipToParams(
+  slip: SlipState,
+  range: RangeId,
+): Record<(typeof SLIP_KEYS)[number], string | null> {
+  const preset = PRESETS.find(p => sameStrategy(p.strategy, slip))
   const d = DEFAULT_STRATEGY
-  const fields = preset || sameStrategy(slip, d)
-    ? { back: null, conv: null, edge: null, skills: null, lead: null, mine: null, opp: null, when: null }
-    : {
-        back: sameSet(slip.sides, d.sides) ? null : listParam(slip.sides),
-        conv: rangeParam(slip.conv, CONV),
-        edge: rangeParam(slip.edge, EDGE),
-        skills: listParam(slip.axes),
-        lead: slip.lead ? String(slip.lead) : null,
-        mine: rangeParam(slip.mine, PCT),
-        opp: rangeParam(slip.opp, PCT),
-        when: listParam(slip.cond),
-      }
+  const fields =
+    preset || sameStrategy(slip, d)
+      ? {
+          back: null,
+          conv: null,
+          edge: null,
+          skills: null,
+          lead: null,
+          mine: null,
+          opp: null,
+          when: null,
+        }
+      : {
+          back: sameSet(slip.sides, d.sides) ? null : listParam(slip.sides),
+          conv: rangeParam(slip.conv, CONV),
+          edge: rangeParam(slip.edge, EDGE),
+          skills: listParam(slip.axes),
+          lead: slip.lead ? String(slip.lead) : null,
+          mine: rangeParam(slip.mine, PCT),
+          opp: rangeParam(slip.opp, PCT),
+          when: listParam(slip.cond),
+        }
   return {
     // The default strategy is "Always the Vegas pick", but a bare builder link says that already.
     preset: preset && !sameStrategy(slip, d) ? preset.id : null,
@@ -87,7 +135,7 @@ function readRange(raw: string | null, [min, max]: Range): Range | null {
 
 function readList<T extends string>(raw: string | null, valid: Set<string>): T[] {
   if (!raw) return []
-  return [...new Set(raw.split(','))].filter((x) => valid.has(x)) as T[]
+  return [...new Set(raw.split(','))].filter(x => valid.has(x)) as T[]
 }
 
 /** The builder state a URL describes. */
@@ -95,17 +143,20 @@ export function paramsToSlip(params: URLSearchParams): { slip: SlipState; range:
   const base: Strategy = presetById(params.get('preset'))?.strategy ?? DEFAULT_STRATEGY
   let sides = readList<Side>(params.get('back'), SIDE_KEYS)
   // The Vegas pick and the underdog can't be the same fighter.
-  if (sides.includes('fav') && sides.includes('dog')) sides = sides.filter((s) => s !== 'dog')
+  if (sides.includes('fav') && sides.includes('dog')) sides = sides.filter(s => s !== 'dog')
   const lead = Number(params.get('lead'))
   const stake = Number(params.get('stake'))
-  const range = RANGE_IDS.find((r) => r === params.get('range')) ?? 'All'
+  const range = RANGE_IDS.find(r => r === params.get('range')) ?? 'All'
   return {
     slip: {
       sides: sides.length ? sides : base.sides,
       conv: readRange(params.get('conv'), CONV) ?? base.conv,
       edge: readRange(params.get('edge'), EDGE) ?? base.edge,
       axes: params.has('skills') ? readList<string>(params.get('skills'), AXIS_KEYS) : base.axes,
-      lead: params.has('lead') && Number.isFinite(lead) ? Math.max(0, Math.min(LEAD_MAX, lead)) : base.lead,
+      lead:
+        params.has('lead') && Number.isFinite(lead)
+          ? Math.max(0, Math.min(LEAD_MAX, lead))
+          : base.lead,
       mine: readRange(params.get('mine'), PCT) ?? base.mine,
       opp: readRange(params.get('opp'), PCT) ?? base.opp,
       cond: params.has('when') ? readList<Cond>(params.get('when'), COND_KEYS) : base.cond,
