@@ -115,6 +115,9 @@ export interface FightListItem {
   /** fighter_details name for fighter_a_id. Optional so an older API still type-checks. */
   fighter_a_name?: string | null
   fighter_b_name?: string | null
+  /** fighter_details "LAST" for each id, for lists that show surnames only. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   weight_class: string | null
   method: string | null
   round: number | null
@@ -139,6 +142,9 @@ export interface FightSearchItem {
   fighter_b_id: string | null
   fighter_a_name: string | null
   fighter_b_name: string | null
+  /** fighter_details "LAST" by id, for lists that show surnames only. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   weight_class: string | null
   method: string | null
   winner_id: string | null
@@ -320,6 +326,9 @@ export interface BettingPick {
   fighter_a_name: string | null
   fighter_b_id: string | null
   fighter_b_name: string | null
+  /** fighter_details "LAST" by id, for lists that show surnames only. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   a_won: boolean
   actual_method: string | null
   model_picked_a: boolean | null
@@ -372,6 +381,9 @@ export interface UpcomingBout {
   event_name: string | null
   fighter_a_name: string | null
   fighter_b_name: string | null
+  /** fighter_details "LAST"; null for a fighter not in the DB yet. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   odds_a: number | null
   odds_b: number | null
   win_prob_a: number
@@ -403,6 +415,9 @@ export interface UpcomingFight {
   fighter_b_name: string | null
   fighter_a_id: string | null
   fighter_b_id: string | null
+  /** fighter_details "LAST" for each id; null for a fighter not in the DB yet. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   weight_class: string | null
   is_title_fight: boolean
   is_interim_title: boolean
@@ -521,6 +536,9 @@ export interface PastPredictionItem {
   fighter_b_id: string | null
   fighter_a_name: string | null
   fighter_b_name: string | null
+  /** fighter_details "LAST" by id, for lists that show surnames only. */
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
   weight_class: string | null
   is_title_fight: boolean | null
   is_interim_title: boolean | null

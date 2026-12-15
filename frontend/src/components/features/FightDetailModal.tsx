@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { UpcomingFight } from '@t/api'
+import { sideSurname } from '@utils/fightSides'
 
 interface Props {
   fight: UpcomingFight
@@ -186,13 +187,13 @@ export default function FightDetailModal({ fight, onClose }: Props) {
               <p className="mb-3 text-center text-sm text-[var(--color-text-muted)]">
                 <span className="font-semibold">{aWins ? favA.length : favB.length} of {favA.length + favB.length}</span>
                 {' metrics favor '}
-                <span className="font-semibold">{(aWins ? fighter_a_name : fighter_b_name)?.split(' ').pop()}</span>
+                <span className="font-semibold">{sideSurname(fight, aWins ? 'a' : 'b')}</span>
               </p>
             <div className="grid grid-cols-2 gap-4">
               {/* Fighter A advantages */}
               <div>
                 <h3 className="type-label mb-2 text-[var(--color-text-muted)]">
-                  Favors {fighter_a_name?.split(' ').pop() ?? 'A'}
+                  Favors {sideSurname(fight, 'a') || 'A'}
                 </h3>
                 {favA.slice(0, 7).map(({ label, display }) => (
                   <div key={label} className="mb-1.5">
@@ -210,7 +211,7 @@ export default function FightDetailModal({ fight, onClose }: Props) {
               {/* Fighter B advantages */}
               <div>
                 <h3 className="type-label mb-2 text-[var(--color-text-muted)]">
-                  Favors {fighter_b_name?.split(' ').pop() ?? 'B'}
+                  Favors {sideSurname(fight, 'b') || 'B'}
                 </h3>
                 {favB.slice(0, 7).map(({ label, display }) => (
                   <div key={label} className="mb-1.5">

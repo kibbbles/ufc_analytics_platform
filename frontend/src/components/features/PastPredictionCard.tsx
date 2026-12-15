@@ -2,13 +2,13 @@ import { Link } from 'react-router-dom'
 import { Badge } from '@components/common'
 import { formatDate, formatPct, EMPTY } from '@utils/format'
 import { oddsLabel } from '@utils/betting'
+import { sideSurname } from '@utils/fightSides'
 import { actualResult, winnerName } from '@utils/pastPredictions'
 import type { PastPredictionItem } from '@t/api'
 import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
-const lastName = (n: string | null | undefined) => n?.split(' ').pop() ?? EMPTY
 
 /**
  * The Vegas favorite: 'a', 'b', or null for a pick'em (the same odds on both)
@@ -23,9 +23,9 @@ function vegasFavorite(item: PastPredictionItem): 'a' | 'b' | null {
 function VegasOdds({ item }: { item: PastPredictionItem }) {
   return (
     <span>
-      {lastName(item.fighter_a_name)} <span className="font-mono tabular-nums">{oddsLabel(item.odds_a ?? 0)}</span>
+      {sideSurname(item, 'a')} <span className="font-mono tabular-nums">{oddsLabel(item.odds_a ?? 0)}</span>
       <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-      {lastName(item.fighter_b_name)} <span className="font-mono tabular-nums">{oddsLabel(item.odds_b ?? 0)}</span>
+      {sideSurname(item, 'b')} <span className="font-mono tabular-nums">{oddsLabel(item.odds_b ?? 0)}</span>
     </span>
   )
 }
@@ -46,15 +46,15 @@ function VegasLine({ item }: { item: PastPredictionItem }) {
     <div className="flex items-center gap-2 flex-wrap">
       <span className="type-label text-[var(--color-text-muted)]">Vegas</span>
       <span className="text-xs font-mono tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-        {lastName(item.fighter_a_name)} {oddsLabel(item.odds_a)}
+        {sideSurname(item, 'a')} {oddsLabel(item.odds_a)}
         <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-        {lastName(item.fighter_b_name)} {oddsLabel(item.odds_b)}
+        {sideSurname(item, 'b')} {oddsLabel(item.odds_b)}
       </span>
       {fav == null ? (
         <span className="text-xs text-[var(--color-text-muted)]">pick'em</span>
       ) : settled ? (
         <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${favWon ? PICK_RIGHT : PICK_WRONG}`}>
-          {favWon ? '✓' : '✗'} {lastName(fav === 'a' ? item.fighter_a_name : item.fighter_b_name)}
+          {favWon ? '✓' : '✗'} {sideSurname(item, fav)}
         </span>
       ) : null}
     </div>
@@ -214,9 +214,9 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
         ) : hasPred && item.win_prob_a != null && item.win_prob_b != null ? (
           <>
             <span className="text-xs font-mono tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-              {item.fighter_a_name?.split(' ').pop()} {formatPct(item.win_prob_a)}
+              {sideSurname(item, 'a')} {formatPct(item.win_prob_a)}
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-              {item.fighter_b_name?.split(' ').pop()} {formatPct(item.win_prob_b)}
+              {sideSurname(item, 'b')} {formatPct(item.win_prob_b)}
             </span>
             <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
               isCorrect
@@ -224,7 +224,7 @@ function EventLayout({ item }: { item: PastPredictionItem }) {
                 : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
             }`}>
               {isCorrect ? '✓' : '✗'}{' '}
-              {predWinnerIsA ? item.fighter_a_name?.split(' ').pop() : item.fighter_b_name?.split(' ').pop()}
+              {predWinnerIsA ? sideSurname(item, 'a') : sideSurname(item, 'b')}
             </span>
             <span className="text-xs text-[var(--color-text-muted)] font-mono tabular-nums">
               · {formatPct(item.confidence)} conviction

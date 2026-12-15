@@ -88,6 +88,10 @@ def list_fights(
             -- Names joined by id, so a caller never has to split BOUT by position.
             NULLIF(TRIM(COALESCE(fa."FIRST", '') || ' ' || COALESCE(fa."LAST", '')), '') AS fighter_a_name,
             NULLIF(TRIM(COALESCE(fb."FIRST", '') || ' ' || COALESCE(fb."LAST", '')), '') AS fighter_b_name,
+            -- Stored surnames, for compact lists: "Du Plessis" has a space in it,
+            -- so the last word of the full name is not the surname.
+            NULLIF(TRIM(fa."LAST"), '') AS fighter_a_last,
+            NULLIF(TRIM(fb."LAST"), '') AS fighter_b_last,
             CASE WHEN fr.is_winner = TRUE THEN fr.fighter_id ELSE NULL END AS winner_id,
             fr.weight_class,
             fr."METHOD"        AS method,
@@ -178,6 +182,8 @@ def search_fights(
             fd.fighter_b_id,
             TRIM(COALESCE(fa."FIRST", '') || ' ' || COALESCE(fa."LAST", '')) AS fighter_a_name,
             TRIM(COALESCE(fb."FIRST", '') || ' ' || COALESCE(fb."LAST", '')) AS fighter_b_name,
+            NULLIF(TRIM(fa."LAST"), '')                                     AS fighter_a_last,
+            NULLIF(TRIM(fb."LAST"), '')                                     AS fighter_b_last,
             fr.weight_class,
             fr."METHOD"                                                     AS method,
             -- A draw or no contest has no winner; fighter_id is then just the first fighter.

@@ -144,12 +144,16 @@ export default function UpcomingFightPage() {
                 note={breakdown.style_note}
                 nameA={nameA}
                 nameB={nameB}
+                lastNameA={fight?.fighter_a_last}
+                lastNameB={fight?.fighter_b_last}
               />
               <ModelReasons
                 explanation={breakdown.explanation}
                 note={breakdown.explanation_note}
                 nameA={nameA}
                 nameB={nameB}
+                lastNameA={fight?.fighter_a_last}
+                lastNameB={fight?.fighter_b_last}
               />
             </div>
           )}

@@ -14,6 +14,7 @@
  * beyondLuck, the same code as the Ranked strategies table and the builder.
  */
 import type { BettingPick, UpcomingFight } from '@t/api'
+import { sideSurname } from './fightSides'
 import {
   DEFAULT_STAKE, PRESETS, SMALL_SAMPLE, START, affordable, beyondLuck, payout, placeBet, runStrategy, strategyStats,
   type Cond, type Preset, type Ranked, type Side, type Strategy,
@@ -64,6 +65,8 @@ export function asPick(f: UpcomingFight): BettingPick | null {
     fighter_a_name: f.fighter_a_name,
     fighter_b_id: f.fighter_b_id,
     fighter_b_name: f.fighter_b_name,
+    fighter_a_last: f.fighter_a_last,
+    fighter_b_last: f.fighter_b_last,
     a_won: false,
     actual_method: null,
     model_picked_a: pa == null ? null : pa >= 0.5,
@@ -217,6 +220,8 @@ export function strategyRecord(picks: BettingPick[], ranked: Ranked[], p: Preset
 export interface BoutBet {
   side: 'a' | 'b'
   name: string
+  /** The surname to show, from fighter_details when the fighter is in the DB. */
+  last: string
   odds: number
   stake: number
   /** Profit if it wins. */
@@ -228,7 +233,8 @@ export function boutBet(f: UpcomingFight, s: Strategy): BoutBet | null {
   if (!side) return null
   const odds = (side === 'a' ? f.odds_a : f.odds_b)!
   const name = (side === 'a' ? f.fighter_a_name : f.fighter_b_name) ?? 'TBA'
-  return { side, name, odds, stake: DEFAULT_STAKE, toWin: payout(odds) * DEFAULT_STAKE }
+  const last = sideSurname(f, side) || name
+  return { side, name, last, odds, stake: DEFAULT_STAKE, toWin: payout(odds) * DEFAULT_STAKE }
 }
 
 /** How a placed bet came out, once the fight has a result. A draw or no contest returns the stake. */

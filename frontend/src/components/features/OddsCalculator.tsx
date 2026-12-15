@@ -115,7 +115,7 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
                   <optgroup key={g.eventId} label={g.eventName}>
                     {g.bouts.map(b => (
                       <option key={b.fightId} value={b.fightId}>
-                        {surname(b.nameA) || b.nameA} vs {surname(b.nameB) || b.nameB}
+                        {surname(b.nameA, b.lastA) || b.nameA} vs {surname(b.nameB, b.lastB) || b.nameB}
                       </option>
                     ))}
                   </optgroup>
@@ -124,7 +124,7 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
             ) : (
               bout && (
                 <span className="block truncate text-xs text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-                  {surname(bout.nameA) || 'A'} vs {surname(bout.nameB) || 'B'}
+                  {surname(bout.nameA, bout.lastA) || 'A'} vs {surname(bout.nameB, bout.lastB) || 'B'}
                 </span>
               )
             )}
@@ -200,8 +200,8 @@ function BoutBody({ bout }: { bout: CalcBout }) {
   const rowA = calcRow(oddsA, modelProbA)
   const rowB = calcRow(oddsB, modelProbB)
 
-  const lastA = surname(nameA) || 'A'
-  const lastB = surname(nameB) || 'B'
+  const lastA = surname(nameA, bout.lastA) || 'A'
+  const lastB = surname(nameB, bout.lastB) || 'B'
 
   let verdict: string | null = null
   let verdictGood = false

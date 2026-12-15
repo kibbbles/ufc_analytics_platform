@@ -36,6 +36,8 @@ def test_bouts_are_exactly_the_predicted_bouts_on_the_upcoming_cards():
                 "event_name": event["event_name"],
                 "fighter_a_name": f["fighter_a_name"],
                 "fighter_b_name": f["fighter_b_name"],
+                "fighter_a_last": f["fighter_a_last"],
+                "fighter_b_last": f["fighter_b_last"],
                 "odds_a": f["odds_a"],
                 "odds_b": f["odds_b"],
                 "win_prob_a": p["win_prob_a"],

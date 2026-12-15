@@ -17,7 +17,7 @@ export default function RecentFightMini({ fights, viewingFighterId }: Props) {
         // never by splitting the bout string by position.
         const opponent = opponentOf(f, viewingFighterId)
         const opponentLastName =
-          opponent && opponent.name !== EMPTY ? surname(opponent.name) : EMPTY
+          opponent && opponent.name !== EMPTY ? surname(opponent.name, opponent.last) : EMPTY
         const opponentId = opponent?.id ?? null
         const isWin = f.winner_id === viewingFighterId
         const isLoss = f.winner_id !== null && f.winner_id !== viewingFighterId

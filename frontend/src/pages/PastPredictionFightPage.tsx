@@ -266,6 +266,8 @@ export default function PastPredictionFightPage() {
                   note={breakdown.style_note}
                   nameA={nameA}
                   nameB={nameB}
+                  lastNameA={fighterA?.last_name}
+                  lastNameB={fighterB?.last_name}
                   asOf={predItem.event_date}
                 />
                 <ModelReasons
@@ -273,6 +275,8 @@ export default function PastPredictionFightPage() {
                   note={breakdown.explanation_note}
                   nameA={nameA}
                   nameB={nameB}
+                  lastNameA={fighterA?.last_name}
+                  lastNameB={fighterB?.last_name}
                   past
                 />
               </div>

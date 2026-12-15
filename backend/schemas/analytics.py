@@ -175,6 +175,8 @@ class BettingPick(BaseModel):
     fighter_a_name: Optional[str] = None
     fighter_b_id: Optional[str] = None
     fighter_b_name: Optional[str] = None
+    fighter_a_last: Optional[str] = None  # fighter_details "LAST" by id
+    fighter_b_last: Optional[str] = None
     a_won: bool
     actual_method: Optional[str] = None
     model_picked_a: Optional[bool] = None

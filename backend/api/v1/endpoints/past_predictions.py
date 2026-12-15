@@ -70,6 +70,7 @@ def _n_features(request: Request) -> int:
     return len(getattr(pipeline, "feature_names_in_", []))
 
 from api.dependencies import get_db
+from api.surnames import with_surnames
 from api.v1.fight_breakdown import build_breakdown
 from api.v1.scorecard_stats import build_stats
 from core.warm_cache import WarmCache
@@ -352,7 +353,7 @@ def _build_past_predictions(db) -> PastPredictionsResponse:
         LIMIT :limit
     """), {"limit": limit}).mappings().all()
 
-    recent = [PastPredictionItem(**dict(r)) for r in recent_rows]
+    recent = [PastPredictionItem(**r) for r in with_surnames(db, recent_rows)]
 
     return PastPredictionsResponse(summary=summary, recent=recent)
 
@@ -534,7 +535,7 @@ def get_past_prediction_event(
     if not rows:
         raise HTTPException(status_code=404, detail=f"No predictions found for event '{event_id}'")
 
-    fights = [PastPredictionItem(**dict(r)) for r in rows]
+    fights = [PastPredictionItem(**r) for r in with_surnames(db, rows)]
     predicted = [f for f in fights if f.is_correct is not None]
     correct_count = sum(1 for f in predicted if f.is_correct)
     sample = fights[0]
@@ -709,7 +710,7 @@ def search_past_prediction_fights(
         """), params).mappings().all()
 
     return PastPredictionFightsResponse(
-        data=[PastPredictionItem(**dict(r)) for r in rows],
+        data=[PastPredictionItem(**r) for r in with_surnames(db, rows)],
         total=total,
         total_pages=math.ceil(total / page_size) if total else 0,
         page=page,
@@ -740,7 +741,7 @@ def get_past_prediction_fight(
     if row is None:
         raise HTTPException(status_code=404, detail=f"No prediction found for fight '{fight_id}'")
 
-    return PastPredictionItem(**dict(row))
+    return PastPredictionItem(**with_surnames(db, [row])[0])
 
 
 @router.get(

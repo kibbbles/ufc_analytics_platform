@@ -5,6 +5,9 @@ export interface CalcBout {
   fightId: string
   nameA: string
   nameB: string
+  /** Stored surnames, when the fighters are in the DB. */
+  lastA?: string | null
+  lastB?: string | null
   modelProbA: number | null
   modelProbB: number | null
   oddsA: number | null

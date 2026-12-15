@@ -4,6 +4,8 @@ import { EMPTY } from './format'
 export interface FightSide {
   id: string | null
   name: string
+  /** fighter_details "LAST", when the source sent it. */
+  last?: string | null
 }
 
 export interface FightSides {
@@ -104,8 +106,8 @@ export function listedFight(fight: FightListItem): ListedFight {
           ? 'b'
           : null
   return {
-    a: { id: fight.fighter_a_id, name: fight.fighter_a_name || EMPTY },
-    b: { id: fight.fighter_b_id, name: fight.fighter_b_name || EMPTY },
+    a: { id: fight.fighter_a_id, name: fight.fighter_a_name || EMPTY, last: fight.fighter_a_last },
+    b: { id: fight.fighter_b_id, name: fight.fighter_b_name || EMPTY, last: fight.fighter_b_last },
     won,
   }
 }
@@ -122,12 +124,39 @@ export function opponentOf(fight: FightListItem, viewingFighterId: string): Figh
 // "Junior" is not here: in Brazilian names it is usually what the fighter is called.
 const NAME_SUFFIX = /^(jr|sr|ii|iii|iv)\.?$/i
 
+function dropSuffixes(words: string[]): string[] {
+  const kept = [...words]
+  while (kept.length > 1 && NAME_SUFFIX.test(kept[kept.length - 1])) kept.pop()
+  return kept
+}
+
 /**
- * The surname to show in a compact list. The last word of the name, unless it
- * is a generational suffix: "Khalil Rountree Jr." is "Rountree", not "Jr.".
+ * The surname to show in a compact list, without a generational suffix:
+ * "Khalil Rountree Jr." is "Rountree", not "Jr.".
+ *
+ * Pass the stored surname (fighter_details "LAST") whenever there is one.
+ * A surname can have spaces in it ("Du Plessis", "Della Maddalena"), and no
+ * rule on the full name tells those apart from a middle name, so the last
+ * word of the full name is only the fallback, for a fighter not in the DB yet.
  */
-export function surname(fullName: string): string {
-  const words = fullName.trim().split(/\s+/).filter(Boolean)
-  while (words.length > 1 && NAME_SUFFIX.test(words[words.length - 1])) words.pop()
+export function surname(fullName: string, storedLast?: string | null): string {
+  const stored = (storedLast ?? '').trim().split(/\s+/).filter(Boolean)
+  if (stored.length) return dropSuffixes(stored).join(' ')
+  const words = dropSuffixes(fullName.trim().split(/\s+/).filter(Boolean))
   return words.at(-1) ?? EMPTY
+}
+
+/** Any row naming two fighters, with the stored surnames when the API sent them. */
+export interface NamedSides {
+  fighter_a_name?: string | null
+  fighter_b_name?: string | null
+  fighter_a_last?: string | null
+  fighter_b_last?: string | null
+}
+
+/** The surname of one side of a row, for compact lists. See surname. */
+export function sideSurname(row: NamedSides, side: 'a' | 'b'): string {
+  return side === 'a'
+    ? surname(row.fighter_a_name ?? '', row.fighter_a_last)
+    : surname(row.fighter_b_name ?? '', row.fighter_b_last)
 }
