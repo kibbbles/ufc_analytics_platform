@@ -247,10 +247,11 @@ def get_fight(fight_id: str, db: Session = Depends(get_db)):
     if row is None:
         raise HTTPException(status_code=404, detail=f"Fight '{fight_id}' not found")
 
+    # ROUND is stored as "Round 1" (most fights) or a bare "1"; both count.
     stats_rows = db.execute(text("""
         SELECT
             fighter_id,
-            "ROUND"::int               AS round,
+            substring("ROUND" from '[0-9]+$')::int AS round,
             kd_int,
             sig_str_landed,
             sig_str_attempted,
@@ -275,8 +276,8 @@ def get_fight(fight_id: str, db: Session = Depends(get_db)):
             ground_attempted
         FROM fight_stats
         WHERE fight_id = :fight_id
-          AND "ROUND" ~ '^[0-9]+$'
-        ORDER BY fighter_id, "ROUND"::int
+          AND "ROUND" ~ '^(Round )?[0-9]+$'
+        ORDER BY fighter_id, round
     """), {"fight_id": fight_id}).mappings().all()
 
     return FightResponse(

@@ -234,12 +234,12 @@ def test_a_real_failure_still_fails_the_run(monkeypatch):
 
 def test_the_committed_exceptions_file_is_well_formed():
     exc = load_stats_exceptions()
-    assert set(exc['round-labels'].values()) == {'short-rounds-repair', 'ufcstats-no-round-data', 'ufcstats-rematch-ids'}
-    assert set(exc['missing-stats'].values()) == {'short-rounds-repair', 'ufcstats-rematch-ids'}
+    assert set(exc['round-labels'].values()) == {'short-rounds-repair', 'ufcstats-no-round-data'}
+    assert set(exc['missing-stats'].values()) == {'short-rounds-repair'}
     assert '2CR5W0' in exc['round-labels'] and 'a1db4c91' in exc['round-labels']
-    assert '0982OF' in exc['missing-stats'] and 'ec1bda9a' in exc['missing-stats']
-    assert set(exc['dob'].values()) == {'ufcstats-dob-text-wrong', 'sources-disagree', 'namesake-overwrite'}
-    assert set(exc['dob']) == {'d776b581', '849c5d99', '14056789', '4a574b85', '9211aae0'}
+    assert '0982OF' in exc['missing-stats']
+    assert set(exc['dob'].values()) == {'ufcstats-dob-text-wrong', 'sources-disagree'}
+    assert set(exc['dob']) == {'d776b581', '849c5d99', '14056789', '4a574b85'}
 
 
 # ---------------------------------------------------------------------------
