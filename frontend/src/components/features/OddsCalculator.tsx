@@ -2,6 +2,7 @@ import { useEffect, useRef, type SVGProps } from 'react'
 import { useCalculator } from '@hooks/useCalculator'
 import { useUpcomingBouts } from '@hooks/useUpcomingBouts'
 import { STEP_ASIDE, useLiveCardInView } from '@hooks/useLiveCardInView'
+import { SCROLL_ASIDE, useScrollingDown } from '@hooks/useScrollingDown'
 import type { CalcBout } from '@store/calculatorContextValue'
 import {
   EDGE_THRESHOLD,
@@ -27,6 +28,7 @@ import { isDesktop, keepsCalculatorOpen } from '@utils/calculatorPaths'
 export default function OddsCalculator({ picker = false }: { picker?: boolean }) {
   const { bout, open, setOpen, show, lastFightId } = useCalculator()
   const liveCardInView = useLiveCardInView()
+  const scrollingDown = useScrollingDown()
   const containerRef = useRef<HTMLDivElement>(null)
   // One small request when the page opens, so the dropdown is ready by the first tap.
   const { groups, error } = useUpcomingBouts(picker)
@@ -75,7 +77,7 @@ export default function OddsCalculator({ picker = false }: { picker?: boolean })
   return (
     <div
       ref={containerRef}
-      className={`fixed bottom-4 left-4 z-40 flex flex-col items-start transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${liveCardInView && !open ? STEP_ASIDE : ''}`}
+      className={`fixed bottom-4 left-4 z-40 flex flex-col items-start transition-[opacity,visibility] duration-200 motion-reduce:transition-none ${liveCardInView && !open ? STEP_ASIDE : ''} ${scrollingDown && !open ? SCROLL_ASIDE : ''}`}
     >
       {/* ── Expanded panel ── */}
       {open && (

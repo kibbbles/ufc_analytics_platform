@@ -185,7 +185,7 @@ describe('Betting Analytics on fight night', () => {
     sections: [{ key: 'main', label: 'Main card', starts_at: '2030-01-02T02:00:00Z' }],
     bouts: [{
       upcoming_fight_id: 'U1', section: 'main', fighter_a_name: 'Alex Pereira', fighter_b_name: 'Sergei Pavlovich', status,
-      live_round: status === 'in_progress' ? 2 : null, has_prediction: true, note: null,
+      live_round: status === 'in_progress' ? 2 : null, between_rounds: false, has_prediction: true, note: null,
       result: status === 'final'
         ? { outcome: 'win', winner_side: winner, winner_name: winner === 'a' ? 'Alex Pereira' : 'Sergei Pavlovich', method: 'KO/TKO', end_round: 2, end_time: '1:00', cross_checked: true, corrected_at: null, previous: null }
         : null,

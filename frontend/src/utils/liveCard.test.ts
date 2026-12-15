@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { LiveBout, LiveEvent, LiveResult } from '@t/api'
-import { cardStatusLabel, correctionChange, nowOrNext, sectionStarted } from './liveCard'
+import { cardStatusLabel, correctionChange, nowOrNext, roundLabel, sectionStarted } from './liveCard'
 
 function bout(
   name: string,
   status: LiveBout['status'],
   live_round: number | null = null,
+  between_rounds = false,
 ): LiveBout {
   return {
     upcoming_fight_id: name,
@@ -14,6 +15,7 @@ function bout(
     fighter_b_name: `${name} opponent`,
     status,
     live_round,
+    between_rounds,
     has_prediction: true,
     result: null,
     note: null,
@@ -160,5 +162,15 @@ describe('sectionStarted', () => {
     expect(sectionStarted(ev('2026-12-13T00:00:00Z'), 'prelims')).toBe(true)
     expect(sectionStarted(ev('2026-12-13T05:00:00Z'), 'main')).toBe(false)
     expect(sectionStarted(ev('2026-12-13T05:00:00Z'), null)).toBe(false)
+  })
+})
+
+describe('roundLabel', () => {
+  it('names the round under way', () => expect(roundLabel(bout('A', 'in_progress', 2))).toBe('R2'))
+  it('says After R1 in the rest after round 1', () =>
+    expect(roundLabel(bout('A', 'in_progress', 1, true))).toBe('After R1'))
+  it('is empty before round 1 and once the bout is over', () => {
+    expect(roundLabel(bout('A', 'in_progress'))).toBeNull()
+    expect(roundLabel(bout('A', 'final', 3, true))).toBeNull()
   })
 })

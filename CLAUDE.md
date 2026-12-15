@@ -382,7 +382,9 @@ that expires yearly. pipeline-health flags a Friday, Saturday or Sunday with no 
 
 Push to main touching backend/ or the Docker files → deploy-backend
 Push to main or a PR touching backend/, scripts/, .github/ → pipeline-check
-                                            (scripts/check-pipeline.sh against live data)
+                                            (scripts/check-pipeline.sh against live data;
+                                            starts with ruff's pyflakes rules, ruff.toml)
+Push to main or a PR touching frontend/ → frontend-checks (type-check, ESLint, Vitest)
 ```
 
 **Before pushing pipeline changes:** `bash scripts/check-pipeline.sh` runs the ETL validation gate, the archive dry run, the health check and the scraper, scripts and backend test suites against the live DB (read-only, about 2 minutes).

@@ -1,0 +1,24 @@
+# Lint for the Python in backend/ and scripts/: the pyflakes rules only
+# (unused and undefined names, f-strings with no placeholders, ...).
+# CI runs `ruff check` in the checks workflow and pipeline-check.
+# An import kept for its side effect or as a re-export says so with
+# `# noqa: F401`.
+
+target-version = "py312"
+include = ["backend/**/*.py", "scripts/**/*.py"]
+
+# The UFCStats scrapers and their helpers are maintained by hand outside
+# these checks.
+extend-exclude = [
+    "backend/scraper/live_scraper.py",
+    "backend/scraper/upcoming_scraper.py",
+    "backend/scraper/full_historical_scraper.py",
+    "backend/scraper/database_integration.py",
+    "backend/scraper/bulk_scrape_career_stats.py",
+    "backend/scraper/bulk_scrape_physical_stats.py",
+    "backend/scraper/sync_fighter_nicknames.py",
+    "backend/scraper/ufcstats_links.py",
+]
+
+[lint]
+select = ["F"]

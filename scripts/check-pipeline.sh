@@ -3,6 +3,8 @@
 #
 # Runs every pipeline gate that can be exercised without writing to the
 # database, against the real database:
+#   0. lint: ruff's pyflakes rules (ruff.toml), so an unused or undefined
+#      name fails here instead of in production
 #   1. unit tests (no database)
 #   2. every workflow step that pushes to main, replayed against a scratch
 #      remote where main has moved and the job left tracked files dirty
@@ -34,6 +36,9 @@ export SKIP_CACHE_WARMUP=1
 cd "$(dirname "$0")/../backend"
 
 step() { printf '\n==> %s\n' "$1"; }
+
+step "Lint"
+python -m ruff check --output-format concise ..
 
 step "Unit tests"
 python -m pytest scraper/tests -q

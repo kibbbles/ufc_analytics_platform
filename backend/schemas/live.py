@@ -43,7 +43,8 @@ class LiveBout(BaseModel):
     fighter_a_name: Optional[str] = None
     fighter_b_name: Optional[str] = None
     status: BoutStatus
-    live_round: Optional[int] = None
+    live_round: Optional[int] = None         # the round under way, or the last one while between_rounds
+    between_rounds: bool = False
     has_prediction: bool = False
     result: Optional[LiveResult] = None       # only for status "final"
     note: Optional[str] = None                # why a result is pending, or why a bout is off the card

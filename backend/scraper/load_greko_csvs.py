@@ -85,7 +85,7 @@ def load_csv_to_table(table_name, csv_filename):
             # Reorder columns to put id first
             cols = ['id'] + [col for col in df.columns if col != 'id']
             df = df[cols]
-            print(f"  Extracted IDs from URLs")
+            print("  Extracted IDs from URLs")
         elif table_name == 'fight_stats':
             # fight_stats doesn't have URL column, generate sequential IDs
             import hashlib
@@ -99,7 +99,7 @@ def load_csv_to_table(table_name, csv_filename):
             # Reorder columns to put id first
             cols = ['id'] + [col for col in df.columns if col != 'id']
             df = df[cols]
-            print(f"  Generated IDs from hash of EVENT+BOUT+ROUND+FIGHTER+INDEX")
+            print("  Generated IDs from hash of EVENT+BOUT+ROUND+FIGHTER+INDEX")
 
         # Load to database using pandas to_sql
         # if_exists='append' since we already cleared the table

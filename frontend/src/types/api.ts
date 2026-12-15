@@ -490,7 +490,8 @@ export interface LiveBout {
   fighter_a_name: string | null
   fighter_b_name: string | null
   status: LiveBoutStatus
-  live_round: number | null
+  live_round: number | null // the round under way, or the one just finished while between_rounds
+  between_rounds: boolean
   has_prediction: boolean
   result: LiveResult | null // only when status is 'final'
   note: string | null

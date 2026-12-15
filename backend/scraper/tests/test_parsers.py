@@ -10,9 +10,7 @@ Run from the project root:
     pytest scraper/tests/test_parsers.py -v
 """
 
-import pytest
-from unittest.mock import MagicMock, call, patch
-from sqlalchemy import text as sa_text
+from unittest.mock import MagicMock
 
 from scraper.type_parsing import (
     parse_x_of_y_str,
