@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { formatDate, EMPTY } from '@utils/format'
 import type { FightSearchItem } from '@t/api'
 import { noWinnerLabel } from '@utils/pastPredictions'
+import { sideSurname } from '@utils/fightSides'
 
 function methodColor(method: string | null): string {
   if (!method) return 'text-[var(--color-text-muted)]'
@@ -80,9 +81,9 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
         {hasPred ? (
           <>
             <span className="text-xs font-mono tabular-nums text-[var(--color-text-secondary-light)] dark:text-[var(--color-text-secondary)]">
-              {fight.fighter_a_name?.split(' ').pop()} {(fight.win_prob_a! * 100).toFixed(0)}%
+              {sideSurname(fight, 'a')} {(fight.win_prob_a! * 100).toFixed(0)}%
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-              {fight.fighter_b_name?.split(' ').pop()} {(fight.win_prob_b! * 100).toFixed(0)}%
+              {sideSurname(fight, 'b')} {(fight.win_prob_b! * 100).toFixed(0)}%
             </span>
             <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
               fight.predicted_winner_id === fight.winner_id
@@ -90,7 +91,7 @@ export default function FightSearchCard({ fight }: { fight: FightSearchItem }) {
                 : 'bg-[var(--color-error)]/15 text-[var(--color-error-light)] dark:text-[var(--color-error)]'
             }`}>
               {fight.predicted_winner_id === fight.winner_id ? '✓' : '✗'}{' '}
-              {predWinnerIsA ? fight.fighter_a_name?.split(' ').pop() : fight.fighter_b_name?.split(' ').pop()}
+              {predWinnerIsA ? sideSurname(fight, 'a') : sideSurname(fight, 'b')}
             </span>
           </>
         ) : (

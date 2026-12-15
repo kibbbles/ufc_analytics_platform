@@ -16,7 +16,6 @@ export interface BoutLive {
   revealed: boolean
 }
 
-const lastName = (n: string) => n.trim().split(/\s+/).slice(-1)[0]
 const dollars = (v: number) => `$${Math.round(Math.abs(v)).toLocaleString('en-US')}`
 
 function ChipButton({ chip, open, controls, onClick, align }: {
@@ -206,7 +205,7 @@ export default function BoutLens({ fight, live }: { fight: UpcomingFight; live?:
       </p>
     )
   }
-  const who = lastName(bet.name)
+  const who = bet.last
   const at = `$${bet.stake} on ${who} at ${oddsLabel(bet.odds)}`
   let line: ReactNode = `$${bet.stake} on ${who} wins ${dollars(bet.toWin)}`
   if (off) line = `${at}: the bout is off, so no bet.`

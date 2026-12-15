@@ -18,6 +18,10 @@ class PastPredictionItem(BaseModel):
     fighter_b_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
     fighter_b_name: Optional[str] = None
+    # fighter_details "LAST" by id. The names above are copies stored with the
+    # prediction; a list that shows surnames only uses these.
+    fighter_a_last: Optional[str] = None
+    fighter_b_last: Optional[str] = None
     weight_class: Optional[str] = None
     is_title_fight: Optional[bool] = None
     is_interim_title: Optional[bool] = None

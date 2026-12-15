@@ -7,6 +7,9 @@ interface Props {
   note: string | null
   nameA: string
   nameB: string
+  /** Stored surnames (fighter_details "LAST"), when the fighters are in the DB. */
+  lastNameA?: string | null
+  lastNameB?: string | null
   /** The bout is over: headings say what the model leaned, not leans. */
   past?: boolean
 }
@@ -82,12 +85,12 @@ function Bar({ row, max, lastA, lastB }: { row: Row; max: number; lastA: string;
   )
 }
 
-export default function ModelReasons({ explanation: e, note, nameA, nameB, past = false }: Props) {
+export default function ModelReasons({ explanation: e, note, nameA, nameB, lastNameA, lastNameB, past = false }: Props) {
   // ?inputs=all, so Back to the fight keeps every input showing.
   const [params, patch] = useUrlState()
   const showAll = params.get('inputs') === 'all'
-  const lastA = surname(nameA)
-  const lastB = surname(nameB)
+  const lastA = surname(nameA, lastNameA)
+  const lastB = surname(nameB, lastNameB)
 
   if (!e) {
     return (

@@ -57,6 +57,9 @@ class UpcomingFightResponse(BaseModel):
     fighter_b_name: Optional[str]  = None
     fighter_a_id:   Optional[str]  = None
     fighter_b_id:   Optional[str]  = None
+    # fighter_details "LAST" by id; None for a fighter not in the DB yet.
+    fighter_a_last: Optional[str]  = None
+    fighter_b_last: Optional[str]  = None
     weight_class:   Optional[str]   = None
     is_title_fight:  bool            = False
     is_interim_title: bool           = False
@@ -93,6 +96,8 @@ class UpcomingBout(BaseModel):
     event_name:     Optional[str]   = None
     fighter_a_name: Optional[str]   = None
     fighter_b_name: Optional[str]   = None
+    fighter_a_last: Optional[str]   = None
+    fighter_b_last: Optional[str]   = None
     odds_a:         Optional[int]   = None
     odds_b:         Optional[int]   = None
     win_prob_a:     float

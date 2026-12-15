@@ -7,6 +7,9 @@ interface Props {
   note: string | null
   nameA: string
   nameB: string
+  /** Stored surnames (fighter_details "LAST"), when the fighters are in the DB. */
+  lastNameA?: string | null
+  lastNameB?: string | null
   /** Bout date of a past fight (null if unknown). The percentiles count only fights before it. */
   asOf?: string | null
 }
@@ -89,9 +92,9 @@ function cell(value: string | null, pct: number | null) {
   )
 }
 
-export default function StyleComparison({ profile, note, nameA, nameB, asOf }: Props) {
-  const lastA = surname(nameA)
-  const lastB = surname(nameB)
+export default function StyleComparison({ profile, note, nameA, nameB, lastNameA, lastNameB, asOf }: Props) {
+  const lastA = surname(nameA, lastNameA)
+  const lastB = surname(nameB, lastNameB)
   // With neither fighter ranked, an empty chart and a column of N/As say nothing the notes don't.
   const anyRanked = profile != null && (profile.note_a == null || profile.note_b == null)
 
@@ -224,8 +227,8 @@ export default function StyleComparison({ profile, note, nameA, nameB, asOf }: P
                     <th className="py-1 font-medium">
                       <span className="sr-only">Category</span>
                     </th>
-                    <th className="py-1 pl-3 text-right font-medium">{lastA}</th>
-                    <th className="py-1 pl-3 text-right font-medium">{lastB}</th>
+                    <th className="whitespace-nowrap py-1 pl-3 text-right font-medium">{lastA}</th>
+                    <th className="whitespace-nowrap py-1 pl-3 text-right font-medium">{lastB}</th>
                   </tr>
                 </thead>
                 <tbody>

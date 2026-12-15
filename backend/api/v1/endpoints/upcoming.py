@@ -120,6 +120,8 @@ def get_upcoming_event(event_id: str, db: Session = Depends(get_db)):
             uf.fighter_b_name,
             uf.fighter_a_id,
             uf.fighter_b_id,
+            NULLIF(TRIM(fa."LAST"), '') AS fighter_a_last,
+            NULLIF(TRIM(fb."LAST"), '') AS fighter_b_last,
             uf.weight_class,
             uf.is_title_fight,
             uf.is_interim_title,
@@ -137,6 +139,8 @@ def get_upcoming_event(event_id: str, db: Session = Depends(get_db)):
             up.features_json
         FROM upcoming_fights uf
         LEFT JOIN upcoming_predictions up ON up.fight_id = uf.id
+        LEFT JOIN fighter_details fa ON fa.id = uf.fighter_a_id
+        LEFT JOIN fighter_details fb ON fb.id = uf.fighter_b_id
         WHERE uf.event_id = :event_id
           AND (uf.archived IS NULL OR uf.archived = FALSE)
         ORDER BY uf.position ASC NULLS LAST, uf.id ASC
@@ -175,6 +179,10 @@ def list_upcoming_bouts(db: Session = Depends(get_db)):
             ue.event_name,
             uf.fighter_a_name,
             uf.fighter_b_name,
+            -- Stored surnames by id; a debut fighter has none and the page
+            -- falls back to the last word of the card's name.
+            NULLIF(TRIM(fa."LAST"), '') AS fighter_a_last,
+            NULLIF(TRIM(fb."LAST"), '') AS fighter_b_last,
             uf.odds_a,
             uf.odds_b,
             up.win_prob_a,
@@ -184,6 +192,8 @@ def list_upcoming_bouts(db: Session = Depends(get_db)):
             ON uf.event_id = ue.id
             AND (uf.archived IS NULL OR uf.archived = FALSE)
         JOIN upcoming_predictions up ON up.fight_id = uf.id
+        LEFT JOIN fighter_details fa ON fa.id = uf.fighter_a_id
+        LEFT JOIN fighter_details fb ON fb.id = uf.fighter_b_id
         WHERE ue.date_proper >= CURRENT_DATE - INTERVAL '1 day'
           AND up.win_prob_a IS NOT NULL
           AND up.win_prob_b IS NOT NULL
@@ -211,6 +221,8 @@ def get_upcoming_fight(fight_id: str, db: Session = Depends(get_db)):
             uf.fighter_b_name,
             uf.fighter_a_id,
             uf.fighter_b_id,
+            NULLIF(TRIM(fa."LAST"), '') AS fighter_a_last,
+            NULLIF(TRIM(fb."LAST"), '') AS fighter_b_last,
             uf.weight_class,
             uf.is_title_fight,
             uf.is_interim_title,
@@ -228,6 +240,8 @@ def get_upcoming_fight(fight_id: str, db: Session = Depends(get_db)):
             up.features_json
         FROM upcoming_fights uf
         LEFT JOIN upcoming_predictions up ON up.fight_id = uf.id
+        LEFT JOIN fighter_details fa ON fa.id = uf.fighter_a_id
+        LEFT JOIN fighter_details fb ON fb.id = uf.fighter_b_id
         WHERE uf.id = :fight_id
           AND (uf.archived IS NULL OR uf.archived = FALSE)
     """), {"fight_id": fight_id}).mappings().first()

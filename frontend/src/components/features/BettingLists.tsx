@@ -5,6 +5,7 @@ import { parsePageParam } from '@utils/pagination'
 import { useThrottledUrlWrite, useUrlState } from '@hooks/useUrlState'
 import { money, oddsLabel, payout, type Bet } from '@utils/betting'
 import type { BettingPick } from '@t/api'
+import { sideSurname } from '@utils/fightSides'
 import ResultCard, { RESULT_EMPHASIS } from './ResultCard'
 
 const UP = 'text-[var(--color-success-light)] dark:text-[var(--color-success)]'
@@ -13,7 +14,6 @@ const FIELD =
   'rounded-md border border-[var(--color-border-light)] dark:border-[var(--color-border)] bg-white dark:bg-[var(--color-surface)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]'
 
 // Last names keep the Vegas row on one line at phone width.
-const lastName = (n: string | null | undefined) => n?.split(' ').pop() ?? '-'
 
 /** The home page's fight search card for a pick, with one extra row. */
 function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label: string; value: ReactNode }) {
@@ -50,9 +50,9 @@ function PickCard({ f, ok, label, value }: { f: BettingPick; ok: boolean; label:
           label: 'Vegas',
           value: (
             <span>
-              {lastName(f.fighter_a_name)} <span className="font-mono tabular-nums">{oddsLabel(f.odds_a)}</span>
+              {sideSurname(f, 'a')} <span className="font-mono tabular-nums">{oddsLabel(f.odds_a)}</span>
               <span className="mx-1 text-[var(--color-text-muted)]">/</span>
-              {lastName(f.fighter_b_name)} <span className="font-mono tabular-nums">{oddsLabel(f.odds_b)}</span>
+              {sideSurname(f, 'b')} <span className="font-mono tabular-nums">{oddsLabel(f.odds_b)}</span>
             </span>
           ),
         },

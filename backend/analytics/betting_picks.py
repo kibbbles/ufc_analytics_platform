@@ -54,6 +54,8 @@ _PICKS_SQL = with_context("""
            fr.weight_class AS division,
            COALESCE(fd.position = 0, FALSE) AS is_main_event,
            s.fighter_a_id, s.fighter_a_name, s.fighter_b_id, s.fighter_b_name,
+           NULLIF(TRIM(fa."LAST"), '') AS fighter_a_last,
+           NULLIF(TRIM(fb."LAST"), '') AS fighter_b_last,
            s.actual_winner_id, s.actual_method, s.predicted_winner_id,
            s.win_prob_a, s.confidence, s.odds_a, s.odds_b, s.implied_prob_a, s.implied_prob_b,
            s.features_json,
@@ -62,6 +64,8 @@ _PICKS_SQL = with_context("""
     FROM scored_predictions s
     LEFT JOIN fight_results fr ON fr.fight_id = s.fight_id
     LEFT JOIN fight_details fd ON fd.id = s.fight_id
+    LEFT JOIN fighter_details fa ON fa.id = s.fighter_a_id
+    LEFT JOIN fighter_details fb ON fb.id = s.fighter_b_id
     WHERE s.prediction_source = 'pre_fight_archive'
       AND s.is_correct IS NOT NULL
       AND s.odds_a IS NOT NULL AND s.odds_b IS NOT NULL
@@ -95,6 +99,8 @@ def to_pick(r: dict, style: dict | None) -> dict | None:
         "fighter_a_name": r["fighter_a_name"],
         "fighter_b_id": b,
         "fighter_b_name": r["fighter_b_name"],
+        "fighter_a_last": r.get("fighter_a_last"),
+        "fighter_b_last": r.get("fighter_b_last"),
         "a_won": winner == a,
         "actual_method": r["actual_method"],
         "model_picked_a": None if pred not in (a, b) else pred == a,

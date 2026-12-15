@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { FightListItem, FightResponse, FighterResponse, PastPredictionItem } from '@t/api'
-import { resolveFightSides, orientById, listedFight, opponentOf, surname } from './fightSides'
+import { resolveFightSides, orientById, listedFight, opponentOf, surname, sideSurname } from './fightSides'
 import { EMPTY } from './format'
 
 const STRICKLAND = '0d801111'
@@ -220,5 +220,52 @@ describe('surname - name shown in the recent fights list', () => {
   it('never returns an empty name', () => {
     expect(surname('Jr.')).toBe('Jr.')
     expect(surname('   ')).toBe(EMPTY)
+  })
+})
+
+describe('surname - stored surname from fighter_details', () => {
+  it('keeps a surname with a space in it', () => {
+    // The recent fights list showed "Plessis" and "Maddalena" (issue #16).
+    expect(surname('Dricus Du Plessis', 'Du Plessis')).toBe('Du Plessis')
+    expect(surname('Jack Della Maddalena', 'Della Maddalena')).toBe('Della Maddalena')
+    expect(surname('Ovince Saint Preux', 'Saint Preux')).toBe('Saint Preux')
+  })
+
+  it('skips a generational suffix stored in the surname', () => {
+    expect(surname('Pete Rogers Jr.', 'Rogers Jr.')).toBe('Rogers')
+    expect(surname('Kai Kamaka III', 'Kamaka III')).toBe('Kamaka')
+  })
+
+  it('names a single-name fighter, whose name is all surname', () => {
+    expect(surname('Rongzhu', 'Rongzhu')).toBe('Rongzhu')
+  })
+
+  it('falls back to the last word for a fighter not in the DB yet', () => {
+    expect(surname('Dricus Du Plessis', null)).toBe('Plessis')
+    expect(surname('Israel Adesanya', '  ')).toBe('Adesanya')
+  })
+})
+
+describe('sideSurname - one side of a listed fight', () => {
+  const row = {
+    fighter_a_name: 'Sean Strickland',
+    fighter_b_name: 'Dricus Du Plessis',
+    fighter_a_last: 'Strickland',
+    fighter_b_last: 'Du Plessis',
+  }
+
+  it('uses each side\'s own stored surname', () => {
+    expect(sideSurname(row, 'a')).toBe('Strickland')
+    expect(sideSurname(row, 'b')).toBe('Du Plessis')
+  })
+
+  it('is the empty placeholder when the side has no name', () => {
+    expect(sideSurname({ fighter_a_name: null }, 'a')).toBe(EMPTY)
+  })
+
+  it('reaches the recent fights list through opponentOf', () => {
+    const fight = { ...ufc293ListItem(), fighter_b_last: 'Strickland', fighter_a_last: 'Adesanya' }
+    const opp = opponentOf(fight, STRICKLAND)!
+    expect(surname(opp.name, opp.last)).toBe('Adesanya')
   })
 })

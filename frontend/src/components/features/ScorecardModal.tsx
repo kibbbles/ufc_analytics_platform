@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { pastPredictionsService } from '@services/pastPredictionsService'
 import { LoadingSkeleton } from '@components/common'
 import { formatDate } from '@utils/format'
+import { sideSurname } from '@utils/fightSides'
 import { calibrationVerdict } from '@utils/calibration'
 import type { PastPredictionModalStats, PastPredictionItem, VegasComparison, VegasBucketStat, CalibrationBin } from '@t/api'
 
@@ -30,11 +31,11 @@ function calibrationSummary(bins: CalibrationBin[]): string {
   return total > 0 ? `${verdict} ${formatPct(above80 / total)} of live picks are above 80%.` : verdict
 }
 
-function winnerName(item: PastPredictionItem, id: string | null | undefined): string {
-  if (!id) return '—'
-  if (id === item.fighter_a_id) return item.fighter_a_name ?? '—'
-  if (id === item.fighter_b_id) return item.fighter_b_name ?? '—'
-  return '—'
+/** Surname of the fighter the model picked. */
+function pickSurname(item: PastPredictionItem): string {
+  const id = item.predicted_winner_id
+  const side = !id ? null : id === item.fighter_a_id ? 'a' : id === item.fighter_b_id ? 'b' : null
+  return (side && sideSurname(item, side)) || '—'
 }
 
 // ---------------------------------------------------------------------------
@@ -82,7 +83,7 @@ function ModalFightRow({ item }: { item: PastPredictionItem }) {
           </p>
         )}
         <p className="text-xs text-[var(--color-text-muted-light)] dark:text-[var(--color-text-muted)]">
-          {winnerName(item, item.predicted_winner_id)?.split(' ').pop() ?? '—'}
+          {pickSurname(item)}
         </p>
       </div>
     </Link>

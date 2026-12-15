@@ -57,6 +57,8 @@ class FightResponse(BaseModel):
     fighter_b_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
     fighter_b_name: Optional[str] = None
+    fighter_a_last: Optional[str] = None
+    fighter_b_last: Optional[str] = None
     winner_id: Optional[str] = None
     weight_class: Optional[str] = None
     method: Optional[str] = None
@@ -81,6 +83,9 @@ class FightListItem(BaseModel):
     fighter_b_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
     fighter_b_name: Optional[str] = None
+    # fighter_details "LAST", for lists that show surnames only.
+    fighter_a_last: Optional[str] = None
+    fighter_b_last: Optional[str] = None
     weight_class: Optional[str] = None
     method: Optional[str] = None
     round: Optional[int] = None
@@ -109,6 +114,8 @@ class FightSearchItem(BaseModel):
     fighter_b_id: Optional[str] = None
     fighter_a_name: Optional[str] = None
     fighter_b_name: Optional[str] = None
+    fighter_a_last: Optional[str] = None  # fighter_details "LAST" by id
+    fighter_b_last: Optional[str] = None
     weight_class: Optional[str] = None
     method: Optional[str] = None
     winner_id: Optional[str] = None
