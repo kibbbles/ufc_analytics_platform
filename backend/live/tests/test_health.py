@@ -61,7 +61,11 @@ def install(monkeypatch, *, log, live_ev, bouts, requests, poll_job, trigger, ex
 
     def gcloud(*args):
         if args[:3] == ("scheduler", "jobs", "describe"):
-            return poll_job if args[3] == health.POLL_JOB else trigger
+            if args[3] == health.POLL_JOB:
+                return poll_job
+            if trigger is None:
+                raise health.CheckFailed(f"{args[3]} not found")
+            return trigger
         if args[:3] == ("run", "jobs", "executions"):
             return execs
         raise AssertionError(args)
@@ -123,6 +127,16 @@ def test_each_problem_fails_the_check(monkeypatch, capsys, over, problem):
     assert health.report(None, spoilers=False) == 1
     out = capsys.readouterr().out
     assert "Problems" in out and problem in out
+
+
+def test_no_recording_planned_is_not_a_problem(monkeypatch, capsys):
+    """Fight nights are no longer recorded: no trigger for the event means no recording is expected."""
+    old = [{"metadata": {"name": "kabes-maybes-recorder-tfv2h", "creationTimestamp": "2026-12-05T23:02:04Z"},
+            "status": {"succeededCount": 1}}]
+    install(monkeypatch, **healthy(trigger=None, execs=old))
+    assert health.report(None, spoilers=False) == 0
+    out = capsys.readouterr().out
+    assert "not found" in out and "No problems found." in out
 
 
 def test_poll_errors_are_listed(monkeypatch, capsys):

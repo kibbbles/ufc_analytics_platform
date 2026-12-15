@@ -284,21 +284,21 @@ It ends with "No problems found." and exit code 0, or a list under "Problems" an
 ### Dress rehearsal
 
 Run the preview and the health check any time from 00:00 UTC on the day before the event, when the live bar first appears.
-For UFC 335 (Saturday Dec 12) that is any time from 00:00 UTC on Dec 11, which is 7 PM Eastern on Thursday Dec 10.
+Section start times come from UFC.com in the Friday and Saturday prediction runs, so before the Friday run the bar has no start time and the window is the fallback one (12:00 UTC the day before the event date to 12:00 UTC the day after).
 If everything is right:
 
-- The preview shows the live bar reading "Starts 5:00 PM EST" and "results hidden".
-  The first section (early prelims) starts at 22:00 UTC, which is 5:00 PM Eastern.
-  The bar gives the time only, with no day, so on Thursday it means Saturday.
+- The preview shows the live bar reading "Starts" with the first section's start in your time zone, and "results hidden".
+  The bar gives the time only, with no day, so the day before it means the event day.
 - It also shows an "Up next" strip naming the first bout, section headers with local start times, and every bout marked Upcoming.
-- The health check shows the window not open yet, opening 2026-12-12 21:45:00 UTC (4:45 PM Eastern), 15 minutes before the first section.
+- The health check shows the window not open yet, opening 15 minutes before the first section.
 - The poller's last request is under a minute old, with 15 requests and HTTP 200 for all of them in the last 15 minutes.
   The poller is called every minute all week, but it writes nothing until the window opens.
 - There are no polls and no bouts with a result yet.
-- The recorder trigger `kabes-maybes-recorder-dec12` is enabled, next run 2026-12-12 20:50:00 UTC (3:50 PM Eastern).
-  Its last execution is the Dec 5 one, marked as before this event.
+- The recorder trigger reads "not found": fight nights are no longer recorded, and the check only expects a recording when a trigger exists for the event.
 - The health check ends with "No problems found." and exit code 0.
-- Its bout count matches the card on UFC.com (13 for UFC 335 after the Dec 8 run).
+- Its bout count matches the card on UFC.com.
+
+For example, UFC 335 (Saturday Dec 12 2026) started its early prelims at 22:00 UTC (5:00 PM Eastern), so the bar read "Starts 5:00 PM EST" and the window opened at 21:45 UTC.
 
 Don't press "Reveal all results" or "Show result" in the rehearsal.
 The browser remembers that choice per event, so on fight night the preview would open with those results shown.

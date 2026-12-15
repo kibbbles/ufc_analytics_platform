@@ -319,8 +319,11 @@ def report(event_id: str | None, spoilers: bool) -> int:
               f"{trig.get('timeZone')}, next {fmt(_ts(trig['scheduleTime']), now) if trig.get('scheduleTime') else 'none'}")
         if trig.get("state") != "ENABLED":
             problems.append(f"recorder trigger {trigger_name} is {trig.get('state')}")
+        recording = True
     except CheckFailed:
+        # No trigger: no recording planned for this event, so none is expected.
         print(f"          trigger        {trigger_name} not found (deleted after the recording, or never made)")
+        recording = False
     try:
         execs = gcloud("run", "jobs", "executions", "list", f"--job={RECORDER_JOB}", f"--region={REGION}", "--limit=1") or []
     except CheckFailed as e:
@@ -349,7 +352,7 @@ def report(event_id: str | None, spoilers: bool) -> int:
             print(f"                         finished {fmt(_ts(st['completionTime']), now)}")
         if tonight and state in ("FAILED", "CANCELLED"):
             problems.append(f"tonight's recorder execution {x['metadata']['name']} is {state}")
-        if is_open and not tonight and now - ev["opens"] > timedelta(minutes=20):
+        if recording and is_open and not tonight and now - ev["opens"] > timedelta(minutes=20):
             problems.append("the window has been open 20 minutes and the recorder has not started tonight")
 
     print()
