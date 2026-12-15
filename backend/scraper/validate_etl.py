@@ -757,6 +757,27 @@ def check_identity_integrity(conn):
     )
     r.log(); results.append(r)
 
+    # A stored fighter name that holds a whole bout ("Rongzhu vs. Kody Steele").
+    # An old backfill split the bout string and mishandled single-name fighters;
+    # migration 026 repaired the five it left. The ids were right, so scoring
+    # is unaffected and this warns rather than blocks, but every page that
+    # prints the stored name shows the wrong text, sometimes the opponent's.
+    rows = conn.execute(text("""
+        SELECT 'past_predictions' AS tbl, fight_id FROM past_predictions
+        WHERE fighter_a_name LIKE '% vs. %' OR fighter_b_name LIKE '% vs. %'
+        UNION ALL
+        SELECT 'upcoming_fights', id FROM upcoming_fights
+        WHERE fighter_a_name LIKE '% vs. %' OR fighter_b_name LIKE '% vs. %'
+        ORDER BY 1, 2
+    """)).fetchall()
+    r = CheckResult(
+        "stored fighter names - name holds a whole bout",
+        len(rows), 0, "warn_max_count",
+        ", ".join(f"{tbl}:{fid}" for tbl, fid in rows[:6])
+        or "no stored fighter name contains ' vs. '"
+    )
+    r.log(); results.append(r)
+
     # Fights with no stored URL can only be checked by name, which is the
     # method the check above exists to replace. Tracked so the gap stays visible.
     total, with_urls = conn.execute(text("""
