@@ -1,73 +1,73 @@
 {
-  "generated_at": "2026-12-13T13:51:03.014105+00:00",
-  "n_training_rows": 6596,
+  "generated_at": "2026-12-20T13:49:19.653024+00:00",
+  "n_training_rows": 6597,
   "n_features_before": 71,
   "n_features_removed_collinear": 32,
   "n_features_removed_zero_mi": 9,
   "n_features_selected": 30,
   "feature_names": [
     "diff_age_at_fight",
-    "win_rate_diff",
     "diff_career_length_days",
+    "win_rate_diff",
     "diff_ewa_kd",
-    "diff_finish_rate",
+    "diff_roll3_sig_str_landed",
     "height_diff_inches",
     "loss_streak_diff",
     "diff_days_in_weight_class",
+    "diff_roll7_td_att",
     "diff_days_since_last_fight",
-    "diff_roll5_sig_str_landed",
-    "diff_grappling_ratio",
     "diff_ko_rate",
-    "diff_ewa_sig_str_pct",
+    "diff_grappling_ratio",
+    "diff_avg_opponent_win_pct",
+    "diff_roll5_td_landed",
     "diff_roll7_sig_str_att",
-    "diff_roll5_td_att",
-    "diff_strength_of_schedule",
-    "diff_avg_opponent_losses",
-    "diff_roll7_td_landed",
-    "diff_roll7_ctrl_s",
     "diff_roll5_td_pct",
-    "diff_sapm",
-    "diff_roll3_total_str_landed",
-    "diff_roll7_total_str_landed",
-    "weight_diff_lbs",
-    "diff_aggression_score",
-    "diff_career_avg_kd",
-    "diff_roll3_ctrl_s",
+    "diff_ewa_sig_str_pct",
     "win_streak_diff",
-    "diff_roll5_total_str_att",
+    "diff_strength_of_schedule",
+    "weight_diff_lbs",
+    "diff_sapm",
+    "diff_career_avg_kd",
+    "diff_roll7_ctrl_s",
+    "diff_roll7_total_str_landed",
+    "diff_roll3_ctrl_s",
+    "diff_aggression_score",
+    "diff_finish_rate",
+    "diff_avg_opponent_losses",
+    "diff_roll3_total_str_landed",
     "diff_defense_score"
   ],
   "mi_scores": {
-    "diff_age_at_fight": 0.027108,
-    "win_rate_diff": 0.016695,
-    "diff_career_length_days": 0.016243,
-    "diff_ewa_kd": 0.015236,
-    "diff_finish_rate": 0.011482,
-    "height_diff_inches": 0.011358,
-    "loss_streak_diff": 0.010783,
-    "diff_days_in_weight_class": 0.01042,
-    "diff_days_since_last_fight": 0.009225,
-    "diff_roll5_sig_str_landed": 0.008857,
-    "diff_grappling_ratio": 0.008846,
-    "diff_ko_rate": 0.008677,
-    "diff_ewa_sig_str_pct": 0.008312,
-    "diff_roll7_sig_str_att": 0.008229,
-    "diff_roll5_td_att": 0.008146,
-    "diff_strength_of_schedule": 0.008082,
-    "diff_avg_opponent_losses": 0.0078,
-    "diff_roll7_td_landed": 0.007237,
-    "diff_roll7_ctrl_s": 0.006755,
-    "diff_roll5_td_pct": 0.006274,
-    "diff_sapm": 0.006008,
-    "diff_roll3_total_str_landed": 0.005981,
-    "diff_roll7_total_str_landed": 0.0053,
-    "weight_diff_lbs": 0.004975,
-    "diff_aggression_score": 0.004363,
-    "diff_career_avg_kd": 0.003413,
-    "diff_roll3_ctrl_s": 0.002168,
-    "win_streak_diff": 0.001643,
-    "diff_roll5_total_str_att": 0.001537,
-    "diff_defense_score": 0.001034
+    "diff_age_at_fight": 0.026854,
+    "diff_career_length_days": 0.016235,
+    "win_rate_diff": 0.016205,
+    "diff_ewa_kd": 0.012618,
+    "diff_roll3_sig_str_landed": 0.012521,
+    "height_diff_inches": 0.011669,
+    "loss_streak_diff": 0.011468,
+    "diff_days_in_weight_class": 0.010548,
+    "diff_roll7_td_att": 0.009841,
+    "diff_days_since_last_fight": 0.008959,
+    "diff_ko_rate": 0.007664,
+    "diff_grappling_ratio": 0.007254,
+    "diff_avg_opponent_win_pct": 0.007245,
+    "diff_roll5_td_landed": 0.006763,
+    "diff_roll7_sig_str_att": 0.006698,
+    "diff_roll5_td_pct": 0.006646,
+    "diff_ewa_sig_str_pct": 0.006505,
+    "win_streak_diff": 0.005988,
+    "diff_strength_of_schedule": 0.005982,
+    "weight_diff_lbs": 0.005026,
+    "diff_sapm": 0.004934,
+    "diff_career_avg_kd": 0.00472,
+    "diff_roll7_ctrl_s": 0.004715,
+    "diff_roll7_total_str_landed": 0.004609,
+    "diff_roll3_ctrl_s": 0.004073,
+    "diff_aggression_score": 0.00352,
+    "diff_finish_rate": 0.003155,
+    "diff_avg_opponent_losses": 0.002319,
+    "diff_roll3_total_str_landed": 0.002209,
+    "diff_defense_score": 0.00014
   },
   "categorical_features": [
     "weight_class"
@@ -77,225 +77,225 @@
       "feature": "age_diff_days",
       "correlated_with": "diff_age_at_fight",
       "r": 1.0,
-      "mi_score_dropped": 0.02592,
-      "mi_score_kept": 0.027108
+      "mi_score_dropped": 0.025915,
+      "mi_score_kept": 0.026854
     },
     {
-      "feature": "diff_roll7_td_att",
-      "correlated_with": "diff_roll5_td_att",
-      "r": 0.9795,
-      "mi_score_dropped": 0.00642,
-      "mi_score_kept": 0.008146
+      "feature": "diff_roll5_td_att",
+      "correlated_with": "diff_roll7_td_att",
+      "r": 0.9796,
+      "mi_score_dropped": 0.009262,
+      "mi_score_kept": 0.009841
     },
     {
-      "feature": "diff_roll7_sig_str_pct",
-      "correlated_with": "diff_career_avg_sig_str_pct",
-      "r": 0.9795,
-      "mi_score_dropped": 0.000449,
-      "mi_score_kept": 0.003917
+      "feature": "diff_career_avg_sig_str_pct",
+      "correlated_with": "diff_roll7_sig_str_pct",
+      "r": 0.9793,
+      "mi_score_dropped": 0.001547,
+      "mi_score_kept": 0.003938
     },
     {
-      "feature": "diff_roll5_td_landed",
-      "correlated_with": "diff_roll7_td_landed",
+      "feature": "diff_career_avg_td_attempted",
+      "correlated_with": "diff_roll7_td_att",
+      "r": 0.9791,
+      "mi_score_dropped": 0.002617,
+      "mi_score_kept": 0.009841
+    },
+    {
+      "feature": "diff_roll5_sig_str_pct",
+      "correlated_with": "diff_roll7_sig_str_pct",
+      "r": 0.9758,
+      "mi_score_dropped": 0.001873,
+      "mi_score_kept": 0.003938
+    },
+    {
+      "feature": "diff_roll7_td_landed",
+      "correlated_with": "diff_roll5_td_landed",
       "r": 0.9751,
-      "mi_score_dropped": 0.006714,
-      "mi_score_kept": 0.007237
-    },
-    {
-      "feature": "diff_career_avg_td_landed",
-      "correlated_with": "diff_roll7_td_landed",
-      "r": 0.9749,
-      "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.007237
+      "mi_score_dropped": 0.006447,
+      "mi_score_kept": 0.006763
     },
     {
       "feature": "diff_career_avg_ctrl_s",
       "correlated_with": "diff_roll7_ctrl_s",
-      "r": 0.9727,
-      "mi_score_dropped": 0.004759,
-      "mi_score_kept": 0.006755
+      "r": 0.9726,
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.004715
     },
     {
       "feature": "diff_roll5_ctrl_s",
       "correlated_with": "diff_roll7_ctrl_s",
-      "r": 0.9724,
+      "r": 0.9723,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.006755
+      "mi_score_kept": 0.004715
     },
     {
-      "feature": "diff_roll7_total_str_att",
-      "correlated_with": "diff_roll5_total_str_att",
-      "r": 0.9713,
+      "feature": "diff_roll5_total_str_att",
+      "correlated_with": "diff_roll7_total_str_att",
+      "r": 0.9712,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.001537
+      "mi_score_kept": 0.0
     },
     {
       "feature": "diff_roll5_sig_str_att",
       "correlated_with": "diff_roll7_sig_str_att",
-      "r": 0.9711,
-      "mi_score_dropped": 0.000908,
-      "mi_score_kept": 0.008229
+      "r": 0.971,
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.006698
     },
     {
       "feature": "diff_roll5_total_str_landed",
       "correlated_with": "diff_roll7_total_str_landed",
       "r": 0.9705,
-      "mi_score_dropped": 0.002492,
-      "mi_score_kept": 0.0053
+      "mi_score_dropped": 0.003239,
+      "mi_score_kept": 0.004609
     },
     {
       "feature": "diff_roll7_sig_str_landed",
       "correlated_with": "diff_roll5_sig_str_landed",
-      "r": 0.9694,
+      "r": 0.9693,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.008857
+      "mi_score_kept": 0.006718
     },
     {
       "feature": "diff_career_avg_total_str_landed",
       "correlated_with": "diff_roll7_total_str_landed",
-      "r": 0.9672,
+      "r": 0.9671,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.0053
+      "mi_score_kept": 0.004609
+    },
+    {
+      "feature": "diff_roll7_total_str_att",
+      "correlated_with": "diff_career_avg_total_str_attempted",
+      "r": 0.9666,
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.0
     },
     {
       "feature": "diff_roll7_kd",
       "correlated_with": "diff_career_avg_kd",
-      "r": 0.9664,
-      "mi_score_dropped": 0.002101,
-      "mi_score_kept": 0.003413
+      "r": 0.9663,
+      "mi_score_dropped": 0.000816,
+      "mi_score_kept": 0.00472
     },
     {
       "feature": "diff_career_avg_sig_str_attempted",
       "correlated_with": "diff_roll7_sig_str_att",
-      "r": 0.9643,
+      "r": 0.9642,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.008229
+      "mi_score_kept": 0.006698
     },
     {
       "feature": "diff_roll3_sig_str_pct",
       "correlated_with": "diff_ewa_sig_str_pct",
       "r": 0.961,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.008312
-    },
-    {
-      "feature": "diff_career_avg_td_attempted",
-      "correlated_with": "diff_roll5_td_att",
-      "r": 0.958,
-      "mi_score_dropped": 0.004719,
-      "mi_score_kept": 0.008146
-    },
-    {
-      "feature": "diff_career_avg_sig_str_pct",
-      "correlated_with": "diff_roll5_sig_str_pct",
-      "r": 0.9558,
-      "mi_score_dropped": 0.003917,
-      "mi_score_kept": 0.004597
+      "mi_score_kept": 0.006505
     },
     {
       "feature": "experience_diff",
       "correlated_with": "diff_strength_of_schedule",
-      "r": 0.9537,
+      "r": 0.954,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.008082
+      "mi_score_kept": 0.005982
+    },
+    {
+      "feature": "diff_career_avg_td_landed",
+      "correlated_with": "diff_roll5_td_landed",
+      "r": 0.9507,
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.006763
     },
     {
       "feature": "diff_ewa_ctrl_s",
       "correlated_with": "diff_roll3_ctrl_s",
-      "r": 0.9496,
+      "r": 0.9494,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.002168
-    },
-    {
-      "feature": "diff_roll5_sig_str_pct",
-      "correlated_with": "diff_ewa_sig_str_pct",
-      "r": 0.9435,
-      "mi_score_dropped": 0.004597,
-      "mi_score_kept": 0.008312
-    },
-    {
-      "feature": "diff_roll3_td_att",
-      "correlated_with": "diff_roll5_td_att",
-      "r": 0.943,
-      "mi_score_dropped": 0.000846,
-      "mi_score_kept": 0.008146
-    },
-    {
-      "feature": "diff_career_avg_total_str_attempted",
-      "correlated_with": "diff_roll5_total_str_att",
-      "r": 0.9377,
-      "mi_score_dropped": 0.000234,
-      "mi_score_kept": 0.001537
+      "mi_score_kept": 0.004073
     },
     {
       "feature": "diff_roll3_kd",
       "correlated_with": "diff_ewa_kd",
       "r": 0.9372,
-      "mi_score_dropped": 0.000741,
-      "mi_score_kept": 0.015236
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.012618
     },
     {
       "feature": "diff_roll5_kd",
       "correlated_with": "diff_career_avg_kd",
-      "r": 0.9319,
+      "r": 0.932,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.003413
+      "mi_score_kept": 0.00472
     },
     {
       "feature": "diff_career_avg_sig_str_landed",
       "correlated_with": "diff_roll5_sig_str_landed",
-      "r": 0.9313,
-      "mi_score_dropped": 0.004259,
-      "mi_score_kept": 0.008857
+      "r": 0.9311,
+      "mi_score_dropped": 0.003564,
+      "mi_score_kept": 0.006718
+    },
+    {
+      "feature": "diff_roll3_td_landed",
+      "correlated_with": "diff_roll5_td_landed",
+      "r": 0.9311,
+      "mi_score_dropped": 0.001505,
+      "mi_score_kept": 0.006763
     },
     {
       "feature": "diff_career_avg_td_pct",
       "correlated_with": "diff_roll7_td_pct",
-      "r": 0.9275,
-      "mi_score_dropped": 0.002973,
-      "mi_score_kept": 0.00322
+      "r": 0.9277,
+      "mi_score_dropped": 0.003308,
+      "mi_score_kept": 0.005309
+    },
+    {
+      "feature": "diff_roll7_sig_str_pct",
+      "correlated_with": "diff_ewa_sig_str_pct",
+      "r": 0.9265,
+      "mi_score_dropped": 0.003938,
+      "mi_score_kept": 0.006505
     },
     {
       "feature": "diff_roll7_td_pct",
       "correlated_with": "diff_roll5_td_pct",
-      "r": 0.9262,
-      "mi_score_dropped": 0.00322,
-      "mi_score_kept": 0.006274
+      "r": 0.925,
+      "mi_score_dropped": 0.005309,
+      "mi_score_kept": 0.006646
     },
     {
       "feature": "diff_roll3_total_str_att",
       "correlated_with": "diff_roll3_sig_str_att",
-      "r": 0.924,
-      "mi_score_dropped": 4.4e-05,
-      "mi_score_kept": 0.003872
+      "r": 0.9243,
+      "mi_score_dropped": 0.0,
+      "mi_score_kept": 0.003187
+    },
+    {
+      "feature": "diff_roll3_td_att",
+      "correlated_with": "diff_roll7_td_att",
+      "r": 0.9237,
+      "mi_score_dropped": 0.001232,
+      "mi_score_kept": 0.009841
     },
     {
       "feature": "diff_roll3_sig_str_att",
       "correlated_with": "diff_roll3_sig_str_landed",
-      "r": 0.9206,
-      "mi_score_dropped": 0.003872,
-      "mi_score_kept": 0.008476
+      "r": 0.9202,
+      "mi_score_dropped": 0.003187,
+      "mi_score_kept": 0.012521
     },
     {
-      "feature": "diff_roll3_sig_str_landed",
-      "correlated_with": "diff_roll5_sig_str_landed",
-      "r": 0.9174,
-      "mi_score_dropped": 0.008476,
-      "mi_score_kept": 0.008857
-    },
-    {
-      "feature": "diff_roll3_td_landed",
-      "correlated_with": "diff_roll7_td_landed",
-      "r": 0.9103,
-      "mi_score_dropped": 0.001652,
-      "mi_score_kept": 0.007237
+      "feature": "diff_roll5_sig_str_landed",
+      "correlated_with": "diff_roll3_sig_str_landed",
+      "r": 0.9171,
+      "mi_score_dropped": 0.006718,
+      "mi_score_kept": 0.012521
     },
     {
       "feature": "diff_ewa_td_pct",
       "correlated_with": "diff_roll5_td_pct",
-      "r": 0.9063,
+      "r": 0.9058,
       "mi_score_dropped": 0.0,
-      "mi_score_kept": 0.006274
+      "mi_score_kept": 0.006646
     }
   ]
 }
