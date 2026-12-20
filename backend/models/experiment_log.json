@@ -2071,5 +2071,53 @@
     "brier_leader": "logistic_regression",
     "brier_margin": 0.0,
     "method_accuracy": 0.4838
+  },
+  {
+    "timestamp": "2026-12-20T13:51:15.616825+00:00",
+    "feature_hash": "e1f373ba",
+    "n_features": 30,
+    "train_rows": 4617,
+    "val_rows": 990,
+    "test_rows": 990,
+    "models": {
+      "logistic_regression": {
+        "train_accuracy": 0.6138,
+        "val_accuracy": 0.6172,
+        "val_auc": 0.6607,
+        "val_brier": 0.2296,
+        "val_logloss": 0.6501,
+        "test_accuracy": 0.6192,
+        "test_auc": 0.6627,
+        "test_ece": 0.0267,
+        "val_test_gap": -0.002
+      },
+      "xgboost": {
+        "train_accuracy": 0.6918,
+        "val_accuracy": 0.6111,
+        "val_auc": 0.6492,
+        "val_brier": 0.2329,
+        "val_logloss": 0.658,
+        "test_accuracy": 0.6354,
+        "test_auc": 0.6804,
+        "test_ece": 0.0359,
+        "val_test_gap": -0.0242
+      },
+      "random_forest": {
+        "train_accuracy": 0.6979,
+        "val_accuracy": 0.597,
+        "val_auc": 0.6471,
+        "val_brier": 0.2353,
+        "val_logloss": 0.6632,
+        "test_accuracy": 0.6475,
+        "test_auc": 0.6822,
+        "test_ece": 0.0801,
+        "val_test_gap": -0.0505
+      }
+    },
+    "best_model": "logistic_regression",
+    "deployed_model": "logistic_regression",
+    "brier_leader": "logistic_regression",
+    "brier_margin": 0.0,
+    "method_accuracy": 0.4798
   }
 ]
