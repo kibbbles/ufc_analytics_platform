@@ -58,8 +58,23 @@ def run_feature_selection() -> dict:
     5. Sort survivors by MI score descending.
     6. Write selected_features.json and return the result dict.
     """
-    mat = build_training_matrix()
+    result = select_features(build_training_matrix())
+    OUTPUT_PATH.write_text(json.dumps(result, indent=2))
+    logger.info(
+        "run_feature_selection: %d features selected -> %s",
+        result["n_features_selected"], OUTPUT_PATH,
+    )
+    return result
 
+
+def select_features(mat, exclude: frozenset = frozenset()) -> dict:
+    """MI + collinearity selection on *mat* alone; writes nothing.
+
+    The research walk-forward (ml/walk_forward.py) and the holdout model in
+    ml/train.py call this on rows before their evaluation window, so no
+    evaluated fight's outcome takes part in choosing the features.
+    *exclude* names extra non-feature columns to leave out.
+    """
     # weight_class is a string categorical — always included, encoded by Task 6.
     # It bypasses MI/Pearson here and is recorded separately in the JSON.
     CATEGORICAL = ["weight_class"]
@@ -67,7 +82,7 @@ def run_feature_selection() -> dict:
     id_cols = {
         "fight_id", "fighter_a_id", "fighter_b_id", "fighter_a_wins",
         "event_date", "method",   # metadata columns added in Task 6 for training only
-    } | set(CATEGORICAL)
+    } | set(CATEGORICAL) | set(exclude)
     feature_cols = [c for c in mat.columns if c not in id_cols]
 
     y = mat["fighter_a_wins"].astype(int)
@@ -150,12 +165,6 @@ def run_feature_selection() -> dict:
         "categorical_features":     CATEGORICAL,
         "removed_collinear":        removed,
     }
-
-    OUTPUT_PATH.write_text(json.dumps(result, indent=2))
-    logger.info(
-        "run_feature_selection: %d features selected -> %s",
-        len(selected), OUTPUT_PATH,
-    )
     return result
 
 

@@ -220,7 +220,8 @@ export default function ScorecardSummary({ summary: s, onOpen }: Props) {
             {s.test_ece != null && (
               <>
                 {' '}
-                Expected calibration error on held-out test data:{' '}
+                It is refit every week on every past fight. Expected calibration error on the newest
+                fights, scored by the same recipe trained without them:{' '}
                 <span className={MONO}>{formatPct(s.test_ece)}</span>.
               </>
             )}{' '}

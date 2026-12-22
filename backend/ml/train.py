@@ -1,18 +1,25 @@
 """ml/train.py — Train win/loss and method prediction models.
 
-Trains three candidate models (Logistic Regression, XGBoost, Random Forest)
-on the same temporal split, selects the best by validation-set ROC-AUC, and
-serializes it as win_loss_v1.joblib.  All run metrics are appended to
-models/experiment_log.json for cross-run comparison.
+Three stages for the win/loss model:
 
-Models
-------
-1. win_loss_v1.joblib
-   Best of: LogisticRegression | XGBClassifier | RandomForestClassifier
-   Selected by validation-set ROC-AUC (not test — avoids model-selection leakage).
+1. Model checks.  LR, XGBoost and Random Forest on a 70/15/15 temporal split.
+   LR is pinned; the others are diagnostics, with an alert if one beats LR on
+   validation Brier by more than the noise band.
+2. Holdout.  LR is fit on every fight before the last HOLDOUT_MONTHS, with
+   features selected on those fights alone, and scored on the held-out
+   months.  These are the out-of-sample numbers metrics.json reports.
+3. Ship.  The same recipe refit on every fight, saved as win_loss_v1.joblib.
+   Until December 2026 the shipped model was the stage-1 train split only, so
+   its newest fight was about four years old.  ml/walk_forward.py measures
+   what the refit changes.
 
-2. method_v1.joblib
-   RandomForestClassifier multi-class: ko_tko | submission | decision
+The shipped model's own calibration cannot be read off fights it trained on.
+It rests on the recipe: stage 2 checks it every week on the newest months,
+ml/walk_forward.py checks it quarter by quarter, and the live archive then
+measures the shipped model directly.
+
+method_v1.joblib (Random Forest: ko_tko | submission | decision) is unchanged:
+fit on the train and validation splits, scored on the test split.
 
 Usage
 -----
@@ -53,6 +60,8 @@ _HERE        = Path(__file__).parent.parent          # backend/
 PARQUET_PATH = _HERE / "features" / "training_data.parquet"
 SEL_PATH     = _HERE / "features" / "selected_features.json"
 MODELS_DIR   = _HERE / "models"
+
+HOLDOUT_MONTHS = 6   # the newest months, held out to score the refit recipe
 
 # Ordered weight-class categories (lightest → heaviest)
 # Used by OrdinalEncoder so the encoding preserves ordinal meaning.
@@ -228,6 +237,60 @@ def _fit_pipeline(
 
     base_pipeline.fit(X_train, y_train)
     return base_pipeline
+
+
+
+def _holdout_and_refit(
+    df: pd.DataFrame,
+    feature_names: list[str],
+    categorical: list[str],
+) -> dict:
+    """Score the shipped recipe on the newest HOLDOUT_MONTHS, then refit it on
+    every fight.
+
+    The holdout model selects its own features on the fights before the
+    holdout, so no held-out outcome helps choose them.  The shipped model uses
+    selected_features.json, which serving requires; that file is selected on
+    every fight, which is training, not evaluation.
+    """
+    from features.selection import select_features
+
+    df = df.copy()
+    df["event_date"] = pd.to_datetime(df["event_date"])
+    hold_start = df["event_date"].max() - pd.DateOffset(months=HOLDOUT_MONTHS)
+    pre  = df[df["event_date"] <= hold_start]
+    hold = df[df["event_date"] > hold_start]
+
+    hold_feats = select_features(pre)["feature_names"]
+    lr, _ = _candidate_models(hold_feats, categorical)["logistic_regression"]
+    lr.fit(pre[hold_feats + categorical], pre["fighter_a_wins"])
+    proba = lr.predict_proba(hold[hold_feats + categorical])[:, 1]
+    y = hold["fighter_a_wins"].to_numpy()
+
+    result = {
+        "n":          int(len(hold)),
+        "accuracy":   round(float(accuracy_score(y, proba >= 0.5)), 4),
+        "auc":        round(float(roc_auc_score(y, proba)), 4),
+        "brier":      round(float(brier_score_loss(y, proba)), 4),
+        "ece":        round(_expected_calibration_error(proba, y), 4),
+        "date_range": [str(hold["event_date"].min().date()),
+                       str(hold["event_date"].max().date())],
+        "trained_through": str(pre["event_date"].max().date()),
+        "n_features": len(hold_feats),
+    }
+    logger.info(
+        "Holdout (%s to %s, n=%d): acc=%.4f auc=%.4f brier=%.4f ece=%.4f",
+        *result["date_range"], result["n"], result["accuracy"], result["auc"],
+        result["brier"], result["ece"],
+    )
+
+    shipped, _ = _candidate_models(feature_names, categorical)["logistic_regression"]
+    shipped.fit(df[feature_names + categorical], df["fighter_a_wins"])
+    logger.info("Shipped LR refit on all %d fights through %s",
+                len(df), df["event_date"].max().date())
+    result["shipped"] = shipped
+    result["X_hold"] = hold[feature_names + categorical]
+    return result
 
 
 def _run_shap_analysis(
@@ -509,6 +572,13 @@ def train(eval_only: bool = False) -> dict:
         best_res["test_accuracy"], best_res["val_test_gap"],
     )
 
+    # ------------------------------------------------------------------ #
+    # 4b. Holdout, then refit the shipped model on every fight            #
+    # ------------------------------------------------------------------ #
+    holdout = _holdout_and_refit(df, feature_names, categorical)
+    best_pipeline = holdout.pop("shipped")
+    X_hold = holdout.pop("X_hold")
+
     feat_imp = _extract_importance(best_pipeline, feature_names, categorical)
 
     # ------------------------------------------------------------------ #
@@ -555,19 +625,27 @@ def train(eval_only: bool = False) -> dict:
     # ------------------------------------------------------------------ #
     # 6. Assemble metrics & experiment log entry                          #
     # ------------------------------------------------------------------ #
+    # win_* and the date ranges describe the holdout: the recipe that ships,
+    # scored on months it did not see.  train_rows/train_date_range describe
+    # the shipped model, which saw every fight.
     metrics = {
-        "win_accuracy":     round(best_res["test_accuracy"], 4),
-        "win_roc_auc":      round(best_res["test_auc"], 4),
-        "win_ece":          best_res["test_ece"],
+        "win_accuracy":     holdout["accuracy"],
+        "win_roc_auc":      holdout["auc"],
+        "win_brier":        holdout["brier"],
+        "win_ece":          holdout["ece"],
         "best_model":       best_name,
         "method_accuracy":  round(method_acc, 4),
-        "train_rows":       len(train_df),
-        "test_rows":        len(test_df),
+        "train_rows":       len(df),
+        "test_rows":        holdout["n"],
         "train_date_range": [
-            str(train_df["event_date"].min()),
-            str(train_df["event_date"].max()),
+            str(df["event_date"].min()),
+            str(df["event_date"].max()),
         ],
-        "test_date_range": [
+        "test_date_range":  holdout["date_range"],
+        "holdout_months":   HOLDOUT_MONTHS,
+        "holdout_n_features": holdout["n_features"],
+        "split_test_accuracy": round(best_res["test_accuracy"], 4),
+        "split_test_date_range": [
             str(test_df["event_date"].min()),
             str(test_df["event_date"].max()),
         ],
@@ -586,6 +664,7 @@ def train(eval_only: bool = False) -> dict:
         "brier_leader":    brier_leader,         # diagnostic: who Brier favored this run
         "brier_margin":    round(margin, 4),
         "method_accuracy": round(method_acc, 4),
+        "holdout":         holdout,
     }
 
     if eval_only:
@@ -597,8 +676,9 @@ def train(eval_only: bool = False) -> dict:
     # ------------------------------------------------------------------ #
     MODELS_DIR.mkdir(exist_ok=True)
 
+    # SHAP describes the shipped model on the newest fights.
     shap_summary = _run_shap_analysis(
-        best_name, best_pipeline, X_test, feature_names, categorical
+        best_name, best_pipeline, X_hold, feature_names, categorical
     )
     if shap_summary:
         metrics["shap_top10"] = dict(list(shap_summary.items())[:10])

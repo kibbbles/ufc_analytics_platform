@@ -98,11 +98,11 @@ function ModelScorecard() {
   const summary = summaryData?.summary
   const availYears = summary?.available_years ?? []
 
-  let dateLabel = 'Test set'
+  let dateLabel = 'Scored picks'
   if (summary?.date_from) {
     const fromDate = new Date(summary.date_from + 'T00:00:00')
     const fromStr = fromDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
-    dateLabel = `Test set · ${fromStr} – present`
+    dateLabel = `Scored picks · ${fromStr} – present`
   }
 
   function handleTabChange(t: ScorecardTab) {
