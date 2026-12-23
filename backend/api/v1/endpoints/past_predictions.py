@@ -20,13 +20,17 @@ from sqlalchemy.orm import Session
 _METRICS_PATH = Path(__file__).parent.parent.parent.parent / "models" / "metrics.json"
 
 
+# The scorecard's window starts on a fixed date.  It used to follow the model's
+# test split in metrics.json, which moved every week, and once the shipped
+# model is refit on every fight that split would shrink to the newest months
+# and silently drop most of the live record.  2024-08-24 is the date the window
+# had when the refit landed, so the published numbers do not move with it.
+SCORECARD_FROM = "2024-08-24"
+
+
 def _test_date_from() -> str:
-    """Return the test-set start date from the latest model metrics, or empty string."""
-    try:
-        m = json.loads(_METRICS_PATH.read_text())
-        return m["test_date_range"][0]
-    except Exception:
-        return ""
+    """The first event date the scorecard counts."""
+    return SCORECARD_FROM
 
 
 _MODEL_LABELS = {
@@ -120,7 +124,7 @@ def _build_past_predictions(db) -> PastPredictionsResponse:
     n_features is left at 0; the handler fills it in."""
     limit = _RECENT_MAX
     # ---- Summary row (test-set only: event_date >= model test start) -------
-    test_from = _test_date_from()   # e.g. "2023-12-16" from metrics.json
+    test_from = _test_date_from()
     summary_row = db.execute(text("""
         WITH best AS (
             SELECT DISTINCT ON (fight_id) *

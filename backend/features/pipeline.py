@@ -120,6 +120,7 @@ def build_training_matrix(
     date_from: Optional[date_type] = None,
     date_to:   Optional[date_type] = None,
     save_path: Optional[Path]      = None,
+    include_debuts: bool           = False,
 ) -> pd.DataFrame:
     """Assemble the full per-fight training matrix.
 
@@ -129,6 +130,11 @@ def build_training_matrix(
         save_path: If provided, the DataFrame is saved to this path as
                    parquet.  Defaults to PARQUET_PATH when called without
                    an explicit path from run scripts.
+        include_debuts: Research only (ml/walk_forward.py).  Keep fights in
+                   which a fighter makes his UFC debut and add diff_debut
+                   (1 if only A debuts, -1 if only B, 0 otherwise), so a
+                   debutant's missing history is marked rather than silently
+                   imputed.  The production matrix leaves this off.
 
     Returns:
         DataFrame — one row per fight with a known outcome.  Columns:
@@ -196,14 +202,28 @@ def build_training_matrix(
     debut_fight_ids = set(
         career_all[career_all["total_fights_before"] == 0]["fight_id"].unique()
     )
-    n_before_debut = len(mat)
-    mat = mat[~mat["fight_id"].isin(debut_fight_ids)]
-    logger.info(
-        "build_training_matrix: debut filter removed %d fights "
-        "(%d fight_ids had at least one debutant)",
-        n_before_debut - len(mat),
-        len(debut_fight_ids),
-    )
+    if include_debuts:
+        debut_pairs = set(
+            map(tuple, career_all.loc[career_all["total_fights_before"] == 0,
+                                      ["fighter_id", "fight_id"]].to_numpy())
+        )
+        a_debut = [(a, f) in debut_pairs for a, f in zip(mat["fighter_a_id"], mat["fight_id"])]
+        b_debut = [(b, f) in debut_pairs for b, f in zip(mat["fighter_b_id"], mat["fight_id"])]
+        mat["diff_debut"] = np.array(a_debut, dtype=int) - np.array(b_debut, dtype=int)
+        mat["has_debutant"] = (np.array(a_debut) | np.array(b_debut)).astype(int)
+        logger.info(
+            "build_training_matrix: include_debuts kept %d fights with a debutant",
+            int(mat["has_debutant"].sum()),
+        )
+    else:
+        n_before_debut = len(mat)
+        mat = mat[~mat["fight_id"].isin(debut_fight_ids)]
+        logger.info(
+            "build_training_matrix: debut filter removed %d fights "
+            "(%d fight_ids had at least one debutant)",
+            n_before_debut - len(mat),
+            len(debut_fight_ids),
+        )
 
     # 3. Remove Super Heavyweight and Open Weight matches — no upper weight
     #    limit; too few fights and not representative (Tilburg 2021).
